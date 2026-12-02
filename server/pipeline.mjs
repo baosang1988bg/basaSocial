@@ -4,7 +4,7 @@ import path from 'node:path';
 import { config, DATA_DIR } from './config.mjs';
 import { getTask, updateTask, addEvent, createTask } from './store.mjs';
 import { runAgent, stopAgent, isRunning } from './runner.mjs';
-import { git, isRepo, repoRoot, createWorktree, worktreeDiff, commitAll, mergeBranch, removeWorktree } from './git.mjs';
+import { git, isRepo, repoRoot, createWorktree, worktreeDiff, commitAll, mergeBranch, removeWorktree, copyBack, stashCount } from './git.mjs';
 import { runChecks } from './checks.mjs';
 
 const MAX_AUTO_REWORK = 2;
@@ -261,10 +261,18 @@ async function approveMerge(id, notes, deleteBranch) {
   const root = t.repoRoot || (await repoRoot(t.cwd));
   const committed = await commitAll(t.worktreePath, `agy(${t.id}): ${t.title}\n\nReviewed-by: Claude Code\n${notes || ''}`.trim());
   addEvent(id, 'orchestrator', 'info', committed ? 'Đã commit thay đổi trong worktree' : 'Không có thay đổi mới để commit');
+  const stashBefore = await stashCount(root);
   const out = await mergeBranch(root, t.branch, `Merge ${t.branch}: ${t.title}`);
   addEvent(id, 'orchestrator', 'info', `Merge OK:\n${out}`);
+  // File không nằm trong git (video/audio/asset mới…) → chép về repo chính trước khi dọn worktree
+  const copied = copyBack(root, t.worktreePath);
+  if (copied.length) addEvent(id, 'orchestrator', 'info', `Đã chép về project (copyBack):\n${copied.map((c) => '  ' + c).join('\n')}`);
   await removeWorktree(root, t.worktreePath, t.branch, { deleteBranch });
-  return updateTask(id, { status: 'done', flags: { ...t.flags, merged: true }, worktreePath: null });
+  const stashAfter = await stashCount(root);
+  if (stashAfter > 0) {
+    addEvent(id, 'orchestrator', 'error', { message: `⚠ Repo ${path.basename(root)} đang có ${stashAfter} mục git stash${stashAfter > stashBefore ? ' (vừa tạo khi trả lại thay đổi dở bị xung đột)' : ''}. Code cất trong stash KHÔNG được dùng — kiểm tra bằng \`git stash list\` rồi \`git stash pop\`.` });
+  }
+  return updateTask(id, { status: 'done', flags: { ...t.flags, merged: true, ...(copied.length ? { copiedBack: copied } : {}), ...(stashAfter ? { stashWarning: stashAfter } : {}) }, worktreePath: null });
 }
 
 /** Chờ task rời trạng thái chạy (dùng cho MCP delegate_to_agy). */

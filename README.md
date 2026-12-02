@@ -18,7 +18,7 @@ Claude Plan & Route ──► agy Execute (git worktree cô lập) ──► Che
 ## Cài đặt (Windows, PowerShell)
 
 ```powershell
-cd E:\AOO\claude-agy-orchestrator
+cd E:\AOO\claude-agy-orchestrator   # tên thư mục tuỳ ý (vd BaSaSocial)
 
 # 1. Kiểm tra môi trường + cấu hình ~/.claude hiện có
 npm run doctor
@@ -112,6 +112,28 @@ Nếu orchestrator báo "Không tìm thấy lệnh claude/agy" dù terminal ch�
 
 Không có file này thì hệ thống tự đoán từ các script `typecheck` / `lint` / `test` trong `package.json`. Worktree mới được link `node_modules` từ repo chính (junction) để test chạy được ngay.
 
+### Project làm clip / media (ảnh, voice, video)
+
+Worktree chỉ chứa những gì **đã commit**. File media thường không nằm trong git, nên cần khai báo thêm:
+
+```json
+{
+  "link": [".venv", "bgm", "remotion/node_modules", "projects/*/assets", "configs/.env"],
+  "copyBack": ["projects/*/output", "projects/*/_work", "projects/*/assets"],
+  "exclude": ["*.mp4", "*.mov", "*.mp3", "*.wav", "*.png", "*.jpg", "*.jpeg", "*.webp"],
+  "linkNodeModules": false,
+  "checks": { "clips": ".venv\\Scripts\\python.exe -X utf8 tools\\check_clips.py" }
+}
+```
+
+| Khoá | Ý nghĩa |
+|---|---|
+| `link` | Nối (junction) thư mục/file từ repo chính sang worktree để agent dùng được ngay: môi trường Python, nhạc nền, asset sẵn có. Tự loại khỏi git. Hỗ trợ `*` trong từng đoạn đường dẫn. |
+| `copyBack` | Khi **Approve & Merge**, chép các thư mục này từ worktree về project chính (video thành phẩm, audio đã đọc, asset mới tải). Bỏ qua các link. |
+| `exclude` | Thêm vào `.git/info/exclude` để file media không bị commit nhầm. |
+
+**Merge khi project đang sửa dở:** nếu thay đổi dở nằm ở file khác với file task sửa, orchestrator merge kèm `--autostash` (git tự cất rồi trả lại, không còn sót stash). Nếu trùng file thì dừng và liệt kê file trùng. Trang Settings hiện **⚠ N stash** cho project còn code nằm trong `git stash`.
+
 ## Cấu hình chung: `~/.claude-agy/config.json`
 
 ```json
@@ -128,13 +150,13 @@ Không có file này thì hệ thống tự đoán từ các script `typecheck` 
 ## An toàn
 
 - Server chỉ lắng nghe `127.0.0.1` và chặn request có `Origin` lạ.
-- Merge yêu cầu repo chính không có thay đổi đang dở. Merge lỗi thì tự `merge --abort`.
+- Merge không đụng vào file đang sửa dở trong repo chính (tự `--autostash` nếu không trùng file, trùng thì dừng). Merge lỗi thì tự `merge --abort`.
 - Không push, không đụng remote.
 
 ## Test
 
 ```
-npm test      # e2e với agent giả: pipeline, worktree, merge, rework, hooks, MCP stdio
+npm test      # e2e với agent giả: pipeline, worktree, merge, rework, hooks, MCP stdio, project media, install
 ```
 
 ## Cấu trúc

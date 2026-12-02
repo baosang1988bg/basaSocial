@@ -31,7 +31,7 @@ function taskState(t) {
   if (t.busy) return { cls: 'run', text: `⏳ Đang chạy — ${t.activeAgent === 'claude' ? 'Claude' : t.activeAgent === 'agy' ? 'agy' : 'kiểm tra tự động'} đang làm…` };
   if (t.lastError && t.status !== 'done') return { cls: 'bad', text: '❌ Bị lỗi — bấm để xem & chạy lại' };
   if (t.status === 'done') {
-    if (t.flags?.merged) return { cls: 'ok', text: '✅ Đã gộp vào project' };
+    if (t.flags?.merged) return { cls: 'ok', text: `✅ Đã gộp vào project${t.flags.copiedBack?.length ? ` · chép về ${t.flags.copiedBack.length} mục media` : ''}${t.flags.stashWarning ? ` · ⚠ còn ${t.flags.stashWarning} git stash` : ''}` };
     if (t.flags?.aborted) return { cls: 'muted', text: '🗑 Đã bỏ' };
     return { cls: 'ok', text: '✅ Xong — bấm để đọc kết quả' };
   }
@@ -350,7 +350,7 @@ async function renderSettings(deep) {
       </div>
       <h3>Projects trong ${esc(state.projectsRoot)}</h3>
       <table><tr><th></th><th>Project</th><th>git</th><th>Node</th><th>Task</th><th>Config</th></tr>
-        ${state.projects.map((p) => `<tr><td><button class="btn icon" data-pin="${esc(p.name)}" title="Ghim">${p.pinned ? '★' : '☆'}</button></td><td>${esc(p.name)}</td><td>${p.git ? '✔' : '<span class="badc">—</span>'}</td><td>${p.node ? '✔' : ''}</td><td>${p.running ? `<span class="chip run">${p.running} chạy</span> ` : ''}${p.waitingReview ? `<span class="chip">${p.waitingReview} chờ review</span> ` : ''}${p.total}</td><td>${p.hasConfig ? '.agy-orchestrator.json' : '<span class="muted">tự đoán</span>'}</td></tr>`).join('')}</table>
+        ${state.projects.map((p) => `<tr><td><button class="btn icon" data-pin="${esc(p.name)}" title="Ghim">${p.pinned ? '★' : '☆'}</button></td><td>${esc(p.name)}</td><td>${p.git ? '✔' : '<span class="badc">—</span>'}</td><td>${p.node ? '✔' : ''}</td><td>${p.running ? `<span class="chip run">${p.running} chạy</span> ` : ''}${p.waitingReview ? `<span class="chip">${p.waitingReview} chờ review</span> ` : ''}${p.total}</td><td>${p.stashes ? `<span class="chip" title="Code cất trong git stash không được dùng — chạy git stash list / git stash pop">⚠ ${p.stashes} stash</span> ` : ''}${p.hasConfig ? '.agy-orchestrator.json' : '<span class="muted">tự đoán</span>'}</td></tr>`).join('')}</table>
       <h3>Worktrees (${wts.length})</h3>
       ${wts.length ? `<table><tr><th>Project</th><th>Branch</th><th>Path</th><th>Task</th><th></th></tr>
         ${wts.map((w, i) => `<tr><td>${esc(w.project)}</td><td class="mono">${esc(w.branch)}</td><td class="mono">${esc(w.path)}${w.exists ? '' : ' <span class="badc">(mất)</span>'}</td><td>${w.taskId ? `<a href="#task=${w.taskId}">${w.taskId}</a> · ${esc(w.taskStatus)}` : `<span class="muted">${w.managed ? 'mồ côi' : 'không do orchestrator tạo'}</span>`}</td>

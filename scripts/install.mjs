@@ -16,7 +16,8 @@ const UNINSTALL = process.argv.includes('--uninstall');
 const SKIP_MCP = process.argv.includes('--skip-mcp');
 const MARK_START = '<!-- agy-orchestrator:start -->';
 const MARK_END = '<!-- agy-orchestrator:end -->';
-const HOOK_TAG = 'claude-agy-orchestrator/hooks/';
+// Nhận diện hook của mình theo tên file, KHÔNG theo tên thư mục (thư mục có thể là BaSaSocial, v.v.)
+const HOOK_RE = /\/hooks\/(tool|stop)-failure\.mjs/;
 const MCP_NAME = 'claude-agy-orchestrator';
 const fwd = (p) => p.replace(/\\/g, '/');
 
@@ -44,7 +45,7 @@ function backup(file) {
   fs.statSync(file).isDirectory() ? fs.cpSync(file, dst, { recursive: true }) : fs.copyFileSync(file, dst);
 }
 
-const isOurs = (h) => typeof h?.command === 'string' && fwd(h.command).includes(HOOK_TAG) || (Array.isArray(h?.args) && h.args.some((a) => fwd(a).includes(HOOK_TAG)));
+const isOurs = (h) => (typeof h?.command === 'string' && HOOK_RE.test(fwd(h.command))) || (Array.isArray(h?.args) && h.args.some((a) => HOOK_RE.test(fwd(String(a)))));
 const countHooks = (s) => Object.fromEntries(Object.entries(s.hooks || {}).map(([k, v]) => [k, (v || []).reduce((n, g) => n + (g.hooks?.length || 0), 0)]));
 
 // Chỉ bỏ hook của mình; group chỉ bị xoá khi nó trống DO việc bỏ hook của mình

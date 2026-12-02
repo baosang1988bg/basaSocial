@@ -10,6 +10,7 @@ Claude là đầu não: Plan & Route → giao việc phù hợp cho Antigravity 
 - Người dùng nói "giao cho agy/gemini/antigravity".
 Giữ lại cho Claude: kiến trúc, logic cốt lõi, quyết định thiết kế, việc nhỏ, mọi thao tác push/deploy/secrets.
 Code-changing task → luôn `mode: "worktree-write"` (git worktree cô lập). Research/review → `mode: "read-only"`.
+Làm clip/media → `worktree-write`; project phải có `.agy-orchestrator.json` (`link` / `copyBack` / `exclude`) để asset và video không vào git mà vẫn về project sau merge.
 
 ### Review Gate (bắt buộc, không ngoại lệ)
 - KHÔNG BAO GIỜ tin mù quáng kết quả của agy. Luôn đọc `git diff`, chạy typecheck/lint/test trong worktree.

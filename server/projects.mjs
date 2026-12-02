@@ -29,6 +29,8 @@ export function scanProjects() {
       const name = path.basename(p);
       const mine = tasks.filter((t) => samePath(t.cwd, p) || t.cwd.toLowerCase().startsWith(p.toLowerCase() + path.sep));
       let mtime = 0; try { mtime = fs.statSync(p).mtimeMs; } catch { /* ok */ }
+      // Số mục git stash (đọc reflog, không cần gọi git) — stash bị bỏ quên = code không được dùng
+      let stashes = 0; try { stashes = fs.readFileSync(path.join(p, '.git', 'logs', 'refs', 'stash'), 'utf8').split('\n').filter(Boolean).length; } catch { /* không có */ }
       return {
         name, path: p,
         git: fs.existsSync(path.join(p, '.git')),
@@ -39,6 +41,7 @@ export function scanProjects() {
         running: mine.filter((t) => t.busy).length,
         waitingReview: mine.filter((t) => t.status === 'review' && !t.busy).length,
         total: mine.length,
+        stashes,
         mtime,
       };
     })

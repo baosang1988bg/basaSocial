@@ -176,3 +176,69 @@ test('không tìm thấy agent → báo lỗi rõ, không chuyển sang review',
     await api('POST', `/api/tasks/${t.id}/actions`, { action: 'abort' });
   } finally { config.agy.command = saved; }
 });
+
+test('project làm clip: link asset vào worktree, merge khi repo chính đang sửa dở, chép video về', async () => {
+  const clip = path.join(projects, 'clipdemo');
+  fs.mkdirSync(path.join(clip, 'assets'), { recursive: true });
+  fs.writeFileSync(path.join(clip, '.gitignore'), 'projects/*/output/\n');
+  fs.writeFileSync(path.join(clip, 'notes.md'), 'v1\n');
+  fs.writeFileSync(path.join(clip, '.agy-orchestrator.json'), JSON.stringify({ link: ['assets'], copyBack: ['projects/*/output'], exclude: ['*.mp4'], checks: {} }));
+  g(clip, 'init', '-q', '-b', 'main'); g(clip, 'add', '-A'); g(clip, 'commit', '-qm', 'init');
+  fs.writeFileSync(path.join(clip, 'assets', 'logo.txt'), 'LOGO'); // asset KHÔNG nằm trong git
+  const { body: t0 } = await api('POST', '/api/tasks', { prompt: 'MEDIA làm clip p1', cwd: clip });
+  const t = await waitIdle(t0.id);
+  assert.equal(t.status, 'review', t.lastError);
+  const paths = t.agyDiff.files.map((f) => f.path);
+  assert.ok(paths.includes('projects/p1/script.md'));
+  assert.ok(!paths.some((p) => p.startsWith('assets') || p.endsWith('.mp4')), 'link/media không vào git: ' + paths);
+  assert.match(t.agyDiff.diff, /asset: LOGO/, 'agent đọc được asset mượn từ repo chính');
+
+  fs.writeFileSync(path.join(clip, 'notes.md'), 'v2 đang sửa dở\n'); // repo chính đang dở việc khác
+  const { status, body: done } = await api('POST', `/api/tasks/${t.id}/actions`, { action: 'approve_merge' });
+  assert.equal(status, 200, JSON.stringify(done));
+  assert.equal(done.flags.merged, true);
+  assert.deepEqual(done.flags.copiedBack, ['projects/p1/output']);
+  assert.equal(fs.readFileSync(path.join(clip, 'projects/p1/output/final.mp4'), 'utf8'), 'FAKE-MP4');
+  assert.ok(fs.existsSync(path.join(clip, 'projects/p1/script.md')));
+  assert.equal(fs.readFileSync(path.join(clip, 'notes.md'), 'utf8'), 'v2 đang sửa dở\n', 'thay đổi dở được trả lại (autostash)');
+  assert.equal(g(clip, 'stash', 'list').trim(), '', 'không để lại stash');
+  assert.equal(fs.readFileSync(path.join(clip, 'assets', 'logo.txt'), 'utf8'), 'LOGO', 'asset thật còn nguyên');
+  const { body: pj } = await api('GET', '/api/projects');
+  assert.equal(pj.projects.find((p) => p.name === 'clipdemo').stashes, 0);
+
+  // Sửa dở ĐÚNG file mà task thay đổi → dừng, báo rõ file trùng
+  const { body: t1 } = await api('POST', '/api/tasks', { prompt: 'MEDIA lần 2', cwd: clip });
+  await waitIdle(t1.id);
+  g(clip, 'commit', '-qam', 'notes v2');
+  fs.writeFileSync(path.join(clip, 'projects/p1/script.md'), 'sửa tay\n');
+  const r2 = await api('POST', `/api/tasks/${t1.id}/actions`, { action: 'approve_merge' });
+  assert.equal(r2.status, 400);
+  assert.match(r2.body.error, /projects\/p1\/script\.md/);
+  g(clip, 'checkout', '--', 'projects/p1/script.md');
+  await api('POST', `/api/tasks/${t1.id}/actions`, { action: 'abort' });
+});
+
+test('install.mjs không phụ thuộc tên thư mục; cài lại không nhân đôi hook; gỡ sạch', () => {
+  const cc = path.join(tmp, 'claude-cfg');
+  fs.mkdirSync(cc, { recursive: true });
+  const orig = { env: { A: '1' }, hooks: { PreToolUse: [{ hooks: [{ type: 'command', command: 'rtk hook' }] }] } };
+  fs.writeFileSync(path.join(cc, 'settings.json'), JSON.stringify(orig));
+  const other = path.join(tmp, 'BaSaSocial'); // bản sao với tên thư mục khác
+  fs.cpSync(ROOT, other, { recursive: true, filter: (s) => !s.includes(`${path.sep}.git`) });
+  const inst = (...a) => execFileSync(process.execPath, [path.join(other, 'scripts', 'install.mjs'), '--skip-mcp', ...a], { env: { ...process.env, CLAUDE_CONFIG_DIR: cc }, encoding: 'utf8' });
+  inst(); inst();
+  const s = JSON.parse(fs.readFileSync(path.join(cc, 'settings.json'), 'utf8'));
+  assert.equal(s.hooks.PostToolUseFailure.length, 1);
+  assert.equal(s.hooks.StopFailure.length, 1);
+  assert.match(s.hooks.StopFailure[0].hooks[0].command, /BaSaSocial\/hooks\/stop-failure\.mjs/);
+  inst('--uninstall');
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(cc, 'settings.json'), 'utf8')), orig);
+});
+
+test('khởi động lại server: task đang chạy dở không bị kẹt "busy"', () => {
+  const d = path.join(tmp, 'data-restart');
+  fs.mkdirSync(d, { recursive: true });
+  fs.writeFileSync(path.join(d, 'tasks.json'), JSON.stringify([{ id: 'x1', busy: true, running: true, updatedAt: 'z' }]));
+  const out = execFileSync(process.execPath, ['--input-type=module', '-e', `const s = await import(${JSON.stringify(new URL('../server/store.mjs', import.meta.url).href)}); const t = s.getTask('x1'); console.log(JSON.stringify([t.busy, t.running]));`], { env: { ...process.env, ORCH_DATA_DIR: d }, encoding: 'utf8' });
+  assert.deepEqual(JSON.parse(out), [false, false]);
+});

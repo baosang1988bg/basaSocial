@@ -20,7 +20,10 @@ try {
 
 // Task đang chạy dở khi server tắt → đánh dấu bị gián đoạn
 for (const t of tasks.values()) {
-  if (t.running) { t.running = false; t.lastError = 'Server khởi động lại khi task đang chạy'; }
+  if (t.running || t.busy) {
+    t.running = false; t.busy = false; t.activeAgent = null;
+    t.lastError = 'Server khởi động lại khi task đang chạy — bấm lại hành động bạn cần (Rework / Let Claude Fix / Abort).';
+  }
 }
 
 let saveTimer = null;

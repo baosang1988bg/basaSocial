@@ -15,6 +15,13 @@ if (role === 'claude' && prompt.includes('PLANNER')) {
   emit({ type: 'assistant', message: { content: [{ type: 'text', text: 'Đã review.' }] } });
   const verdict = process.env.FAKE_REVIEW_VERDICT || 'approve';
   emit({ type: 'result', result: `Ổn.\nREVIEW_JSON: {"verdict":"${verdict}","notes":"looks good","fixed":["thêm dòng review"]}` });
+} else if (prompt.includes('MEDIA')) {
+  // Giả lập làm clip: đọc asset "mượn" từ repo chính, ghi script (vào git) + video (ngoài git)
+  const asset = fs.readFileSync('assets/logo.txt', 'utf8');
+  fs.mkdirSync('projects/p1/output', { recursive: true });
+  fs.writeFileSync("projects/p1/script.md", `# Script\nasset: ${asset}\nrun: ${Date.now()}`);
+  fs.writeFileSync('projects/p1/output/final.mp4', 'FAKE-MP4');
+  emit({ event: 'result', result: { status: 'SUCCESS', response: 'Đã render clip' } });
 } else {
   console.log('plain text line from agent');
   fs.appendFileSync('hello.txt', prompt.includes('Phản hồi từ reviewer') ? 'rework done\n' : 'hello from agy\n');

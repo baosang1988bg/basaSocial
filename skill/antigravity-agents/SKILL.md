@@ -44,9 +44,19 @@ Brief phải tự đủ, gồm:
    - Lỗi nhỏ → **Claude tự sửa trực tiếp trong `worktreePath`**, chạy lại test, rồi `review_and_merge_agy_task({ taskId, action: "approve_merge", reviewNotes })`.
    - Sai hướng / thiếu nhiều → `review_and_merge_agy_task({ taskId, action: "request_rework", reviewNotes: <yêu cầu cụ thể> })` (tối đa 2 vòng, sau đó Claude tự làm).
    - Không dùng được → `action: "abort"`.
-5. Merge thất bại vì repo chính còn thay đổi chưa commit → báo người dùng, không tự stash/reset.
+5. Repo chính đang sửa dở file KHÁC → merge tự dùng `--autostash`, không cần làm gì. Merge bị từ chối vì sửa dở ĐÚNG file task thay đổi → báo người dùng danh sách file đó, **không tự stash/reset**. Không bao giờ để code nằm lại trong `git stash`: nếu dashboard báo "⚠ N stash" thì nhắc người dùng `git stash list` / `git stash pop`.
 6. Báo người dùng: agy đã làm gì, Claude đã sửa gì thêm, kết quả test, link dashboard.
 
-## 5. Dashboard
+## 5. Project làm clip / media (vd LoreReels)
+
+- Một clip = 1 task `worktree-write`: brief nêu rõ slug, các bước (storyboard → asset → voice → render) và lệnh render cụ thể của project.
+- Trong git chỉ có file chữ (storyboard, script, research). Asset/voice/video nằm ngoài git: project khai báo trong `.agy-orchestrator.json`:
+  - `link`: thứ mượn từ repo chính vào worktree (`.venv`, `bgm`, `projects/*/assets`…).
+  - `copyBack`: thư mục kết quả chép về repo chính khi Approve & Merge (`projects/*/output`, `projects/*/_work`).
+  - `exclude`: đuôi file media không được commit.
+- Review clip = đọc diff storyboard/script + mở `output.mp4` trong worktree xem thử. Video chỉ về project chính sau khi merge.
+- Code cần cho render (src/, tools/, remotion/) phải đã **commit** — worktree chỉ có những gì đã commit.
+
+## 6. Dashboard
 
 Mọi task (từ IDE hay Web UI) hiện chung ở http://127.0.0.1:7788 — người dùng có thể Force Handoff, Rework, Let Claude Fix, Approve & Merge, Stop bất kỳ lúc nào.
