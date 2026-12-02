@@ -1,0 +1,22 @@
+{
+  "name": "claude-agy-orchestrator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Claude Code (Brain/Reviewer) + Antigravity agy (Executor) orchestrator with local Web UI",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node --watch-path=server server/index.mjs",
+    "start": "node server/index.mjs",
+    "mcp": "node server/mcp.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "doctor:smoke": "node scripts/doctor.mjs --smoke",
+    "install:claude": "node scripts/install.mjs",
+    "install:claude:dry": "node scripts/install.mjs --dry-run",
+    "uninstall:claude": "node scripts/install.mjs --uninstall",
+    "resume": "node scripts/resume-with-agy.mjs",
+    "test": "node --test test/e2e.test.mjs"
+  }
+}

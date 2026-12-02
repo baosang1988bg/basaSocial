@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude × agy Orchestrator</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23d97757'/><path d='M9 22l7-12 7 12' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/></svg>">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">◆</span> Claude <span class="x">×</span> agy <small>Orchestrator</small></div>
+    <div class="filters">
+      <select id="projectFilter" title="Lọc theo project"><option value="">Tất cả project</option></select>
+      <input id="search" type="search" placeholder="Tìm task…">
+    </div>
+    <div class="actions">
+      <span id="conn" class="conn" title="Kết nối realtime">●</span>
+      <button id="btnNew" class="btn primary">+ Giao việc mới</button>
+      <button id="btnSettings" class="btn">Settings / Health</button>
+      <button id="btnTheme" class="btn" title="Đổi giao diện sáng/tối">Sáng / Tối</button>
+    </div>
+  </header>
+
+  <div id="alerts"></div>
+
+  <main id="board" class="board"></main>
+
+  <!-- Drawer chi tiết task -->
+  <aside id="drawer" class="drawer hidden" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <div id="dTitle" class="d-title"></div>
+        <div id="dMeta" class="d-meta"></div>
+      </div>
+      <button id="dClose" class="btn icon" title="Đóng">✕</button>
+    </div>
+    <nav class="tabs" id="dTabs">
+      <button data-tab="result" class="active">Kết quả</button>
+      <button data-tab="diff">Thay đổi code</button>
+      <button data-tab="logs">Nhật ký</button>
+      <button data-tab="detail">Chi tiết kỹ thuật</button>
+    </nav>
+    <section id="dBody" class="drawer-body"></section>
+    <footer class="drawer-foot">
+      <textarea id="dNotes" rows="2" placeholder="Ghi chú review / yêu cầu rework (tuỳ chọn)…"></textarea>
+      <div id="dActions" class="d-actions"></div>
+    </footer>
+  </aside>
+
+  <!-- Modal tạo task -->
+  <dialog id="newDlg">
+    <form id="newForm" method="dialog">
+      <h2>Giao việc mới</h2>
+      <label>Project
+        <select name="projectSel" id="projectSel"></select>
+      </label>
+      <label id="customCwdWrap" class="hidden">Đường dẫn thư mục
+        <input name="cwd" id="customCwd" placeholder="E:\AOO\TenProject">
+      </label>
+      <label>Bạn muốn làm gì?
+        <textarea name="prompt" rows="6" required placeholder="Ví dụ: Tìm 10 chủ đề Pokémon hay để làm Reels…"></textarea>
+      </label>
+      <fieldset class="radios">
+        <legend>Loại việc</legend>
+        <label><input type="radio" name="kind" value="ask" checked> <span><b>Hỏi / nghiên cứu</b> — agy chỉ đọc, trả lời. Không sửa file nào.</span></label>
+        <label><input type="radio" name="kind" value="code"> <span><b>Sửa code / tạo file</b> — agy làm trên bản sao, bạn xem rồi mới gộp vào project.</span></label>
+        <label><input type="radio" name="kind" value="full"> <span><b>Sửa code kỹ</b> — Claude lên kế hoạch → agy làm → Claude kiểm tra. Tốn token Claude.</span></label>
+      </fieldset>
+      <details class="adv"><summary>Nâng cao</summary>
+        <label>Model agy <input name="model" placeholder="mặc định"></label>
+      </details>
+      <menu>
+        <button value="cancel" formnovalidate class="btn">Huỷ</button>
+        <button value="ok" class="btn primary">▶ Giao việc</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <!-- Settings / Health -->
+  <dialog id="setDlg" class="wide">
+    <div class="set-head">
+      <h2>Settings / Health</h2>
+      <button class="btn icon" onclick="this.closest('dialog').close()">✕</button>
+    </div>
+    <div id="setBody"></div>
+  </dialog>
+
+  <div id="toast"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
