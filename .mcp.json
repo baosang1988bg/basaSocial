@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "lumreels": {
+      "command": "node",
+      "args": [
+        "E:/AOO/BaSaSocial/lumreels/mcp/server.mjs"
+      ]
+    },
+    "capcut": {
+      "command": "node",
+      "args": [
+        "E:/AOO/BaSaSocial/tools/capcut-mcp/src/server.js"
+      ],
+      "env": {
+        "CAPCUT_TEMPLATE_DRAFT": "0423"
+      }
+    }
+  }
+}

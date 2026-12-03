@@ -1,0 +1,11 @@
+{
+  "enableAllProjectMcpServers": true,
+  "permissions": {
+    "allow": [
+      "mcp__lumreels",
+      "Read(content/**)",
+      "Edit(content/**)",
+      "Write(content/**)"
+    ]
+  }
+}
