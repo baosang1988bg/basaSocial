@@ -17,6 +17,8 @@
     "install:claude:dry": "node scripts/install.mjs --dry-run",
     "uninstall:claude": "node scripts/install.mjs --uninstall",
     "resume": "node scripts/resume-with-agy.mjs",
-    "test": "node --test test/e2e.test.mjs"
+    "test": "node --test test/e2e.test.mjs",
+    "test:web": "node --test test/web.e2e.test.mjs",
+    "test:all": "node --test test/e2e.test.mjs test/web.e2e.test.mjs"
   }
 }

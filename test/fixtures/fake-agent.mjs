@@ -3,6 +3,8 @@
 // Dùng: node fake-agent.mjs <agy|claude> -p "<prompt>" ...
 import fs from 'node:fs';
 const role = process.argv[2];
+if (process.argv.includes('--version')) { console.log(`${role} fake 0.0.1`); process.exit(0); }
+if (process.argv.includes('--help')) { console.log(`Usage: ${role} -p <prompt> --output-format stream-json --dangerously-skip-permissions --model <m>`); process.exit(0); }
 const i = process.argv.indexOf('-p');
 const prompt = i >= 0 ? process.argv[i + 1] : '';
 const emit = (o) => process.stdout.write(JSON.stringify(o) + '\n');
