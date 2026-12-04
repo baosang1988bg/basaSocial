@@ -46,7 +46,7 @@ File này giúp session mới nắm toàn bộ bối cảnh mà không cần đ�
 2. (Không bắt buộc) Cài LumReels trên Mac nếu muốn render ở Mac: `node -v` (≥ 22), `brew install ffmpeg`, `cd lumreels && npm install`, `pip3 install edge-tts`.
 3. Lên chủ đề cho series tiếp theo, theo phong cách 011. Ví dụ: chọn nhựa PLA, PETG hay TPU; vì sao lớp đầu không bám; sơn đồ in; bao lâu in xong một món; in 3D làm quà tặng.
 4. Không bắt buộc: lịch tự động trên Mac. `scripts/auto/*.cmd` chỉ chạy trên Windows, nên trên Mac dùng scheduled task hoặc launchd.
-5. Dọn dẹp: chủ shop tự xoá thư mục `_to_delete/` (bản clone lỗi, các file .tgz tạm, job cũ của mẫu 027 và 010).
+5. Dọn dẹp: `_to_delete/` và các video trùng trong `videos/` đã chuyển vào Thùng rác trên máy Windows (04/12). Mỗi lần render, LumReels tự chép thêm file tên tự động `YYYY-MM-DD-011-…mp4` vào `videos/`; đổi tên thành `BASA3D-NN-…mp4` rồi bỏ bản tên tự động.
 
 ## 6. Cách làm một clip mới bằng LumReels (đã kiểm chứng)
 - Tạo job ở chế độ thủ công:
