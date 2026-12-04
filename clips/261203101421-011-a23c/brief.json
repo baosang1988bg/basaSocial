@@ -1,0 +1,39 @@
+{
+  "templateId": "011",
+  "durationS": 20,
+  "slots": {
+    "tieu_de_nho": "BẢN IN 3D",
+    "tieu_de_lon": "BỊ CONG GÓC?",
+    "nhan_vat": "người giấy ngồi bàn, trước mặt là tấm PEI nhám có bản in xanh bị vểnh 2 góc",
+    "dao_cu_1": "gió lạnh → bình xịt lau bàn → quạt bị gạch chéo → nhiệt kế 60°C",
+    "dao_cu_2": "bong bóng: góc vểnh cận cảnh → bản in phẳng",
+    "con_dau": "NGUỘI NHANH",
+    "chu_viet_tay": [
+      "nhựa co lại, góc vểnh lên",
+      "phòng lạnh? bàn +10°C"
+    ],
+    "nhan_meo": "MẸO 1/2/3",
+    "meo": [
+      [
+        "Trước khi in",
+        "lau sạch bàn in"
+      ],
+      [
+        "Tắt quạt",
+        "3 lớp đầu tiên"
+      ],
+      [
+        "Bàn nhiệt PLA",
+        "PEI nhám 55–65°C"
+      ]
+    ],
+    "cta": "Lưu lại để thử",
+    "the_ket": "BASA3D"
+  },
+  "calc": {
+    "formula": "không có phép tính",
+    "assumptions": "Bambu Lab Wiki 'Printed model warping': lớp in nguội quá nhanh gây ứng suất → cong; lau bàn in trước mỗi lần in; No cooling for the first 3 layers; Textured PEI cho PLA 55–65°C; phòng <20°C tăng bàn ~10°C.",
+    "checks": "tieu_de_nho 9 ≤10, tieu_de_lon 12 ≤14, dấu 11 ≤12"
+  },
+  "notes": "Làm lại clip chống vênh theo phong cách giấy cắt dán (clip 03 đã duyệt): thể hiện bàn in + bản in thật."
+}

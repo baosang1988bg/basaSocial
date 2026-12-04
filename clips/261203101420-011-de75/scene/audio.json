@@ -1,0 +1,146 @@
+{
+  "music": {
+    "style": "chill",
+    "gain": -9,
+    "seed": 13
+  },
+  "sfx": [
+    {
+      "t": 0.05,
+      "name": "paper",
+      "gain": -10
+    },
+    {
+      "t": 0.15,
+      "name": "pop",
+      "gain": -12
+    },
+    {
+      "t": 0.4,
+      "name": "pop",
+      "gain": -12
+    },
+    {
+      "t": 0.65,
+      "name": "pop",
+      "gain": -12
+    },
+    {
+      "t": 0.9,
+      "name": "thud",
+      "gain": -12
+    },
+    {
+      "t": 3.0,
+      "name": "stamp",
+      "gain": -5
+    },
+    {
+      "t": 3.5,
+      "name": "typing",
+      "gain": -13
+    },
+    {
+      "t": 5.4,
+      "name": "stamp",
+      "gain": -6
+    },
+    {
+      "t": 5.9,
+      "name": "typing",
+      "gain": -13
+    },
+    {
+      "t": 7.8,
+      "name": "stamp",
+      "gain": -6
+    },
+    {
+      "t": 8.3,
+      "name": "typing",
+      "gain": -13
+    },
+    {
+      "t": 9.0,
+      "name": "hiss",
+      "gain": -14
+    },
+    {
+      "t": 11.0,
+      "name": "stamp",
+      "gain": -6
+    },
+    {
+      "t": 11.5,
+      "name": "typing",
+      "gain": -13
+    },
+    {
+      "t": 13.4,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 13.9,
+      "name": "click",
+      "gain": -8
+    },
+    {
+      "t": 15.8,
+      "name": "typing",
+      "gain": -13
+    },
+    {
+      "t": 18.0,
+      "name": "swoosh",
+      "gain": -9
+    },
+    {
+      "t": 18.5,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 18.6,
+      "name": "success",
+      "gain": -10
+    }
+  ],
+  "voice": {
+    "speaker": "Hải Đăng",
+    "lines": [
+      {
+        "t": 0.3,
+        "text": "Đầu in 3D làm chảy nhựa thế nào?"
+      },
+      {
+        "t": 3.1,
+        "text": "Bánh kéo kẹp sợi nhựa, đẩy xuống."
+      },
+      {
+        "t": 5.5,
+        "text": "Tản nhiệt có quạt, giữ nhựa còn cứng."
+      },
+      {
+        "t": 7.9,
+        "text": "Khối nhiệt nung PLA tới 190 đến 230 độ.",
+        "say": "Khối nhiệt nung pê lờ a tới một trăm chín mươi đến hai trăm ba mươi độ."
+      },
+      {
+        "t": 11.1,
+        "text": "Nhựa chảy qua đầu phun 0,4 mm.",
+        "say": "Nhựa chảy qua đầu phun không phẩy bốn li."
+      },
+      {
+        "t": 13.5,
+        "text": "Mẹo: máy in kín thì mở nắp khi in PLA.",
+        "say": "Mẹo: máy in kín thì mở nắp khi in pê lờ a."
+      },
+      {
+        "t": 15.9,
+        "text": "Vì PLA mềm từ khoảng 45 độ, dễ tắc đầu in.",
+        "say": "Vì pê lờ a mềm từ khoảng bốn lăm độ, dễ tắc đầu in."
+      }
+    ]
+  }
+}

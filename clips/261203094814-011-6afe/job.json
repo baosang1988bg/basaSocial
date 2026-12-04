@@ -1,0 +1,40 @@
+{
+  "id": "261203094814-011-6afe",
+  "templateId": "011",
+  "templateTitle": "Giấy cắt dán giải thích",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "tieu_de_nho: VÌ SAO NHỰA\ntieu_de_lon: BỊ KÉO SỢI?\nnhan_vat: người giấy cầm món đồ in bị tơ nhựa mảnh giăng khắp, mặt nhăn\ndao_cu_1: cuộn nhựa in 3D bằng giấy\ndao_cu_2: giọt nước trong bong bóng nghĩ (hơi ẩm trong không khí)\ncon_dau: KHÔ > ẨM\nchu_viet_tay: nhựa hút ẩm chỉ sau **2–12 giờ** (phòng ẩm ~55%)\nnhan_meo: MẸO\nmeo: Cất nhựa / hộp kín + hút ẩm\ncta: Lưu lại để thử\nKênh: BASA3D",
+  "durationS": 20,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "auto",
+    "voice": "auto",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "done",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-03T09:48:14.797Z",
+  "updatedAt": "2026-12-03T09:52:57.868Z",
+  "engine": "manual",
+  "output": {
+    "mp4": "out.mp4",
+    "preview": "preview.jpg",
+    "width": 1080,
+    "height": 1920,
+    "fps": "30/1",
+    "duration": 20
+  }
+}

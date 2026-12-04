@@ -1,0 +1,34 @@
+{
+  "templateId": "011",
+  "durationS": 20,
+  "slots": {
+    "tieu_de_nho": "ĐẦU IN 3D",
+    "tieu_de_lon": "CHẢY NHỰA SAO?",
+    "vat_the": "hình cắt đầu in FDM bằng giấy: bánh kéo, tản nhiệt + quạt, cổ họng, khối nhiệt có sứ nung, đầu phun, bàn in",
+    "con_dau": [
+      "01 BÁNH KÉO",
+      "02 TẢN NHIỆT",
+      "03 KHỐI NHIỆT",
+      "04 ĐẦU PHUN"
+    ],
+    "chu_viet_tay": [
+      "kẹp sợi nhựa, đẩy xuống",
+      "quạt thổi mát, nhựa còn cứng",
+      "sứ nung PLA tới 190–230°C",
+      "nhựa chảy qua lỗ 0,4 mm",
+      "PLA mềm từ ~45°C, dễ tắc"
+    ],
+    "meo": [
+      "Máy in kín?",
+      "mở nắp khi in PLA"
+    ],
+    "cta": "Lưu lại để thử",
+    "the_ket": "BASA3D"
+  },
+  "calc": {
+    "formula": "không có phép tính",
+    "assumptions": "Bambu Wiki Replace hotend: đầu in gồm tản nhiệt, cổ họng, khối nhiệt, đầu phun; quạt hotend, sứ nung, cảm biến nhiệt; đầu phun 0,2/0,4/0,6/0,8 mm. PLA Basic 190–230°C (TDS). Wiki Heat creep: PLA dễ tắc nhất; Chamber temperature: PLA mềm ~45°C, máy kín nên mở cửa/nắp khi nhiệt cao.",
+    "checks": "tieu_de_nho 9, tieu_de_lon 14, chữ tay ≤30"
+  },
+  "notes": "Làm lại clip đầu in theo phong cách giấy cắt dán (clip 03 đã duyệt); nhân vật thu nhỏ góc dưới để nhường chỗ cho hình cắt đầu in."
+}

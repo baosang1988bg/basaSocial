@@ -1,0 +1,141 @@
+{
+  "music": {
+    "style": "chill",
+    "gain": -9,
+    "seed": 12
+  },
+  "sfx": [
+    {
+      "t": 0.05,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 0.6,
+      "name": "whoosh",
+      "gain": -12
+    },
+    {
+      "t": 1.4,
+      "name": "bubble",
+      "gain": -10
+    },
+    {
+      "t": 3.0,
+      "name": "stamp",
+      "gain": -4
+    },
+    {
+      "t": 3.5,
+      "name": "typing",
+      "gain": -13
+    },
+    {
+      "t": 4.4,
+      "name": "swoosh",
+      "gain": -13
+    },
+    {
+      "t": 6.8,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 7.3,
+      "name": "click",
+      "gain": -8
+    },
+    {
+      "t": 7.4,
+      "name": "hiss",
+      "gain": -14
+    },
+    {
+      "t": 8.9,
+      "name": "sparkle",
+      "gain": -10
+    },
+    {
+      "t": 10.2,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 10.7,
+      "name": "click",
+      "gain": -8
+    },
+    {
+      "t": 10.9,
+      "name": "error",
+      "gain": -11
+    },
+    {
+      "t": 13.6,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 14.1,
+      "name": "click",
+      "gain": -8
+    },
+    {
+      "t": 14.2,
+      "name": "riser",
+      "gain": -14
+    },
+    {
+      "t": 15.2,
+      "name": "success",
+      "gain": -8
+    },
+    {
+      "t": 16.9,
+      "name": "typing",
+      "gain": -13
+    },
+    {
+      "t": 18.4,
+      "name": "swoosh",
+      "gain": -9
+    },
+    {
+      "t": 18.9,
+      "name": "click",
+      "gain": -6
+    }
+  ],
+  "voice": {
+    "speaker": "Hải Đăng",
+    "lines": [
+      {
+        "t": 0.3,
+        "text": "Vì sao bản in bị cong góc?"
+      },
+      {
+        "t": 3.1,
+        "text": "Vì nhựa nguội quá nhanh, co lại và kéo góc lên."
+      },
+      {
+        "t": 6.9,
+        "text": "Mẹo một: lau sạch bàn in trước mỗi lần in."
+      },
+      {
+        "t": 10.3,
+        "text": "Mẹo hai: tắt quạt làm mát ở 3 lớp đầu tiên.",
+        "say": "Mẹo hai: tắt quạt làm mát ở ba lớp đầu tiên."
+      },
+      {
+        "t": 13.7,
+        "text": "Mẹo ba: PLA trên tấm PEI nhám, để bàn 55 đến 65 độ.",
+        "say": "Mẹo ba: pê lờ a trên tấm pê e i nhám, để bàn năm lăm đến sáu lăm độ."
+      },
+      {
+        "t": 17.6,
+        "text": "Phòng lạnh thì tăng bàn thêm 10 độ.",
+        "say": "Phòng lạnh thì tăng bàn thêm mười độ."
+      }
+    ]
+  }
+}

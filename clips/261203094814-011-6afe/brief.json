@@ -1,0 +1,29 @@
+{
+  "templateId": "011",
+  "durationS": 20,
+  "slots": {
+    "tieu_de_nho": "VÌ SAO NHỰA",
+    "tieu_de_lon": "BỊ KÉO SỢI?",
+    "nhan_vat": "người giấy ngồi bàn, cầm món đồ in bị tơ nhựa giăng; sang phần mẹo thì tươi lên, tơ biến mất",
+    "dao_cu_1": "cuộn nhựa in 3D bằng giấy (đọng giọt nước → khô ráo lấp lánh)",
+    "dao_cu_2": "bong bóng nghĩ: giọt nước (hơi ẩm) → hộp kín có gói hút ẩm",
+    "con_dau": ["KHÔ > ẨM", "DẤU HIỆU"],
+    "chu_viet_tay": ["ngấm ẩm chỉ sau **2–12 giờ**", "bọt khí, mặt sần, **kéo sợi**", "giữ dưới **20% ẩm**"],
+    "nhan_meo": "MẸO",
+    "meo": [["Sấy trước", "PLA 50–60°C, 8 giờ"], ["Cất nhựa", "hộp kín + hút ẩm"]],
+    "cta": "Lưu lại để thử",
+    "the_ket": "BASA3D"
+  },
+  "scenes": [
+    { "from": 0, "to": 7.4, "y": "hook + sự thật 1: nhựa ngấm ẩm nhanh", "slots": { "con_dau": "KHÔ > ẨM", "chu_viet_tay": "ngấm ẩm chỉ sau 2–12 giờ" } },
+    { "from": 7.4, "to": 11.2, "y": "sự thật 2: dấu hiệu nhựa ẩm", "slots": { "con_dau": "DẤU HIỆU", "chu_viet_tay": "bọt khí, mặt sần, kéo sợi" } },
+    { "from": 11.2, "to": 15.2, "y": "mẹo 1: sấy nhựa", "slots": { "meo": "Sấy trước / PLA 50–60°C, 8 giờ" } },
+    { "from": 15.2, "to": 20, "y": "mẹo 2: cất kín + CTA", "slots": { "meo": "Cất nhựa / hộp kín + hút ẩm", "cta": "Lưu lại để thử" } }
+  ],
+  "calc": {
+    "formula": "không có phép tính; số liệu chép đúng nguồn",
+    "assumptions": "Bambu Lab Wiki 'Filament Drying Recommendations': ở ~55% RH nhựa đã sấy bắt đầu hút ẩm trong khoảng 2–12 giờ; triệu chứng nhựa ẩm: kéo sợi, thiếu nhựa, lỗ/bọt khí, mặt sần, giảm độ bền; sấy PLA lò thổi gió 50–60°C, 8 giờ; cất trong hộp kín/AMS có chất hút ẩm, giữ dưới 20% RH.",
+    "checks": "tieu_de_nho 10 ≤10; tieu_de_lon 11 ≤14; con dấu ≤12; chữ tay ≤30 (27/26/18); mẹo dòng nhỏ ≤10, dòng đậm ≤18; CTA 14 ≤20"
+  },
+  "notes": "20s theo §10: 2 nhịp 'sự thật' (dấu đỏ) + 2 nhịp 'mẹo' (thẻ tick), nhân vật tươi lên ở phần mẹo. Đồng hồ của mẫu đổi thành cuộn nhựa; bong bóng điện thoại đổi thành giọt nước rồi hộp kín. Thẻ kết BASA3D là 1 dòng viết tay nhỏ dưới dải CTA trong 1,5s cuối."
+}

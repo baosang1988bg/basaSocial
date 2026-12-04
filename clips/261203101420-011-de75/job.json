@@ -1,0 +1,40 @@
+{
+  "id": "261203101420-011-de75",
+  "templateId": "011",
+  "templateTitle": "Giấy cắt dán giải thích",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "Clip đầu in 3D (giấy cắt dán): hình cắt đầu in thật gồm bánh kéo, tản nhiệt + quạt, cổ họng, khối nhiệt, đầu phun, bàn in. Mẹo: máy kín thì mở nắp khi in PLA.",
+  "durationS": 20,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "auto",
+    "voice": "auto",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "done",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-03T10:14:20.923Z",
+  "updatedAt": "2026-12-03T10:21:39.887Z",
+  "engine": "manual",
+  "output": {
+    "mp4": "out.mp4",
+    "preview": "preview.jpg",
+    "width": 1080,
+    "height": 1920,
+    "fps": "30/1",
+    "duration": 20
+  }
+}
