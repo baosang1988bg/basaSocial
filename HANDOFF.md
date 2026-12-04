@@ -1,4 +1,4 @@
-# HANDOFF – BaSaSocial / video BASA3D (cập nhật 04/12/2026)
+# HANDOFF – BaSaSocial / video BASA3D (cập nhật 04/12/2026, sau khi gộp Mac + Windows)
 
 File này giúp session mới nắm toàn bộ bối cảnh mà không cần đọc lại cuộc trò chuyện cũ. Đọc hết file trước khi làm gì.
 
@@ -67,6 +67,23 @@ File này giúp session mới nắm toàn bộ bối cảnh mà không cần đ�
 - Render: `node cli.mjs render <id> --quality delivery`
 - **Lưu ý:** render với `--voice none` trước. Sau đó mới thêm lời đọc vào `audio.json` và đổi `job.json` `audio.voice` thành `"auto"`. Nếu chạy `cli audio` khi job còn để voice "none", lệnh sẽ xoá lời đọc trong `audio.json`.
 - Tạo cảnh (scene) cần Claude Code đã đăng nhập (`claude auth login`) hoặc Anthropic key. Không có thì dùng chế độ manual: agent tự viết HTML.
+
+## 6b. Đồng bộ clip qua clips/ + scripts/sync-clips.mjs (Mac ↔ Windows)
+- `lumreels/` bị gitignore (là repo git riêng). Vì vậy nguồn clip được chép sang `clips/<jobId>/`, thư mục này có trong git. Chỉ gồm file nhẹ: `job.json`, `brief.json`, `PROMPT.md`, `scene/index.html`, `scene/audio.json`. MP4 không vào git.
+- Máy vừa làm hoặc sửa clip:
+  ```bash
+  node scripts/sync-clips.mjs export <jobId…>   # bỏ trống jobId = mọi job mẫu 011
+  git add clips content && git commit -m "..." && git push origin dev
+  ```
+- Máy kia:
+  ```bash
+  git pull --no-rebase origin dev
+  node scripts/sync-clips.mjs import            # job đã có mà khác nội dung thì bản cũ giữ thành <file>.bak
+  cd lumreels && node cli.mjs render <jobId> --quality delivery   # dựng lại MP4
+  ```
+- Xem job nào có ở đâu: `node scripts/sync-clips.mjs status`.
+- Script không bao giờ xoá file.
+- **Mac:** remote `origin` là SSH (`git@github.com`). Nếu máy chưa có SSH key cho GitHub thì pull bằng `git pull --no-rebase https://github.com/baosang1988bg/basaSocial.git dev`, còn push cần SSH key hoặc `gh auth login`.
 
 ## 7. Nguồn Bambu Lab Wiki đã dùng
 - Printed model warping: https://wiki.bambulab.com/en/knowledge-sharing/printed-model-warping
