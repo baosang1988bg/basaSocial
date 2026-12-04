@@ -7,7 +7,7 @@ description: Làm trọn 1 video ngắn cho kênh BASA3D (shop đồ in 3D BASA 
 
 Đầu vào (có thể thiếu, thiếu thì dùng mặc định):
 - chủ đề / nhóm chủ đề - mặc định: "mẹo in 3D"
-- mẫu - mặc định: 009
+- mẫu - mặc định: **011 (Giấy cắt dán giải thích)** - phong cách chủ shop ĐÃ DUYỆT. Không dùng 027 (3D, chủ shop chê hình không giống thật) và 010 (game pixel, không thể hiện được mẹo). KHÔNG dùng 009 (bảng tài chính).
 - thời lượng - mặc định: 20 giây
 
 ## Quy trình (làm hết, không hỏi lại khi chạy tự động)
@@ -27,5 +27,11 @@ description: Làm trọn 1 video ngắn cho kênh BASA3D (shop đồ in 3D BASA 
 5. **Chờ xong**: gọi `get_job` mỗi ~30-60 giây tới khi `status` là `done` hoặc `error` (tối đa ~15 phút).
    - `error`: đọc lỗi, sửa nếu là lỗi nội dung (quá dài, ký tự lạ) rồi thử lại 1 lần; vẫn lỗi thì dừng và báo.
 6. **Ghi nhật ký**: thêm 1 dòng vào bảng trong `content/video-da-lam.md`: ngày, chủ đề, mẫu, thời lượng, đường dẫn mp4.
-7. **Báo cáo** ngắn: chủ đề, kịch bản cuối, đường dẫn file MP4 (cũng được chép vào `E:\AOO\BaSaSocial\videos`),
+7. **Báo cáo** ngắn: chủ đề, kịch bản cuối, đường dẫn file MP4 (LumReels tự chép vào `videos/` của BaSaSocial nhờ `OUTPUT_DIR=../videos` trong `lumreels/.env`),
    kèm 1 caption đăng TikTok/Facebook + 3-5 hashtag (#in3d #basa3d ...).
+
+## Bài học từ chủ shop (bắt buộc)
+- Hình phải VẼ ĐÚNG VẬT THẬT của nghề in 3D: đầu in (bánh kéo, tản nhiệt + quạt, cổ họng, khối nhiệt, đầu phun), bàn in PEI, bản in, cuộn nhựa... Không dùng hình trừu tượng/ẩn dụ không liên quan.
+- Mỗi clip phải có MẸO rõ ràng (thẻ "MẸO" có dấu tick), số liệu lấy từ Bambu Lab Wiki (wiki.bambulab.com), ghi nguồn vào brief.json.
+- Không lặp mẹo giữa các clip (xem content/video-da-lam.md và content/basa3d-series-meo-in-3d.md).
+- Mẫu tham khảo đã duyệt: lumreels/jobs/261203094814-011-6afe/scene/index.html (clip kéo sợi).
