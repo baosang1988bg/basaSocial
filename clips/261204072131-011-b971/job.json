@@ -1,0 +1,32 @@
+{
+  "id": "261204072131-011-b971",
+  "templateId": "011",
+  "templateTitle": "Giấy cắt dán giải thích",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "ĐỪNG ĐỂ ĐỒ IN 3D PLA TRONG Ô TÔ NẮNG!\nQuên giá đỡ PLA trên taplo ô tô trưa nắng là bị oằn biến dạng ngay.\nSự thật: PLA biến dạng nhiệt HDT khoảng 54°C, mềm ở 57–60°C, trong khi xe đỗ nắng dễ vượt 60°C.\nMẹo: đồ trong nhà dùng PLA; đồ để ô tô hoặc ngoài nắng chọn PETG (68–71°C) hoặc ABS/ASA.\nLưu lại để thử · theo dõi BASA3D nhé! Chúc bạn in thành công!",
+  "durationS": 25,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "auto",
+    "voice": "auto",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "waiting_agent",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-04T07:21:31.923Z",
+  "updatedAt": "2026-12-04T07:21:31.927Z",
+  "engine": "manual"
+}

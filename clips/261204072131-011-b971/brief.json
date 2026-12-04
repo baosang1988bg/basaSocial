@@ -1,0 +1,11 @@
+{
+  "templateId": "011",
+  "durationS": 25,
+  "topic": "Đừng để đồ in 3D PLA trong ô tô trời nắng!",
+  "tip": "Nhựa PLA có nhiệt độ biến dạng nhiệt HDT ~54°C, mềm ở 57–60°C, dễ chảy xệ trong cabin ô tô đỗ nắng. Đồ để ô tô/ngoài trời nên chọn PETG (HDT ~68–71°C) hoặc ABS/ASA.",
+  "sources": [
+    "https://wiki.bambulab.com/en/knowledge-sharing/filament-guide",
+    "https://wiki.bambulab.com/en/filament-acc/filament/heat-creep"
+  ],
+  "notes": "Clip 10 — Trụ cột B (giáo dục khách đặt in BASA IN3D), giọng Hải Đăng."
+}

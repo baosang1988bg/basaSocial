@@ -1,0 +1,32 @@
+{
+  "id": "261204072130-011-bcdc",
+  "templateId": "011",
+  "templateTitle": "Giấy cắt dán giải thích",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "CHỌN NHỰA PLA, PETG HAY TPU?\nPLA: dễ in, bề mặt đẹp, nhưng mềm ở 54–57°C → đồ trưng bày trong nhà.\nPETG: dai hơn, chịu nhiệt ~68–71°C, sấy 65–70°C 8 giờ → đồ dùng hằng ngày.\nTPU: dẻo chống sốc, hút ẩm mạnh → bắt buộc sấy 70°C 8 giờ.\nMẹo: không sấy chung PLA ở 65–70°C kẻo mềm dính cuộn.\nLưu lại để thử · theo dõi BASA3D nhé! Chúc bạn in thành công!",
+  "durationS": 25,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "auto",
+    "voice": "auto",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "waiting_agent",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-04T07:21:30.712Z",
+  "updatedAt": "2026-12-04T07:21:30.721Z",
+  "engine": "manual"
+}

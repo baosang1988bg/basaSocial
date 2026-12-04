@@ -1,0 +1,32 @@
+{
+  "id": "261204072131-011-bcb9",
+  "templateId": "011",
+  "templateTitle": "Giấy cắt dán giải thích",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "VÌ SAO 1 MÓN ĐỒ IN 3D MẤT VÀI TIẾNG?\nMáy đắp từng lớp siêu mỏng từ dưới lên. Với đầu phun 0,4 mm:\n0,08 mm siêu mịn cho tượng nhỏ nhưng rất lâu; 0,16 mm đẹp trưng bày; 0,20 mm chuẩn cân bằng; 0,28 mm nhanh cho đồ kỹ thuật.\nMẹo: bật Variable Layer Height — đoạn thẳng in dày cho nhanh, đoạn cong in mỏng cho mịn.\nLưu lại để thử · theo dõi BASA3D nhé! Chúc bạn in thành công!",
+  "durationS": 25,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "auto",
+    "voice": "auto",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "waiting_agent",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-04T07:21:31.693Z",
+  "updatedAt": "2026-12-04T07:21:31.726Z",
+  "engine": "manual"
+}

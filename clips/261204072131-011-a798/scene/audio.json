@@ -1,0 +1,54 @@
+{
+  "music": { "style": "chill", "gain": -9, "seed": 17 },
+  "sfx": [
+    { "t": 0.05, "name": "paper", "gain": -9 },
+    { "t": 0.9, "name": "pop", "gain": -10 },
+    { "t": 1.8, "name": "bubble", "gain": -10 },
+    { "t": 2.5, "name": "swipe", "gain": -10 },
+    { "t": 3.0, "name": "stamp", "gain": -4 },
+    { "t": 3.5, "name": "typing", "gain": -13 },
+    { "t": 6.8, "name": "paper", "gain": -9 },
+    { "t": 7.3, "name": "click", "gain": -8 },
+    { "t": 7.6, "name": "typing", "gain": -13 },
+    { "t": 12.2, "name": "paper", "gain": -9 },
+    { "t": 12.7, "name": "click", "gain": -8 },
+    { "t": 13.2, "name": "typing", "gain": -13 },
+    { "t": 15.6, "name": "sparkle", "gain": -10 },
+    { "t": 18.0, "name": "swoosh", "gain": -9 },
+    { "t": 18.6, "name": "click", "gain": -6 },
+    { "t": 18.75, "name": "success", "gain": -10 }
+  ],
+  "voice": {
+    "speaker": "Trúc Ly",
+    "lines": [
+      {
+        "t": 0.3,
+        "text": "Muốn bản in cứng hơn, tăng vỏ hay tăng infill?"
+      },
+      {
+        "t": 3.1,
+        "text": "Đừng kéo infill lên 80 phần trăm, vừa tốn nhựa vừa lâu!",
+        "say": "Đừng kéo in phiu lên tám mươi phần trăm, vừa tốn nhựa vừa lâu!"
+      },
+      {
+        "t": 6.9,
+        "text": "Mẹo một: tăng lớp vỏ từ 2 lên 3 hoặc 4 lớp, bền hơn nhiều.",
+        "say": "Mẹo một: tăng lớp vỏ từ hai lên ba hoặc bốn lớp, bền hơn nhiều."
+      },
+      {
+        "t": 12.3,
+        "text": "Mẹo hai: đổi kiểu điền từ Grid sang Gyroid.",
+        "say": "Mẹo hai: đổi kiểu điền từ gờ rít sang giai roi."
+      },
+      {
+        "t": 15.6,
+        "text": "Đường sóng không cắt nhau, in êm và bền đều mọi hướng."
+      },
+      {
+        "t": 20.0,
+        "text": "Chúc các bạn in thành công! Xem thêm nhiều mẹo hay ở BASA3D nhé.",
+        "say": "Chúc các bạn in thành công! Xem thêm nhiều mẹo hay ở Ba Sa Ba Đê nhé."
+      }
+    ]
+  }
+}

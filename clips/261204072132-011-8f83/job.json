@@ -1,0 +1,32 @@
+{
+  "id": "261204072132-011-8f83",
+  "templateId": "011",
+  "templateTitle": "Giấy cắt dán giải thích",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "CÁCH XỬ LÝ VÀ SƠN ĐỒ IN 3D HẾT VÂN LỚP?\nMuốn món đồ in 3D láng mịn như đồ đúc nhựa cần đúng 3 bước:\nBước 1: chà nhám ướt từ thô tới mịn, nhúng nước tránh ma sát làm nóng chảy nhựa PLA.\nBước 2: xịt sơn lót lấp khe Filler Primer rồi chà nhẹ lại cho phẳng.\nBước 3: tô màu Acrylic và xịt lớp phủ bảo vệ bóng hoặc mờ.\nLưu lại để thử · theo dõi BASA3D nhé! Chúc bạn in thành công!",
+  "durationS": 25,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "auto",
+    "voice": "auto",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "waiting_agent",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-04T07:21:32.680Z",
+  "updatedAt": "2026-12-04T07:21:32.699Z",
+  "engine": "manual"
+}

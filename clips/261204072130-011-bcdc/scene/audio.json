@@ -1,0 +1,57 @@
+{
+  "music": { "style": "chill", "gain": -9, "seed": 15 },
+  "sfx": [
+    { "t": 0.05, "name": "paper", "gain": -9 },
+    { "t": 0.9, "name": "pop", "gain": -10 },
+    { "t": 1.8, "name": "bubble", "gain": -10 },
+    { "t": 2.5, "name": "swipe", "gain": -10 },
+    { "t": 3.0, "name": "paper", "gain": -9 },
+    { "t": 3.5, "name": "click", "gain": -8 },
+    { "t": 7.2, "name": "paper", "gain": -9 },
+    { "t": 7.7, "name": "click", "gain": -8 },
+    { "t": 7.9, "name": "typing", "gain": -13 },
+    { "t": 11.4, "name": "paper", "gain": -9 },
+    { "t": 11.9, "name": "click", "gain": -8 },
+    { "t": 15.4, "name": "paper", "gain": -9 },
+    { "t": 15.9, "name": "error", "gain": -11 },
+    { "t": 16.0, "name": "typing", "gain": -13 },
+    { "t": 18.0, "name": "swoosh", "gain": -9 },
+    { "t": 18.6, "name": "click", "gain": -6 },
+    { "t": 18.75, "name": "success", "gain": -10 }
+  ],
+  "voice": {
+    "speaker": "Trúc Ly",
+    "lines": [
+      {
+        "t": 0.3,
+        "text": "Chọn PLA, PETG hay TPU?",
+        "say": "Chọn pê lờ a, pê e tê gê hay tê pê u?"
+      },
+      {
+        "t": 3.2,
+        "text": "PLA dễ in, mềm 54 đến 57 độ, hợp trưng bày.",
+        "say": "Pê lờ a dễ in, mềm năm tư đến năm bảy độ, hợp trưng bày."
+      },
+      {
+        "t": 7.3,
+        "text": "PETG dai, chịu 68 đến 71 độ, hợp đồ dùng.",
+        "say": "Pê e tê gê dai, chịu sáu tám đến bảy mốt độ, hợp đồ dùng."
+      },
+      {
+        "t": 11.5,
+        "text": "TPU dẻo chống sốc, bắt buộc sấy 70 độ trong 8 giờ.",
+        "say": "Tê pê u dẻo chống sốc, bắt buộc sấy bảy mươi độ trong tám giờ."
+      },
+      {
+        "t": 15.6,
+        "text": "Mẹo: đừng sấy chung PLA ở 65 đến 70 độ kẻo bết cuộn!",
+        "say": "Mẹo: đừng sấy chung pê lờ a ở sáu lăm đến bảy mươi độ kẻo bết cuộn!"
+      },
+      {
+        "t": 20.0,
+        "text": "Chúc các bạn in thành công! Xem thêm nhiều mẹo hay ở BASA3D nhé.",
+        "say": "Chúc các bạn in thành công! Xem thêm nhiều mẹo hay ở Ba Sa Ba Đê nhé."
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "261204072133-011-dc40",
+  "templateId": "011",
+  "templateTitle": "Giấy cắt dán giải thích",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "ĐẶT IN 3D LÀM QUÀ TẶNG CẦN GỬI GÌ?\nKhông có máy in 3D vẫn làm được món quà độc nhất vô nhị!\nGửi shop BASA IN3D 3 thông tin:\n1: File STL hoặc 3MF (hoặc link mẫu MakerWorld / ảnh ý tưởng).\n2: Kích thước và công năng (trưng bày, chịu lực hay để ngoài nắng) để chọn đúng nhựa.\n3: Màu sắc yêu thích và ngày cần nhận.\nLưu lại để thử · theo dõi BASA3D nhé! Chúc bạn in thành công!",
+  "durationS": 25,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "auto",
+    "voice": "auto",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "waiting_agent",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-04T07:21:33.001Z",
+  "updatedAt": "2026-12-04T07:21:33.006Z",
+  "engine": "manual"
+}

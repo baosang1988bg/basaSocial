@@ -1,0 +1,36 @@
+{
+  "templateId": "011",
+  "durationS": 25,
+  "topic": "Vì sao lớp đầu không bám bàn in?",
+  "tip": "Rửa tấm PEI nhám bằng nước ấm + nước rửa chén thường (không lotion), thử nước trải màng đều, chọn đúng Textured PEI trong slicer (bù Z-offset 0,04 mm), cấm dùng Acetone.",
+  "sources": [
+    "https://wiki.bambulab.com/en/filament-acc/acc/pei-plate-clean-guide",
+    "https://wiki.bambulab.com/en/filament-acc/acc/bambu-textured-pei-plate",
+    "https://wiki.bambulab.com/en/knowledge-sharing/first-layer-not-sticking"
+  ],
+  "slots": {
+    "tieu_de_nho": "VÌ SAO LỚP ĐẦU",
+    "tieu_de_lon": "KHÔNG BÁM BÀN?",
+    "nhan_vat": "người giấy ngồi bàn với tấm PEI nhám bị vệt dầu vân tay và mớ sợi mì Ý bung lớp đầu; khi miếng rửa chén lau qua thì bàn sạch bóng, lớp đầu bám phẳng, mặt tươi lên",
+    "dao_cu_trai": "dấu vân tay dầu → chai nước rửa chén + bọt → so sánh thử nước đọng giọt/màng phẳng → bình Acetone gạch chéo đỏ",
+    "dao_cu_phai": "bong bóng nghĩ: dầu kẹt rãnh PEI (IPA không sạch dầu) → nước trải màng đều → màn slicer chọn Textured PEI (-0,04 mm)",
+    "con_dau": ["DẦU VÂN TAY"],
+    "chu_viet_tay": ["lau cồn chỉ **dàn đều dầu**", "máy tự bù Z **0,04 mm**"],
+    "meo": [
+      ["MẸO 1", "Rửa tấm PEI nhám", "nước ấm + rửa chén"],
+      ["MẸO 2", "Thử dội nước", "trải màng = sạch"],
+      ["MẸO 3", "Chọn đúng bàn in", "Textured PEI"]
+    ],
+    "cta": "Lưu lại để thử",
+    "the_ket": "Chúc bạn in thành công! · BASA3D"
+  },
+  "scenes": [
+    { "from": 0, "to": 6.8, "y": "hook + nguyên nhân: dầu vân tay kẹt rãnh nhám PEI, lau IPA chỉ dàn dầu" },
+    { "from": 6.8, "to": 10.6, "y": "mẹo 1: rửa PEI bằng nước ấm + nước rửa chén thường" },
+    { "from": 10.6, "to": 14.2, "y": "mẹo 2: thử nước — đọng giọt là bẩn, trải màng đều là sạch" },
+    { "from": 14.2, "to": 18.0, "y": "mẹo 3: chọn đúng Textured PEI (máy tự bù 0,04 mm) & cấm Acetone" },
+    { "from": 18.0, "to": 20.0, "y": "CTA Lưu lại để thử · theo dõi BASA3D nhé!" },
+    { "from": 20.0, "to": 25.0, "y": "đoạn kết Chúc bạn in thành công!" }
+  ],
+  "notes": "Clip 04 mở rộng series Mẹo in 3D, cùng phong cách giấy cắt dán 011 như Clip 01–03. Tất cả chữ số (1, 2, 3, 0,04 mm) đặt trong font Be Vietnam Pro."
+}

@@ -47,7 +47,21 @@ else if (cmd === 'status') {
   for (const id of [...all].sort()) {
     const j = existsSync(join(JOBS, id)), c = existsSync(join(CLIPS, id));
     const mp4 = existsSync(join(JOBS, id, 'out.mp4'));
-    console.log(`${id.padEnd(32)} jobs:${j ? '✓' : '-'} clips:${c ? '✓' : '-'} mp4:${mp4 ? '✓' : '-'}`);
+    let sync = '-';
+    if (j && c) {
+      const diffs = [];
+      for (const f of FILES) {
+        const a = join(JOBS, id, f), b = join(CLIPS, id, f);
+        const ea = existsSync(a), eb = existsSync(b);
+        if (ea !== eb || (ea && eb && !readFileSync(a).equals(readFileSync(b)))) diffs.push(f);
+      }
+      sync = diffs.length ? `DIFF(${diffs.length}: ${diffs.join(', ')})` : 'OK';
+    } else if (j) {
+      sync = 'ONLY_JOBS';
+    } else if (c) {
+      sync = 'ONLY_CLIPS';
+    }
+    console.log(`${id.padEnd(32)} jobs:${j ? '✓' : '-'} clips:${c ? '✓' : '-'} mp4:${mp4 ? '✓' : '-'} sync:${sync}`);
   }
 } else {
   console.log('Dùng: node scripts/sync-clips.mjs export|import|status [jobId…]');

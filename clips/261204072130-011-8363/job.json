@@ -1,0 +1,32 @@
+{
+  "id": "261204072130-011-8363",
+  "templateId": "011",
+  "templateTitle": "Giấy cắt dán giải thích",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "TẮC ĐẦU PHUN XỬ LÝ SAO CHO ĐÚNG?\nMáy vẫn chạy nhưng đầu phun không ra nhựa.\nMẹo 1: tắc nhẹ → nung 220°C (PLA), dùng kim thông đầu phun đẩy nhẹ lên xuống.\nMẹo 2: tắc sâu có cặn cháy → làm Cold Pull (kéo lạnh 70–100°C với PLA) lôi sạch cặn.\nMẹo 3: phải tháo cụm đùn bằng lục giác H2.0/H1.5 thì tắt nguồn rút điện trước.\nLưu lại để thử · theo dõi BASA3D nhé! Chúc bạn in thành công!",
+  "durationS": 25,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "auto",
+    "voice": "auto",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "waiting_agent",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-04T07:21:30.890Z",
+  "updatedAt": "2026-12-04T07:21:30.896Z",
+  "engine": "manual"
+}

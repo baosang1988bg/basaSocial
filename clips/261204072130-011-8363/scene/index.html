@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<style>
+  html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#F3ECDD; }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,0) 106px, #E59A9A 106px, #E59A9A 110px, rgba(0,0,0,0) 110px),
+      repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 56px, #D8DCE3 56px 58px),
+      #F3ECDD; }
+  #holes { position:absolute; left:26px; top:0; width:40px; height:1920px; }
+  #sv { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+  #grain { position:absolute; left:0; top:0; width:1080px; height:1920px; opacity:.5; pointer-events:none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="25" data-fps="30" data-width="1080" data-height="1920">
+  <svg id="holes" viewBox="0 0 40 1920"></svg>
+  <svg id="sv" viewBox="0 0 1080 1920"></svg>
+  <canvas id="grain" width="540" height="960"></canvas>
+</div>
+<script>
+(function(){
+const { prog, ease, lerp, clamp, rng } = VideoScene;
+const ob = ease.outBack, oc = ease.outCubic;
+const NAVY = '#26315C', RED = '#D9483B', MUST = '#E3B94A', TEAL = '#2E9B8A', CREAM = '#F3ECDD', IVORY = '#F7F3EA', BLUE = '#4FA8E0';
+const BV = "'Be Vietnam Pro', sans-serif", PF = "'Playfair Display', serif", PH = "'Patrick Hand', sans-serif";
+let el = {};
+
+function jag(pts, seed, j = 2.2, step = 16) {
+  const r = rng(seed), out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+    const n = Math.max(1, Math.ceil(L / step)), nx = -dy / L, ny = dx / L;
+    for (let k = 0; k < n; k++) { const o = (r() - 0.5) * 2 * j; out.push([(a[0] + dx * k / n + nx * o).toFixed(1), (a[1] + dy * k / n + ny * o).toFixed(1)]); }
+  }
+  return 'M' + out.map(p => p.join(',')).join('L') + 'Z';
+}
+const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+const ell = (cx, cy, rx, ry, n = 40) => Array.from({ length: n }, (_, i) => [cx + rx * Math.cos(i / n * 6.2832), cy + ry * Math.sin(i / n * 6.2832)]);
+let SEED = 31;
+function piece(pts, fill, extra = '') {
+  const d = jag(pts, SEED++);
+  return `<path d="${d}" fill="rgba(60,40,20,.1)" transform="translate(0,8)"/><path d="${d}" fill="rgba(60,40,20,.24)" transform="translate(0,5)"/><path d="${d}" fill="${fill}" ${extra}/>`;
+}
+function star(cx, cy, R, col) {
+  const p = [];
+  for (let i = 0; i < 10; i++) { const a = -1.5708 + i * 0.6283, r = i % 2 ? R * 0.45 : R; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+  return piece(p, col);
+}
+function g(id, inner, extra = '') { return `<g id="${id}" ${extra}>${inner}</g>`; }
+
+function build() {
+  let s = '';
+  s += g('dc0', piece(ell(40, 640, 16, 16), '#3FA9F5')) +
+       g('dc1', star(1040, 520, 26, MUST)) +
+       g('dc2', piece([[1020, 1120], [1066, 1150], [1016, 1176]], '#F29BB0')) +
+       g('dc3', star(44, 1290, 22, RED)) +
+       g('dc4', piece(ell(1046, 1400, 14, 14), '#F29BB0')) +
+       g('dc5', `<path d="M40 980 m0 0 a10 10 0 1 1 12 8 a18 18 0 1 1 -22 -16" fill="none" stroke="${NAVY}" stroke-width="5" stroke-linecap="round"/>`);
+
+  // Băng tiêu đề
+  s += g('band', piece(rect(76, 120, 928, 280), NAVY) +
+    `<path d="${jag(rect(70, 112, 150, 44), 901, 3, 10)}" fill="#E8A3C0" opacity=".7" transform="rotate(-24 145 134)"/>` +
+    `<path d="${jag(rect(860, 112, 150, 44), 902, 3, 10)}" fill="${MUST}" opacity=".7" transform="rotate(22 935 134)"/>` +
+    `<text x="540" y="214" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="52" letter-spacing="8" fill="#E8B83A">TẮC ĐẦU PHUN 3D</text>` +
+    `<text x="540" y="344" text-anchor="middle" font-family="${PF}" font-weight="900" font-size="94" fill="${CREAM}">XỬ LÝ THẾ NÀO?</text>`,
+    'transform="rotate(-1.5 540 260)"');
+
+  // Đạo cụ trái
+  // 1) Đầu phun bị tắc
+  s += g('pJammed', piece(ell(185, 954, 92, 92), '#FAD9D5') +
+    piece([[148, 898], [222, 898], [222, 954], [198, 996], [172, 996], [148, 954]], '#C9963B') +
+    `<circle cx="185" cy="978" r="14" fill="#1E2238"/>` +
+    `<text x="185" y="1096" text-anchor="middle" font-family="${PH}" font-size="42" fill="${RED}">bít cặn</text>`);
+
+  // 2) Kim thông đầu phun + 220°C
+  s += g('pNeedle', piece(ell(185, 954, 92, 92), '#FCE8C5') +
+    piece(rect(168, 970, 34, 62), RED) +
+    `<path d="M185 882 V970" stroke="${NAVY}" stroke-width="6" stroke-linecap="round"/>` +
+    `<path d="M168 906 L185 882 L202 906" fill="none" stroke="${TEAL}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<text x="185" y="1096" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="34" fill="${RED}">220°C</text>` +
+    `<text x="185" y="1140" text-anchor="middle" font-family="${PH}" font-size="40" fill="${NAVY}">kim thông</text>`);
+
+  // 3) Kéo lạnh Cold Pull 70-100°C
+  s += g('pCold', piece(ell(185, 954, 92, 92), '#DCEEF8') +
+    `<path d="M185 1018 V892" stroke="${BLUE}" stroke-width="14" stroke-linecap="round"/>` +
+    `<circle cx="185" cy="1014" r="12" fill="#1E2238"/>` +
+    `<path d="M158 916 L185 886 L212 916" fill="none" stroke="${NAVY}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<text x="185" y="1096" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="32" fill="${NAVY}">70–100°C</text>` +
+    `<text x="185" y="1140" text-anchor="middle" font-family="${PH}" font-size="40" fill="${NAVY}">kéo lạnh</text>`);
+
+  // 4) Lục giác H2.0 + tắt nguồn OFF
+  s += g('pPower', piece(ell(185, 954, 92, 92), '#E7E9F2') +
+    `<path d="M142 912 H208 V1012" fill="none" stroke="${NAVY}" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>` +
+    piece(rect(120, 1062, 130, 44), RED) +
+    `<text x="185" y="1094" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="30" fill="#FFF8EC">TẮT ĐIỆN</text>`);
+
+  // Bong bóng nghĩ (phải)
+  let cloud = '';
+  for (const [x, y, r] of [[780, 975, 70], [850, 925, 84], [925, 970, 66], [855, 1010, 70], [790, 1015, 50]]) cloud += piece(ell(x, y, r, r * 0.92), '#FFFFFF');
+  s += g('bdots', [[650, 1095, 10], [688, 1066, 14], [726, 1036, 18]].map(([x, y, r], i) => g('bd' + i, piece(ell(x, y, r, r), '#FFFFFF'))).join(''));
+  s += g('bubble', cloud +
+    g('bClog', piece([[814, 916], [894, 916], [894, 964], [872, 1004], [836, 1004], [814, 964]], '#C9963B') +
+      `<circle cx="854" cy="986" r="14" fill="#1E2238"/><path d="M854 916 V972" stroke="${BLUE}" stroke-width="10"/>` +
+      `<text x="854" y="1060" text-anchor="middle" font-family="${PH}" font-size="38" fill="${NAVY}">cặn bít lỗ</text>`) +
+    g('bPull', `<path d="M854 1002 V910" stroke="${BLUE}" stroke-width="14" stroke-linecap="round"/>` +
+      `<circle cx="854" cy="1002" r="14" fill="#1E2238"/>` +
+      `<path d="M886 936 L902 952 L932 912" fill="none" stroke="${TEAL}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<text x="854" y="1060" text-anchor="middle" font-family="${PH}" font-size="38" fill="${NAVY}">lôi sạch cặn!</text>`) +
+    g('bSafe', piece(rect(746, 908, 216, 108), NAVY) +
+      `<text x="854" y="952" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="30" fill="${MUST}">H2.0 / H1.5</text>` +
+      `<text x="854" y="994" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="${IVORY}">RÚT NGUỒN</text>` +
+      `<text x="854" y="1060" text-anchor="middle" font-family="${PH}" font-size="38" fill="${NAVY}">an toàn</text>`));
+
+  // Nhân vật + bàn + Cụm đầu phun cắt lớp thật
+  let ch = '';
+  ch += piece(rect(370, 1236, 340, 290), '#2E8B7A');
+  ch += piece([[408, 1290], [672, 1290], [700, 1500], [380, 1500]], RED);
+  ch += piece([[490, 1286], [590, 1286], [540, 1316]], '#F2C7A5');
+  ch += piece(ell(540, 1170, 100, 108), '#F2C7A5');
+  ch += piece([[436, 1170], [446, 1092], [500, 1056], [580, 1056], [632, 1090], [646, 1170], [620, 1120], [570, 1104], [500, 1108], [458, 1130]], '#1E2238');
+  ch += piece(ell(540, 1036, 34, 28), '#1E2238');
+  ch += g('eyesT', `<ellipse cx="502" cy="1190" rx="26" ry="11" fill="#7A5A8A" opacity=".55"/><ellipse cx="580" cy="1190" rx="26" ry="11" fill="#7A5A8A" opacity=".55"/>` +
+    `<path d="M486 1172 h30 M564 1172 h30" stroke="#1E2238" stroke-width="7" stroke-linecap="round"/>` +
+    `<path d="M518 1232 q22 -10 44 0" fill="none" stroke="#8A3A2A" stroke-width="6" stroke-linecap="round"/>`);
+  ch += g('eyesH', `<path d="M484 1178 q16 -18 32 0" fill="none" stroke="#1E2238" stroke-width="7" stroke-linecap="round"/><path d="M564 1178 q16 -18 32 0" fill="none" stroke="#1E2238" stroke-width="7" stroke-linecap="round"/>` +
+    `<ellipse cx="482" cy="1204" rx="18" ry="10" fill="#F29BB0"/><ellipse cx="598" cy="1204" rx="18" ry="10" fill="#F29BB0"/>` +
+    `<path d="M512 1222 q28 26 56 0" fill="#8A3A2A" stroke="#8A3A2A" stroke-width="4" stroke-linecap="round"/>`);
+  ch += piece(rect(150, 1500, 780, 56), '#D79B47') + piece(rect(194, 1556, 34, 280), '#B57A33') + piece(rect(852, 1556, 34, 280), '#B57A33');
+  ch += piece([[404, 1316], [436, 1306], [396, 1466], [364, 1458]], RED) + piece([[676, 1316], [644, 1306], [684, 1466], [716, 1458]], RED);
+
+  // Mô hình đầu in thật trên thẻ giá đỡ kem nổi bật ở giữa bàn
+  ch += piece(rect(440, 1296, 200, 206), IVORY);
+  ch += piece(rect(476, 1310, 128, 60), '#9BA5B8'); // tản nhiệt
+  ch += [0, 1, 2, 3].map(k => `<rect x="470" y="${1316 + k * 14}" width="140" height="6" fill="${NAVY}"/>`).join('');
+  ch += piece(rect(496, 1372, 88, 44), RED); // khối nhiệt
+  ch += piece([[508, 1416], [572, 1416], [552, 1460], [528, 1460]], '#C9963B'); // đầu phun đồng
+  ch += g('clogLump', `<circle cx="540" cy="1444" r="11" fill="#1E2238"/>`);
+  ch += g('needle', `<path d="M540 1448 V1516" stroke="${NAVY}" stroke-width="6" stroke-linecap="round"/>` + piece(rect(526, 1492, 28, 40), TEAL));
+  ch += g('coldPull', `<path d="M540 1324 V1244" stroke="${BLUE}" stroke-width="12" stroke-linecap="round"/><circle cx="540" cy="1324" r="10" fill="#1E2238"/>`);
+  ch += g('goodFlow', `<path d="M540 1460 Q540 1484 568 1488 T624 1488" fill="none" stroke="${MUST}" stroke-width="10" stroke-linecap="round"/>`);
+  s += g('char', ch);
+
+  s += g('swipe', piece(rect(0, 1720, 1080, 60), NAVY) + piece(rect(0, 1780, 1080, 26), RED));
+
+  // Con dấu
+  const stamp = (id, txt, seed) => {
+    const r = rng(seed); let sp = '';
+    for (let k = 0; k < 14; k++) { const a = r() * 6.2832, d = 310 + r() * 80; sp += `<circle cx="${(540 + Math.cos(a) * d).toFixed(0)}" cy="${(576 + Math.sin(a) * d * 0.4).toFixed(0)}" r="${(3 + r() * 8).toFixed(1)}" fill="${RED}"/>`; }
+    let ink = ''; for (let k = 0; k < 26; k++) ink += `<circle cx="${(240 + r() * 600).toFixed(0)}" cy="${(486 + r() * 180).toFixed(0)}" r="${(2 + r() * 5).toFixed(1)}" fill="${CREAM}" opacity=".85"/>`;
+    return g(id, `<g class="splat">${sp}</g><rect x="218" y="478" width="644" height="196" fill="none" stroke="${RED}" stroke-width="10"/><rect x="236" y="496" width="608" height="160" fill="none" stroke="${RED}" stroke-width="4"/>` +
+      `<text x="540" y="608" text-anchor="middle" font-family="${PF}" font-weight="900" font-size="72" fill="${RED}">${txt}</text>${ink}`);
+  };
+  s += stamp('st1', 'TẮC ĐẦU PHUN', 61);
+
+  const hw = (id, plain, red, y) => `<clipPath id="c${id}"><rect id="r${id}" x="0" y="${y - 70}" width="0" height="110"/></clipPath>` +
+    g(id, `<text x="540" y="${y}" text-anchor="middle" font-family="${PH}" font-size="60" fill="${NAVY}" stroke="${NAVY}" stroke-width="1.4" paint-order="stroke fill">${plain}<tspan fill="${RED}" stroke="none" font-family="${BV}" font-weight="700" font-size="52">${red}</tspan></text>`, `clip-path="url(#c${id})"`);
+  s += hw('hw1', 'máy chạy mà ', 'không ra sợi', 784) +
+       hw('hw2', 'tháo bằng lục giác ', 'H2.0 / H1.5', 784);
+
+  const card = (id, tag, small, bold) => g(id,
+    piece(rect(140, 452, 800, 250), IVORY) +
+    `<path d="${jag(rect(850, 438, 120, 40), 950 + id.length, 3, 10)}" fill="${TEAL}" opacity=".75" transform="rotate(28 910 458)"/>` +
+    piece(rect(122, 432, 184, 64), MUST) + `<text x="214" y="480" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="38" letter-spacing="3" fill="${NAVY}">${tag}</text>` +
+    piece(rect(184, 548, 92, 92), NAVY) + `<rect x="196" y="560" width="68" height="68" fill="${IVORY}"/>` +
+    `<path class="tk" d="M202 590 L226 620 L280 532" fill="none" stroke="${RED}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<text x="310" y="578" font-family="${PH}" font-size="50" fill="${NAVY}" stroke="${NAVY}" stroke-width="1" paint-order="stroke fill">${small}</text>` +
+    `<text x="310" y="650" font-family="${BV}" font-weight="800" font-size="48" fill="${NAVY}">${bold}</text>`);
+  s += card('cd1', 'MẸO 1', 'Tắc nhẹ (PLA)', 'nung 220°C + kim thông') +
+       card('cd2', 'MẸO 2', 'Tắc sâu có cặn', 'Cold Pull 70–100°C') +
+       card('cd3', 'MẸO 3', 'Tháo cụm đùn', 'tắt nguồn rút điện');
+
+  s += g('strip', piece(rect(250, 722, 580, 104), MUST) + `<text x="540" y="796" text-anchor="middle" font-family="${PF}" font-weight="900" font-size="60" fill="${NAVY}">Lưu lại để thử</text>`);
+  s += g('pin', `<circle cx="802" cy="740" r="20" fill="${RED}"/><circle cx="796" cy="734" r="6" fill="#F7B0A8"/>`);
+  s += g('brand', `<text x="540" y="890" text-anchor="middle" font-family="${PH}" font-size="54" fill="${NAVY}" stroke="${NAVY}" stroke-width="1" paint-order="stroke fill">theo dõi <tspan fill="${RED}" stroke="none" font-family="${BV}" font-weight="800" font-size="48">BASA3D</tspan> nhé!</text>`);
+  s += g('wish', piece(rect(150, 722, 780, 104), RED) + `<text x="540" y="794" text-anchor="middle" font-family="${PF}" font-weight="900" font-size="56" fill="#FFF8EC">Chúc bạn in thành công!</text>`);
+  return s;
+}
+
+VideoScene.define({
+  duration: 25, fps: 30, width: 1080, height: 1920,
+  setup() {
+    document.getElementById('holes').innerHTML = Array.from({ length: 14 }, (_, i) => `<circle cx="20" cy="${90 + i * 135}" r="11" fill="#E4DCCB"/>`).join('');
+    document.getElementById('sv').innerHTML = build();
+    const gc = document.getElementById('grain').getContext('2d'), r = rng(26), im = gc.createImageData(540, 960);
+    for (let i = 0; i < im.data.length; i += 4) { const v = r(); const c = v < .5 ? 60 : 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = c; im.data[i + 3] = Math.floor(Math.abs(v - .5) * 2 * 26); }
+    gc.putImageData(im, 0, 0);
+    for (const id of ['band','pJammed','pNeedle','pCold','pPower','bubble','bdots','bClog','bPull','bSafe','char','eyesT','eyesH','clogLump','needle','coldPull','goodFlow','swipe','st1','hw1','hw2','rhw1','rhw2','cd1','cd2','cd3','strip','pin','brand','wish','bd0','bd1','bd2','dc0','dc1','dc2','dc3','dc4','dc5'])
+      el[id] = document.getElementById(id);
+    for (let i = 1; i <= 3; i++) el['tk' + i] = el['cd' + i].querySelector('.tk');
+    el.tkL = el.tk1.getTotalLength();
+  },
+  render(t) {
+    const T = (e, x, y, sc = 1, rot = 0, cx = 540, cy = 960) =>
+      e.setAttribute('transform', `translate(${x} ${y}) translate(${cx} ${cy}) rotate(${rot}) scale(${sc}) translate(${-cx} ${-cy})`);
+    const show = (e, on) => { e.style.display = on ? 'inline' : 'none'; };
+
+    ['dc0','dc1','dc2','dc3','dc4','dc5'].forEach((id, i) => {
+      const bb = [[40,640],[1040,520],[1040,1150],[44,1290],[1046,1400],[40,980]][i];
+      T(el[id], 0, 0, 1, 2 * Math.sin(t * 1.3 + i), bb[0], bb[1]);
+    });
+
+    const kc = clamp(t / 0.4, 0, 1), pc = ob(kc);
+    T(el.char, lerp(-140, 0, pc), lerp(360, 0, pc), lerp(0.55, 1, pc) + Math.sin(t * 2.2) * 0.007, 0, 540, 1500);
+    const happy = t >= 12.2;
+    show(el.eyesT, !happy); show(el.eyesH, happy);
+    el.eyesH.style.opacity = (t % 3.1) > 3.0 ? 0.2 : 1;
+
+    // Hoạt ảnh kim thông, kéo lạnh, dòng nhựa chảy mượt
+    show(el.clogLump, t < 11.4);
+    const nOn = t >= 6.8 && t < 10.5; show(el.needle, nOn);
+    if (nOn) T(el.needle, 0, Math.sin((t - 6.8) * 9) * 14, 1, 0, 540, 1480);
+    const cpOn = t >= 10.6 && t < 13.6; show(el.coldPull, cpOn);
+    if (cpOn) { const kp = oc(prog(t, 10.8, 1.4)); T(el.coldPull, 0, lerp(30, -50, kp), 1, 0, 540, 1280); el.coldPull.style.opacity = 1 - prog(t, 13.0, 0.5); }
+    const fl = prog(t, 12.2, 0.5); show(el.goodFlow, fl > 0); el.goodFlow.style.opacity = oc(fl);
+
+    const prop = (e, t0, t1) => {
+      const on = t >= t0 && t < t1; show(e, on); if (!on) return;
+      const k = prog(t, t0, 0.3), out = prog(t, t1 - 0.25, 0.25);
+      T(e, 0, 0, ob(k) * (1 - out * 0.15) * (1 + 0.015 * Math.sin(t * 2.2)), 2 * Math.sin(t * 1.4), 185, 970);
+      e.style.opacity = 1 - out;
+    };
+    prop(el.pJammed, 0.9, 6.8);
+    prop(el.pNeedle, 6.8, 10.6);
+    prop(el.pCold, 10.6, 14.2);
+    prop(el.pPower, 14.2, 25.1);
+
+    [0,1,2].forEach(i => { const k = prog(t, 1.5 + i * 0.12, 0.15); show(el['bd' + i], k > 0); T(el['bd' + i], 0, 0, ob(k), 0, [650,688,726][i], [1095,1066,1036][i]); });
+    const kb = prog(t, 1.8, 0.35); show(el.bubble, kb > 0);
+    T(el.bubble, 0, 0, ob(kb) * (1 + 0.018 * Math.sin(t * 2.3)), 0, 850, 975);
+    const stB = t < 10.6 ? 0 : (t < 14.2 ? 1 : 2);
+    show(el.bClog, stB === 0); show(el.bPull, stB === 1); show(el.bSafe, stB === 2);
+
+    const kw = prog(t, 2.5, 0.25); show(el.swipe, kw > 0 && kw < 1); T(el.swipe, lerp(-1100, 1100, kw), 0);
+
+    {
+      const on = t >= 3.0 && t < 6.8; show(el.st1, on);
+      if (on) {
+        const k = clamp((t - 3.0) / 0.15, 0, 1), sc = lerp(1.5, 1, oc(k));
+        const sh = t - 3.0 < 0.35 ? Math.sin((t - 3.0) * 60) * 6 * (1 - (t - 3.0) / 0.35) : 0;
+        const out = prog(t, 6.5, 0.3);
+        T(el.st1, sh, -out * 30, sc * (1 - out * 0.1), -4, 540, 576);
+        el.st1.style.opacity = 1 - out;
+        el.st1.querySelector('.splat').style.opacity = t - 3.0 < 0.12 ? 0 : 1;
+      }
+    }
+
+    const write = (id, t0, t1, dur) => {
+      const on = t >= t0 && t < t1; show(el[id], on);
+      el['r' + id].setAttribute('width', (1080 * clamp((t - t0) / dur, 0, 1)).toFixed(0));
+      el[id].style.opacity = 1 - prog(t, t1 - 0.3, 0.3);
+    };
+    write('hw1', 3.5, 6.8, 0.75);
+    write('hw2', 15.2, 18.0, 0.65);
+
+    const cardF = (e, tk, t0, t1) => {
+      const on = t >= t0 && t < t1; show(e, on); if (!on) return;
+      const k = oc(clamp((t - t0) / 0.35, 0, 1)), out = prog(t, t1 - 0.3, 0.3);
+      T(e, out * 1100, lerp(-120, 0, k), 1, lerp(-6, 0, k) + 1.5 * Math.sin(t * 1.2) * 0.3, 540, 576);
+      const kt = clamp((t - t0 - 0.5) / 0.25, 0, 1);
+      tk.setAttribute('stroke-dasharray', el.tkL); tk.setAttribute('stroke-dashoffset', (el.tkL * (1 - kt)).toFixed(1));
+    };
+    cardF(el.cd1, el.tk1, 6.8, 10.6);
+    cardF(el.cd2, el.tk2, 10.6, 14.2);
+    cardF(el.cd3, el.tk3, 14.2, 20.4);
+
+    const kst = oc(prog(t, 18.0, 0.3)); show(el.strip, kst > 0); T(el.strip, lerp(-900, 0, kst), 0, 1, -1.5, 540, 774);
+    const kp = prog(t, 18.6, 0.15); show(el.pin, kp > 0); T(el.pin, 0, lerp(-80, 0, kp) - (kp >= 1 ? 6 * Math.sin(clamp((t - 18.75) / 0.15, 0, 1) * Math.PI) : 0));
+    const kbr = oc(prog(t, 18.5, 0.3)); show(el.brand, kbr > 0); el.brand.style.opacity = kbr;
+
+    {
+      const ko = oc(prog(t, 20, 0.3));
+      if (ko > 0) { T(el.strip, lerp(0, 1100, ko), 0, 1, -1.5, 540, 774); el.pin.style.opacity = 1 - ko; }
+      const kw2 = oc(prog(t, 20.15, 0.35)); show(el.wish, kw2 > 0);
+      T(el.wish, lerp(-1100, 0, kw2), 0, 1 + 0.03 * Math.max(0, Math.sin((t - 20.5) * 4)) * (t > 20.5 ? Math.exp(-(t - 20.5)) : 0), 1.5, 540, 774);
+    }
+  },
+});
+})();
+</script>
+</body>
+</html>

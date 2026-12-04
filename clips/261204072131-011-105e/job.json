@@ -1,0 +1,32 @@
+{
+  "id": "261204072131-011-105e",
+  "templateId": "011",
+  "templateTitle": "Giấy cắt dán giải thích",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "GỠ SUPPORT SẠCH ĐẸP KHÔNG RỖ MẶT ĐÁY?\nBẻ support hay dính chặt làm gãy chi tiết bản in.\nMẹo 1: dùng Tree (auto) cho mẫu có góc nhô phức tạp.\nMẹo 2: tăng nhẹ Top Z distance từ 0,20 mm lên 0,24–0,25 mm và đặt 2–3 lớp Top interface.\nMẹo 3: đợi bản in nguội hẳn về nhiệt độ phòng rồi mới gỡ để nhựa giòn tách sạch.\nLưu lại để thử · theo dõi BASA3D nhé! Chúc bạn in thành công!",
+  "durationS": 25,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "auto",
+    "voice": "auto",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "waiting_agent",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-04T07:21:31.428Z",
+  "updatedAt": "2026-12-04T07:21:31.435Z",
+  "engine": "manual"
+}

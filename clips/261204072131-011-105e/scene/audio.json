@@ -1,0 +1,55 @@
+{
+  "music": { "style": "chill", "gain": -9, "seed": 18 },
+  "sfx": [
+    { "t": 0.05, "name": "paper", "gain": -9 },
+    { "t": 0.9, "name": "pop", "gain": -10 },
+    { "t": 1.8, "name": "bubble", "gain": -10 },
+    { "t": 2.5, "name": "swipe", "gain": -10 },
+    { "t": 3.0, "name": "stamp", "gain": -4 },
+    { "t": 3.5, "name": "typing", "gain": -13 },
+    { "t": 6.8, "name": "paper", "gain": -9 },
+    { "t": 7.3, "name": "click", "gain": -8 },
+    { "t": 10.6, "name": "paper", "gain": -9 },
+    { "t": 11.1, "name": "click", "gain": -8 },
+    { "t": 11.2, "name": "typing", "gain": -13 },
+    { "t": 14.2, "name": "paper", "gain": -9 },
+    { "t": 14.7, "name": "sparkle", "gain": -10 },
+    { "t": 18.0, "name": "swoosh", "gain": -9 },
+    { "t": 18.6, "name": "click", "gain": -6 },
+    { "t": 18.75, "name": "success", "gain": -10 }
+  ],
+  "voice": {
+    "speaker": "Hải Đăng",
+    "lines": [
+      {
+        "t": 0.3,
+        "text": "Gỡ support sao cho sạch đẹp, không rỗ đáy?",
+        "say": "Gỡ súp pót sao cho sạch đẹp, không rỗ đáy?"
+      },
+      {
+        "t": 3.1,
+        "text": "Khe Z quá sát khiến support dính chặt, bẻ là gãy mẫu.",
+        "say": "Khe dét quá sát khiến súp pót dính chặt, bẻ là gãy mẫu."
+      },
+      {
+        "t": 6.9,
+        "text": "Mẹo một: dùng Tree auto cho mẫu nhiều góc nhô.",
+        "say": "Mẹo một: dùng cây tự động cho mẫu nhiều góc nhô."
+      },
+      {
+        "t": 10.7,
+        "text": "Mẹo hai: tăng Top Z 0,24 mm và 2 đến 3 lớp đệm.",
+        "say": "Mẹo hai: tăng tốp dét không phẩy hai bốn li, thêm hai lớp đệm."
+      },
+      {
+        "t": 14.4,
+        "text": "Mẹo ba: đợi bản in nguội hẳn rồi mới gỡ, tách cực gọn!"
+      },
+      {
+        "t": 20.0,
+        "text": "Chúc các bạn in thành công! Xem thêm nhiều mẹo hay ở BASA3D nhé.",
+        "say": "Chúc các bạn in thành công! Xem thêm nhiều mẹo hay ở Ba Sa Ba Đê nhé."
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "261204071355-011-bca3",
+  "templateId": "011",
+  "templateTitle": "Giấy cắt dán giải thích",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "VÌ SAO LỚP ĐẦU KHÔNG BÁM BÀN IN?\nDầu vân tay bám rãnh nhám tấm PEI; lau cồn IPA chỉ dàn dầu ra chứ không cuốn sạch.\nMẹo 1: Rửa tấm PEI nhám bằng nước ấm và nước rửa chén thường (không chất dưỡng ẩm), lau khô, không chạm tay vào mặt in.\nMẹo 2: Thử nước — đọng giọt là còn dầu, trải màng đều là đã sạch.\nMẹo 3: Chọn đúng Textured PEI trong slicer (máy tự bù Z-offset 0,04 mm). Cấm dùng Acetone.\nLưu lại để thử · theo dõi BASA3D nhé!\nChúc bạn in thành công!",
+  "durationS": 25,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "auto",
+    "voice": "auto",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "done",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-04T07:13:55.187Z",
+  "updatedAt": "2026-12-04T07:25:34.785Z",
+  "engine": "manual",
+  "output": {
+    "mp4": "out.mp4",
+    "preview": "preview.jpg",
+    "width": 1080,
+    "height": 1920,
+    "fps": "30/1",
+    "duration": 25,
+    "exported": "/Users/sangpls/Documents/AI00/BaSaSocial/videos/2026-12-04-011-vi-sao-lop-dau-khong-bam-ban-in-dau-van.mp4"
+  },
+  "audioStatus": "error",
+  "audioError": "Không tạo được giọng đọc (edge-tts đều lỗi):  message in self.__stream():\n  File \"/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/site-packages/edge_tts/communicate.py\", line 562, in __stream\n    raise NoAudioReceived(\nedge_tts.exceptions.NoAudioReceived: No audio was received. Please verify that your parameters are correct.\n"
+}

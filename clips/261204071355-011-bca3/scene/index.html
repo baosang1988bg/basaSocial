@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<style>
+  html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#F3ECDD; }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,0) 106px, #E59A9A 106px, #E59A9A 110px, rgba(0,0,0,0) 110px),
+      repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 56px, #D8DCE3 56px 58px),
+      #F3ECDD; }
+  #holes { position:absolute; left:26px; top:0; width:40px; height:1920px; }
+  #sv { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+  #grain { position:absolute; left:0; top:0; width:1080px; height:1920px; opacity:.5; pointer-events:none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="25" data-fps="30" data-width="1080" data-height="1920">
+  <svg id="holes" viewBox="0 0 40 1920"></svg>
+  <svg id="sv" viewBox="0 0 1080 1920"></svg>
+  <canvas id="grain" width="540" height="960"></canvas>
+</div>
+<script>
+(function(){
+const { prog, ease, lerp, clamp, rng } = VideoScene;
+const ob = ease.outBack, oc = ease.outCubic;
+const NAVY = '#26315C', RED = '#D9483B', MUST = '#E3B94A', TEAL = '#2E9B8A', CREAM = '#F3ECDD', IVORY = '#F7F3EA', BLUE = '#4FA8E0';
+const BV = "'Be Vietnam Pro', sans-serif", PF = "'Playfair Display', serif", PH = "'Patrick Hand', sans-serif";
+let el = {};
+
+function jag(pts, seed, j = 2.2, step = 16) {
+  const r = rng(seed), out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+    const n = Math.max(1, Math.ceil(L / step)), nx = -dy / L, ny = dx / L;
+    for (let k = 0; k < n; k++) { const o = (r() - 0.5) * 2 * j; out.push([(a[0] + dx * k / n + nx * o).toFixed(1), (a[1] + dy * k / n + ny * o).toFixed(1)]); }
+  }
+  return 'M' + out.map(p => p.join(',')).join('L') + 'Z';
+}
+const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+const ell = (cx, cy, rx, ry, n = 40) => Array.from({ length: n }, (_, i) => [cx + rx * Math.cos(i / n * 6.2832), cy + ry * Math.sin(i / n * 6.2832)]);
+let SEED = 11;
+function piece(pts, fill, extra = '') {
+  const d = jag(pts, SEED++);
+  return `<path d="${d}" fill="rgba(60,40,20,.1)" transform="translate(0,8)"/><path d="${d}" fill="rgba(60,40,20,.24)" transform="translate(0,5)"/><path d="${d}" fill="${fill}" ${extra}/>`;
+}
+function star(cx, cy, R, col) {
+  const p = [];
+  for (let i = 0; i < 10; i++) { const a = -1.5708 + i * 0.6283, r = i % 2 ? R * 0.45 : R; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+  return piece(p, col);
+}
+function g(id, inner, extra = '') { return `<g id="${id}" ${extra}>${inner}</g>`; }
+
+function build() {
+  let s = '';
+  // trang trí mép
+  s += g('dc0', piece(ell(40, 640, 16, 16), '#3FA9F5')) +
+       g('dc1', star(1040, 520, 26, MUST)) +
+       g('dc2', piece([[1020, 1120], [1066, 1150], [1016, 1176]], '#F29BB0')) +
+       g('dc3', star(44, 1290, 22, RED)) +
+       g('dc4', piece(ell(1046, 1400, 14, 14), '#F29BB0')) +
+       g('dc5', `<path d="M40 980 m0 0 a10 10 0 1 1 12 8 a18 18 0 1 1 -22 -16" fill="none" stroke="${NAVY}" stroke-width="5" stroke-linecap="round"/>`);
+
+  // băng tiêu đề
+  s += g('band', piece(rect(76, 120, 928, 280), NAVY) +
+    `<path d="${jag(rect(70, 112, 150, 44), 901, 3, 10)}" fill="#E8A3C0" opacity=".7" transform="rotate(-24 145 134)"/>` +
+    `<path d="${jag(rect(860, 112, 150, 44), 902, 3, 10)}" fill="${MUST}" opacity=".7" transform="rotate(22 935 134)"/>` +
+    `<text x="540" y="214" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="52" letter-spacing="8" fill="#E8B83A">VÌ SAO LỚP ĐẦU</text>` +
+    `<text x="540" y="344" text-anchor="middle" font-family="${PF}" font-weight="900" font-size="94" fill="${CREAM}">KHÔNG BÁM BÀN?</text>`,
+    'transform="rotate(-1.5 540 260)"');
+
+  // ---- ĐẠO CỤ TRÁI (đổi theo từng nhịp)
+  // 1) Dấu vân tay dầu
+  s += g('pOil', piece(ell(185, 960, 94, 94), '#F6DFB0') +
+    `<g fill="none" stroke="#B57A33" stroke-width="6" stroke-linecap="round">` +
+    `<path d="M142 965 a43 52 0 0 1 86 0"/><path d="M154 975 a31 40 0 0 1 62 0"/>` +
+    `<path d="M166 985 a19 26 0 0 1 38 0"/><path d="M178 992 a7 12 0 0 1 14 0"/></g>` +
+    `<circle cx="145" cy="918" r="10" fill="#E59A2B" opacity=".8"/><circle cx="232" cy="935" r="8" fill="#E59A2B" opacity=".8"/>` +
+    `<text x="185" y="1108" text-anchor="middle" font-family="${PH}" font-size="42" fill="${NAVY}">dầu vân tay</text>`);
+
+  // 2) Chai nước rửa chén + bọt xà phòng
+  s += g('pSoap', piece([[148, 906], [222, 906], [230, 1054], [140, 1054]], TEAL) +
+    piece(rect(168, 876, 34, 30), NAVY) + piece(rect(176, 862, 18, 16), RED) +
+    piece(rect(152, 946, 66, 66), IVORY) +
+    `<circle cx="185" cy="978" r="18" fill="${BLUE}" opacity=".75"/>` +
+    `<circle cx="242" cy="906" r="14" fill="#FFFFFF" stroke="${BLUE}" stroke-width="4"/>` +
+    `<circle cx="256" cy="934" r="9" fill="#FFFFFF" stroke="${BLUE}" stroke-width="3"/>` +
+    `<circle cx="128" cy="924" r="11" fill="#FFFFFF" stroke="${BLUE}" stroke-width="3"/>` +
+    `<text x="185" y="1108" text-anchor="middle" font-family="${PH}" font-size="42" fill="${NAVY}">rửa chén</text>`);
+
+  // 3) Thử nước trên tấm PEI: đọng giọt vs màng phẳng
+  s += g('pWater', piece(rect(98, 876, 174, 80), '#3A3328') +
+    `<circle cx="136" cy="916" r="12" fill="${BLUE}"/><circle cx="176" cy="908" r="10" fill="${BLUE}"/><circle cx="212" cy="922" r="13" fill="${BLUE}"/>` +
+    `<path d="M240 896 L260 916 M260 896 L240 916" stroke="${RED}" stroke-width="7" stroke-linecap="round"/>` +
+    piece(rect(98, 974, 174, 80), '#3A3328') +
+    `<rect x="108" y="990" width="124" height="48" rx="10" fill="${BLUE}" opacity=".78"/>` +
+    `<path d="M238 1012 L248 1024 L266 998" fill="none" stroke="${TEAL}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<text x="185" y="1108" text-anchor="middle" font-family="${PH}" font-size="42" fill="${NAVY}">thử nước</text>`);
+
+  // 4) Bình Acetone gạch chéo đỏ
+  s += g('pAcetone', piece([[142, 912], [228, 912], [234, 1054], [136, 1054]], '#E59A2B') +
+    piece(rect(164, 880, 42, 32), NAVY) + piece(rect(148, 948, 74, 62), IVORY) +
+    `<polygon points="185,956 210,1000 160,1000" fill="${MUST}" stroke="${NAVY}" stroke-width="4" stroke-linejoin="round"/>` +
+    `<text x="185" y="996" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="30" fill="${NAVY}">!</text>` +
+    `<path d="M112 886 L258 1044" stroke="${RED}" stroke-width="16" stroke-linecap="round"/>` +
+    `<path d="M258 886 L112 1044" stroke="${RED}" stroke-width="16" stroke-linecap="round"/>` +
+    `<text x="185" y="1108" text-anchor="middle" font-family="${PH}" font-size="42" fill="${RED}">cấm Acetone</text>`);
+
+  // ---- BONG BÓNG NGHĨ (PHẢI)
+  let cloud = '';
+  for (const [x, y, r] of [[780, 975, 70], [850, 925, 84], [925, 970, 66], [855, 1010, 70], [790, 1015, 50]]) cloud += piece(ell(x, y, r, r * 0.92), '#FFFFFF');
+  s += g('bdots', [[650, 1095, 10], [688, 1066, 14], [726, 1036, 18]].map(([x, y, r], i) => g('bd' + i, piece(ell(x, y, r, r), '#FFFFFF'))).join(''));
+  s += g('bubble', cloud +
+    // bFail: dầu nằm trong rãnh nhám PEI
+    g('bFail', `<path d="M770 1004 L790 986 L810 1004 L830 986 L850 1004 L870 986 L890 1004 L910 986 L930 1004 V1018 H770 Z" fill="#3A3328"/>` +
+      `<ellipse cx="810" cy="994" rx="14" ry="7" fill="#E59A2B"/><ellipse cx="850" cy="994" rx="14" ry="7" fill="#E59A2B"/><ellipse cx="890" cy="994" rx="14" ry="7" fill="#E59A2B"/>` +
+      `<text x="854" y="958" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="29" fill="${RED}">IPA còn dầu</text>` +
+      `<text x="854" y="1062" text-anchor="middle" font-family="${PH}" font-size="38" fill="${NAVY}">dầu kẹt rãnh</text>`) +
+    // bClean: nước trải màng đều
+    g('bClean', `<rect x="772" y="996" width="166" height="18" fill="#3A3328"/>` +
+      `<rect x="778" y="974" width="154" height="22" rx="8" fill="${BLUE}" opacity=".85"/>` +
+      `<path d="M812 924 L836 948 L884 894" fill="none" stroke="${TEAL}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<text x="854" y="1062" text-anchor="middle" font-family="${PH}" font-size="38" fill="${NAVY}">trải màng đều!</text>`) +
+    // bSlicer: chọn Textured PEI (-0,04 mm)
+    g('bSlicer', piece(rect(754, 902, 200, 118), NAVY) +
+      `<text x="854" y="948" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="30" fill="${MUST}">PEI nhám</text>` +
+      `<rect x="770" y="964" width="168" height="40" rx="6" fill="${IVORY}"/>` +
+      `<text x="854" y="994" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="30" fill="${RED}">-0,04 mm</text>` +
+      `<text x="854" y="1062" text-anchor="middle" font-family="${PH}" font-size="38" fill="${NAVY}">tự bù Z</text>`));
+
+  // ---- NHÂN VẬT + BÀN + TẤM PEI NHÁM
+  let ch = '';
+  ch += piece(rect(370, 1236, 340, 290), '#2E8B7A');
+  ch += piece([[408, 1290], [672, 1290], [700, 1500], [380, 1500]], RED);
+  ch += piece([[490, 1286], [590, 1286], [540, 1316]], '#F2C7A5');
+  ch += piece(ell(540, 1170, 100, 108), '#F2C7A5');
+  ch += piece([[436, 1170], [446, 1092], [500, 1056], [580, 1056], [632, 1090], [646, 1170], [620, 1120], [570, 1104], [500, 1108], [458, 1130]], '#1E2238');
+  ch += piece(ell(540, 1036, 34, 28), '#1E2238');
+  ch += g('eyesT', `<ellipse cx="502" cy="1190" rx="26" ry="11" fill="#7A5A8A" opacity=".55"/><ellipse cx="580" cy="1190" rx="26" ry="11" fill="#7A5A8A" opacity=".55"/>` +
+    `<path d="M486 1172 h30" stroke="#1E2238" stroke-width="7" stroke-linecap="round"/><path d="M564 1172 h30" stroke="#1E2238" stroke-width="7" stroke-linecap="round"/>` +
+    `<path d="M518 1232 q22 -10 44 0" fill="none" stroke="#8A3A2A" stroke-width="6" stroke-linecap="round"/>`);
+  ch += g('eyesH', `<path d="M484 1178 q16 -18 32 0" fill="none" stroke="#1E2238" stroke-width="7" stroke-linecap="round"/><path d="M564 1178 q16 -18 32 0" fill="none" stroke="#1E2238" stroke-width="7" stroke-linecap="round"/>` +
+    `<ellipse cx="482" cy="1204" rx="18" ry="10" fill="#F29BB0"/><ellipse cx="598" cy="1204" rx="18" ry="10" fill="#F29BB0"/>` +
+    `<path d="M512 1222 q28 26 56 0" fill="#8A3A2A" stroke="#8A3A2A" stroke-width="4" stroke-linecap="round"/>`);
+  ch += piece(rect(150, 1500, 780, 56), '#D79B47') + piece(rect(194, 1556, 34, 280), '#B57A33') + piece(rect(852, 1556, 34, 280), '#B57A33');
+  ch += piece([[404, 1316], [436, 1306], [396, 1470], [364, 1462]], RED) + piece([[676, 1316], [644, 1306], [684, 1470], [716, 1462]], RED);
+  ch += piece(ell(374, 1474, 22, 20), '#F2C7A5') + piece(ell(706, 1474, 22, 20), '#F2C7A5');
+
+  // Tấm bàn in PEI nhám vàng đậm trên bàn
+  ch += piece(rect(310, 1450, 460, 48), '#3A3328') +
+    `<g opacity=".55">${Array.from({ length: 44 }, (_, k) => `<circle cx="${322 + (k * 37) % 436}" cy="${1460 + (k * 13) % 30}" r="2.2" fill="#C4A04A"/>`).join('')}</g>`;
+
+  // Vệt dầu vân tay + mớ sợi "mì Ý" bung lớp đầu
+  ch += g('oilSpots',
+    `<ellipse cx="440" cy="1474" rx="34" ry="12" fill="#E59A2B" opacity=".55"/>` +
+    `<ellipse cx="585" cy="1470" rx="42" ry="14" fill="#E59A2B" opacity=".5"/>` +
+    `<ellipse cx="660" cy="1476" rx="26" ry="10" fill="#E59A2B" opacity=".45"/>`);
+  ch += g('spaghetti',
+    `<path d="M390 1448 C410 1390, 470 1455, 495 1405 C520 1355, 575 1450, 610 1395 C640 1355, 685 1435, 665 1452" fill="none" stroke="#4FB3E8" stroke-width="8" stroke-linecap="round"/>` +
+    `<path d="M425 1452 C455 1375, 535 1380, 560 1432 C585 1465, 635 1370, 680 1418" fill="none" stroke="#85D2F5" stroke-width="6" stroke-linecap="round"/>` +
+    `<path d="M460 1446 C475 1412, 515 1425, 535 1385 C555 1360, 595 1410, 625 1448" fill="none" stroke="${NAVY}" stroke-width="4" stroke-linecap="round" opacity=".55"/>`);
+
+  // Lớp đầu bám phẳng đẹp (hiện sau khi rửa sạch)
+  ch += g('cleanLayer',
+    piece(rect(386, 1412, 308, 38), '#4FB3E8') +
+    `<path d="M394 1432 H686 M394 1422 H686" stroke="#FFFFFF" stroke-width="4" opacity=".75"/>` +
+    `<rect x="386" y="1412" width="308" height="38" fill="none" stroke="${NAVY}" stroke-width="4"/>`);
+
+  // Miếng rửa chén mềm + bọt xà phòng lướt qua bàn in
+  ch += g('sponge',
+    piece(rect(330, 1408, 124, 52), MUST) +
+    piece(rect(330, 1446, 124, 18), TEAL) +
+    `<circle cx="350" cy="1402" r="10" fill="#FFFFFF" stroke="${BLUE}" stroke-width="3"/>` +
+    `<circle cx="436" cy="1398" r="12" fill="#FFFFFF" stroke="${BLUE}" stroke-width="3"/>` +
+    `<circle cx="392" cy="1392" r="8" fill="#FFFFFF" stroke="${BLUE}" stroke-width="3"/>`);
+
+  ch += g('shine', star(342, 1434, 15, MUST) + star(736, 1434, 15, MUST));
+  s += g('char', ch);
+
+  // Dải giấy lướt chuyển cảnh
+  s += g('swipe', piece(rect(0, 1720, 1080, 60), NAVY) + piece(rect(0, 1780, 1080, 26), RED));
+
+  // Con dấu đỏ (khung rộng 620px, font 74 → không tràn khung)
+  const stamp = (id, txt, seed) => {
+    const r = rng(seed); let sp = '';
+    for (let k = 0; k < 14; k++) { const a = r() * 6.2832, d = 310 + r() * 80; sp += `<circle cx="${(540 + Math.cos(a) * d).toFixed(0)}" cy="${(576 + Math.sin(a) * d * 0.4).toFixed(0)}" r="${(3 + r() * 8).toFixed(1)}" fill="${RED}"/>`; }
+    let ink = ''; for (let k = 0; k < 26; k++) ink += `<circle cx="${(240 + r() * 600).toFixed(0)}" cy="${(486 + r() * 180).toFixed(0)}" r="${(2 + r() * 5).toFixed(1)}" fill="${CREAM}" opacity=".85"/>`;
+    return g(id, `<g class="splat">${sp}</g><rect x="230" y="478" width="620" height="196" fill="none" stroke="${RED}" stroke-width="10"/><rect x="248" y="496" width="584" height="160" fill="none" stroke="${RED}" stroke-width="4"/>` +
+      `<text x="540" y="610" text-anchor="middle" font-family="${PF}" font-weight="900" font-size="74" fill="${RED}">${txt}</text>${ink}`);
+  };
+  s += stamp('st1', 'DẦU VÂN TAY', 44);
+
+  // Chữ viết tay (số & nhấn mạnh đặt trong Be Vietnam Pro)
+  const hw = (id, plain, red, y) => `<clipPath id="c${id}"><rect id="r${id}" x="0" y="${y - 70}" width="0" height="110"/></clipPath>` +
+    g(id, `<text x="540" y="${y}" text-anchor="middle" font-family="${PH}" font-size="62" fill="${NAVY}" stroke="${NAVY}" stroke-width="1.4" paint-order="stroke fill">${plain}<tspan fill="${RED}" stroke="none" font-family="${BV}" font-weight="700" font-size="54">${red}</tspan></text>`, `clip-path="url(#c${id})"`);
+  s += hw('hw1', 'lau cồn chỉ ', 'dàn đều dầu', 784) +
+       hw('hw2', 'máy tự bù Z ', '0,04 mm', 784);
+  s += `<path id="ar1" d="M320 806 C 270 920 330 1320 420 1420" fill="none" stroke="${RED}" stroke-width="6" stroke-linecap="round"/><path id="ar1h" d="M398 1414 L420 1420 L416 1396" fill="none" stroke="${RED}" stroke-width="6" stroke-linecap="round"/>`;
+
+  // Thẻ MẸO (badge dùng Be Vietnam Pro nên số 1, 2, 3 chuẩn font)
+  const card = (id, tag, small, bold) => g(id,
+    piece(rect(140, 452, 800, 250), IVORY) +
+    `<path d="${jag(rect(850, 438, 120, 40), 950 + id.length, 3, 10)}" fill="${TEAL}" opacity=".75" transform="rotate(28 910 458)"/>` +
+    piece(rect(122, 432, 184, 64), MUST) + `<text x="214" y="480" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="38" letter-spacing="3" fill="${NAVY}">${tag}</text>` +
+    piece(rect(184, 548, 92, 92), NAVY) + `<rect x="196" y="560" width="68" height="68" fill="${IVORY}"/>` +
+    `<path class="tk" d="M202 590 L226 620 L280 532" fill="none" stroke="${RED}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<text x="310" y="578" font-family="${PH}" font-size="50" fill="${NAVY}" stroke="${NAVY}" stroke-width="1" paint-order="stroke fill">${small}</text>` +
+    `<text x="310" y="650" font-family="${BV}" font-weight="800" font-size="48" fill="${NAVY}">${bold}</text>`);
+  s += card('cd1', 'MẸO 1', 'Rửa tấm PEI nhám', 'nước ấm + rửa chén') +
+       card('cd2', 'MẸO 2', 'Thử dội nước', 'trải màng = sạch') +
+       card('cd3', 'MẸO 3', 'Chọn đúng bàn in', 'Textured PEI');
+
+  // CTA + đoạn kết 20-25s chuẩn BASA3D
+  s += g('strip', piece(rect(250, 722, 580, 104), MUST) + `<text x="540" y="796" text-anchor="middle" font-family="${PF}" font-weight="900" font-size="60" fill="${NAVY}">Lưu lại để thử</text>`);
+  s += g('pin', `<circle cx="802" cy="740" r="20" fill="${RED}"/><circle cx="796" cy="734" r="6" fill="#F7B0A8"/>`);
+  s += g('brand', `<text x="540" y="890" text-anchor="middle" font-family="${PH}" font-size="54" fill="${NAVY}" stroke="${NAVY}" stroke-width="1" paint-order="stroke fill">theo dõi <tspan fill="${RED}" stroke="none" font-family="${BV}" font-weight="800" font-size="48">BASA3D</tspan> nhé!</text>`);
+  s += g('wish', piece(rect(150, 722, 780, 104), RED) + `<text x="540" y="794" text-anchor="middle" font-family="${PF}" font-weight="900" font-size="56" fill="#FFF8EC">Chúc bạn in thành công!</text>`);
+  return s;
+}
+
+VideoScene.define({
+  duration: 25, fps: 30, width: 1080, height: 1920,
+  setup() {
+    document.getElementById('holes').innerHTML = Array.from({ length: 14 }, (_, i) => `<circle cx="20" cy="${90 + i * 135}" r="11" fill="#E4DCCB"/>`).join('');
+    document.getElementById('sv').innerHTML = build();
+    const gc = document.getElementById('grain').getContext('2d'), r = rng(14), im = gc.createImageData(540, 960);
+    for (let i = 0; i < im.data.length; i += 4) { const v = r(); const c = v < .5 ? 60 : 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = c; im.data[i + 3] = Math.floor(Math.abs(v - .5) * 2 * 26); }
+    gc.putImageData(im, 0, 0);
+    for (const id of ['band','pOil','pSoap','pWater','pAcetone','bubble','bdots','bFail','bClean','bSlicer','char','eyesT','eyesH','oilSpots','spaghetti','cleanLayer','sponge','shine','swipe','st1','hw1','hw2','rhw1','rhw2','ar1','ar1h','cd1','cd2','cd3','strip','pin','brand','wish','bd0','bd1','bd2','dc0','dc1','dc2','dc3','dc4','dc5'])
+      el[id] = document.getElementById(id);
+    el.ar1L = el.ar1.getTotalLength();
+    el.tk1 = el.cd1.querySelector('.tk'); el.tk2 = el.cd2.querySelector('.tk'); el.tk3 = el.cd3.querySelector('.tk');
+    el.tkL = el.tk1.getTotalLength();
+  },
+  render(t) {
+    const T = (e, x, y, sc = 1, rot = 0, cx = 540, cy = 960) =>
+      e.setAttribute('transform', `translate(${x} ${y}) translate(${cx} ${cy}) rotate(${rot}) scale(${sc}) translate(${-cx} ${-cy})`);
+    const show = (e, on) => { e.style.display = on ? 'inline' : 'none'; };
+
+    // trang trí lắc lư
+    ['dc0','dc1','dc2','dc3','dc4','dc5'].forEach((id, i) => {
+      const bb = [[40,640],[1040,520],[1040,1150],[44,1290],[1046,1400],[40,980]][i];
+      T(el[id], 0, 0, 1, 2 * Math.sin(t * 1.3 + i), bb[0], bb[1]);
+    });
+
+    // nhân vật + bàn PEI bật lên
+    const kc = clamp(t / 0.4, 0, 1), pc = ob(kc);
+    const breath = Math.sin(t * 2.2) * 0.007;
+    T(el.char, lerp(-140, 0, pc), lerp(360, 0, pc), lerp(0.55, 1, pc) + breath, 0, 540, 1500);
+    const happy = t >= 8.6;
+    show(el.eyesT, !happy); show(el.eyesH, happy);
+    const blink = (t % 3.1) > 3.0; el.eyesH.style.opacity = blink ? 0.2 : 1;
+
+    // vệt dầu & mì Ý tan khi miếng rửa chén lau qua (7.2 → 9.4s)
+    const wash = prog(t, 7.2, 1.8);
+    el.oilSpots.style.opacity = 1 - wash; show(el.oilSpots, wash < 0.99);
+    el.spaghetti.style.opacity = 1 - prog(t, 7.0, 0.7); show(el.spaghetti, t < 7.8);
+    T(el.spaghetti, Math.sin(t * 4) * 4, Math.cos(t * 3) * 2, 1, 0);
+
+    // miếng rửa chén lau qua lại trên bàn PEI (7.0 → 9.8s)
+    const swOn = t >= 7.0 && t <= 9.8; show(el.sponge, swOn);
+    if (swOn) {
+      const kIn = oc(prog(t, 7.0, 0.25)), kOut = prog(t, 9.4, 0.4);
+      const sx = 120 + Math.sin((t - 7.2) * 7.5) * 110;
+      T(el.sponge, sx, lerp(-40, 0, kIn) - kOut * 60, 1, Math.sin((t - 7.2) * 8) * 6, 392, 1434);
+      el.sponge.style.opacity = kIn * (1 - kOut);
+    }
+
+    // bản in lớp đầu bám phẳng đẹp (từ 9.6s)
+    const kcl = prog(t, 9.6, 0.45); show(el.cleanLayer, kcl > 0);
+    T(el.cleanLayer, 0, lerp(-18, 0, oc(kcl)), 0.92 + 0.08 * ob(kcl), 0, 540, 1430);
+    const ksh = prog(t, 9.2, 0.4) * (1 - prog(t, 13.0, 0.5)); show(el.shine, ksh > 0.01);
+    el.shine.style.opacity = ksh * (0.75 + 0.25 * Math.sin(t * 5));
+
+    // đạo cụ trái theo từng đoạn
+    const prop = (e, t0, t1) => {
+      const on = t >= t0 && t < t1; show(e, on); if (!on) return;
+      const k = prog(t, t0, 0.3), out = prog(t, t1 - 0.25, 0.25);
+      T(e, 0, 0, ob(k) * (1 - out * 0.15) * (1 + 0.015 * Math.sin(t * 2.2)), 2 * Math.sin(t * 1.4), 185, 970);
+      e.style.opacity = 1 - out;
+    };
+    prop(el.pOil, 0.9, 6.8);
+    prop(el.pSoap, 6.8, 10.6);
+    prop(el.pWater, 10.6, 14.2);
+    prop(el.pAcetone, 14.2, 25.1);
+
+    // bong bóng nghĩ (phải)
+    [0,1,2].forEach(i => {
+      const k = prog(t, 1.5 + i * 0.12, 0.15);
+      show(el['bd' + i], k > 0);
+      T(el['bd' + i], 0, 0, ob(k), 0, [650,688,726][i], [1095,1066,1036][i]);
+    });
+    const kb = prog(t, 1.8, 0.35); show(el.bubble, kb > 0);
+    T(el.bubble, 0, 0, ob(kb) * (1 + 0.018 * Math.sin(t * 2.3)), 0, 850, 975);
+    const stB = t < 10.6 ? 0 : (t < 14.2 ? 1 : 2);
+    show(el.bFail, stB === 0); show(el.bClean, stB === 1); show(el.bSlicer, stB === 2);
+    if (stB === 1) T(el.bClean, 0, 0, ob(prog(t, 10.6, 0.3)), 0, 855, 980);
+    if (stB === 2) T(el.bSlicer, 0, 0, ob(prog(t, 14.2, 0.3)), 0, 855, 980);
+
+    // dải lướt
+    const kw = prog(t, 2.5, 0.25); show(el.swipe, kw > 0 && kw < 1); T(el.swipe, lerp(-1100, 1100, kw), 0);
+
+    // con dấu
+    {
+      const on = t >= 3.0 && t < 6.8; show(el.st1, on);
+      if (on) {
+        const k = clamp((t - 3.0) / 0.15, 0, 1), sc = lerp(1.5, 1, oc(k));
+        const sh = t - 3.0 < 0.35 ? Math.sin((t - 3.0) * 60) * 6 * (1 - (t - 3.0) / 0.35) : 0;
+        const out = prog(t, 6.5, 0.3);
+        T(el.st1, sh, -out * 30, sc * (1 - out * 0.1), -4, 540, 576);
+        el.st1.style.opacity = 1 - out;
+        el.st1.querySelector('.splat').style.opacity = t - 3.0 < 0.12 ? 0 : 1;
+      }
+    }
+
+    // chữ viết tay
+    const write = (id, t0, t1, dur) => {
+      const on = t >= t0 && t < t1; show(el[id], on);
+      el['r' + id].setAttribute('width', (1080 * clamp((t - t0) / dur, 0, 1)).toFixed(0));
+      el[id].style.opacity = 1 - prog(t, t1 - 0.3, 0.3);
+    };
+    write('hw1', 3.5, 6.8, 0.75);
+    write('hw2', 15.2, 18.0, 0.65);
+
+    // mũi tên chỉ bàn PEI
+    {
+      const L = el.ar1L, k = clamp((t - 4.3) / 0.3, 0, 1), on = t >= 4.3 && t < 6.8;
+      show(el.ar1, on); show(el.ar1h, on && k >= 1);
+      el.ar1.setAttribute('stroke-dasharray', L); el.ar1.setAttribute('stroke-dashoffset', (L * (1 - k)).toFixed(1));
+      const o = 1 - prog(t, 6.5, 0.3); el.ar1.style.opacity = o; el.ar1h.style.opacity = o;
+    }
+
+    // 3 thẻ MẸO
+    const cardF = (e, tk, t0, t1) => {
+      const on = t >= t0 && t < t1; show(e, on); if (!on) return;
+      const k = oc(clamp((t - t0) / 0.35, 0, 1)), out = prog(t, t1 - 0.3, 0.3);
+      T(e, out * 1100, lerp(-120, 0, k), 1, lerp(-6, 0, k) + 1.5 * Math.sin(t * 1.2) * 0.3, 540, 576);
+      const kt = clamp((t - t0 - 0.5) / 0.25, 0, 1);
+      tk.setAttribute('stroke-dasharray', el.tkL); tk.setAttribute('stroke-dashoffset', (el.tkL * (1 - kt)).toFixed(1));
+    };
+    cardF(el.cd1, el.tk1, 6.8, 10.6);
+    cardF(el.cd2, el.tk2, 10.6, 14.2);
+    cardF(el.cd3, el.tk3, 14.2, 20.4);
+
+    // CTA 18-20s
+    const kst = oc(prog(t, 18.0, 0.3)); show(el.strip, kst > 0); T(el.strip, lerp(-900, 0, kst), 0, 1, -1.5, 540, 774);
+    const kp = prog(t, 18.6, 0.15); show(el.pin, kp > 0); T(el.pin, 0, lerp(-80, 0, kp) - (kp >= 1 ? 6 * Math.sin(clamp((t - 18.75) / 0.15, 0, 1) * Math.PI) : 0));
+    const kbr = oc(prog(t, 18.5, 0.3)); show(el.brand, kbr > 0); el.brand.style.opacity = kbr;
+
+    // đoạn kết 20-25s
+    {
+      const ko = oc(prog(t, 20, 0.3));
+      if (ko > 0) { T(el.strip, lerp(0, 1100, ko), 0, 1, -1.5, 540, 774); el.pin.style.opacity = 1 - ko; }
+      const kw2 = oc(prog(t, 20.15, 0.35)); show(el.wish, kw2 > 0);
+      T(el.wish, lerp(-1100, 0, kw2), 0, 1 + 0.03 * Math.max(0, Math.sin((t - 20.5) * 4)) * (t > 20.5 ? Math.exp(-(t - 20.5)) : 0), 1.5, 540, 774);
+    }
+  },
+});
+})();
+</script>
+</body>
+</html>

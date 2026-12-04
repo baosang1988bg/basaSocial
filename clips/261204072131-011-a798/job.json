@@ -1,0 +1,32 @@
+{
+  "id": "261204072131-011-a798",
+  "templateId": "011",
+  "templateTitle": "Giấy cắt dán giải thích",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "TĂNG INFILL HAY TĂNG VỎ CHO BẢN IN CỨNG?\nTăng infill 80% vừa tốn nhựa vừa in siêu lâu.\nMẹo 1: tăng số lớp vỏ Wall loops từ 2 lên 3–4 lớp giúp bản in cứng hơn hẳn tăng % infill.\nMẹo 2: đổi kiểu điền từ Grid sang Gyroid. Grid tự cắt chồng cùng 1 lớp khiến đầu phun dễ va kêu cạch cạch; Gyroid lượn sóng không tự cắt nhau, êm và bền đều mọi hướng.\nLưu lại để thử · theo dõi BASA3D nhé! Chúc bạn in thành công!",
+  "durationS": 25,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "auto",
+    "voice": "auto",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "waiting_agent",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-04T07:21:31.078Z",
+  "updatedAt": "2026-12-04T07:21:31.081Z",
+  "engine": "manual"
+}

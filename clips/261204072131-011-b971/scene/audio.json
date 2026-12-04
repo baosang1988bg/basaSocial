@@ -1,0 +1,55 @@
+{
+  "music": { "style": "chill", "gain": -9, "seed": 20 },
+  "sfx": [
+    { "t": 0.05, "name": "paper", "gain": -9 },
+    { "t": 0.9, "name": "pop", "gain": -10 },
+    { "t": 1.8, "name": "bubble", "gain": -10 },
+    { "t": 2.5, "name": "swipe", "gain": -10 },
+    { "t": 3.0, "name": "stamp", "gain": -4 },
+    { "t": 3.5, "name": "typing", "gain": -13 },
+    { "t": 6.8, "name": "paper", "gain": -9 },
+    { "t": 7.3, "name": "click", "gain": -8 },
+    { "t": 11.4, "name": "paper", "gain": -9 },
+    { "t": 11.9, "name": "sparkle", "gain": -10 },
+    { "t": 15.6, "name": "paper", "gain": -9 },
+    { "t": 16.0, "name": "typing", "gain": -13 },
+    { "t": 18.0, "name": "swoosh", "gain": -9 },
+    { "t": 18.6, "name": "click", "gain": -6 },
+    { "t": 18.75, "name": "success", "gain": -10 }
+  ],
+  "voice": {
+    "speaker": "Hải Đăng",
+    "lines": [
+      {
+        "t": 0.3,
+        "text": "Đừng để đồ PLA trong ô tô nắng!",
+        "say": "Đừng để đồ pê lờ a trong ô tô nắng!"
+      },
+      {
+        "t": 3.1,
+        "text": "Xe đỗ nắng vượt 60 độ, đồ taplo sẽ oằn ngay.",
+        "say": "Xe đỗ nắng vượt sáu mươi độ, đồ táp lô sẽ oằn ngay."
+      },
+      {
+        "t": 6.9,
+        "text": "PLA biến dạng từ 54 độ, mềm hẳn ở 57 đến 60 độ.",
+        "say": "Pê lờ a yếu từ năm tư độ, mềm ở năm bảy đến sáu mươi độ."
+      },
+      {
+        "t": 11.5,
+        "text": "Mẹo một: phụ kiện ô tô hay ngoài trời nên chọn PETG.",
+        "say": "Mẹo một: phụ kiện ô tô hay ngoài trời nên chọn pê e tê gê."
+      },
+      {
+        "t": 15.7,
+        "text": "Nắng gắt liên tục thì chọn ABS hoặc ASA cho bền nhé!",
+        "say": "Nắng gắt liên tục thì chọn a bê ét hoặc a ét a cho bền nhé!"
+      },
+      {
+        "t": 20.0,
+        "text": "Chúc các bạn in thành công! Xem thêm nhiều mẹo hay ở BASA3D nhé.",
+        "say": "Chúc các bạn in thành công! Xem thêm nhiều mẹo hay ở Ba Sa Ba Đê nhé."
+      }
+    ]
+  }
+}

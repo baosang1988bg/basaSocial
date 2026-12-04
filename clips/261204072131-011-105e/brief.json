@@ -1,0 +1,10 @@
+{
+  "templateId": "011",
+  "durationS": 25,
+  "topic": "Gỡ support sạch đẹp, không rỗ mặt đáy?",
+  "tip": "Chọn Tree (auto) cho mẫu phức tạp; tăng Top Z distance từ 0,20 mm lên 0,24–0,25 mm kèm 2–3 lớp Top interface; đợi bản in nguội hẳn về nhiệt độ phòng rồi mới gỡ.",
+  "sources": [
+    "https://wiki.bambulab.com/en/software/bambu-studio/support"
+  ],
+  "notes": "Clip 08 — giọng Hải Đăng, mẫu 011 giấy cắt dán, mô hình kèm nhánh Tree support tách sạch."
+}
