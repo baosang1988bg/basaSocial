@@ -27,7 +27,7 @@
   "runAt": null,
   "source": "cli",
   "createdAt": "2026-12-03T09:48:14.797Z",
-  "updatedAt": "2026-12-03T09:52:57.868Z",
+  "updatedAt": "2026-12-04T03:46:52.961Z",
   "engine": "manual",
   "output": {
     "mp4": "out.mp4",
@@ -35,6 +35,7 @@
     "width": 1080,
     "height": 1920,
     "fps": "30/1",
-    "duration": 20
+    "duration": 20,
+    "exported": "E:\\AOO\\BaSaSocial\\videos\\2026-12-04-011-tieu-de-nho-vi-sao-nhua-tieu-de-lon-bi-k.mp4"
   }
 }

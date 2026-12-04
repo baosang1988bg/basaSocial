@@ -31,7 +31,7 @@
       "gain": -12
     },
     {
-      "t": 3.0,
+      "t": 3,
       "name": "stamp",
       "gain": -5
     },
@@ -61,12 +61,12 @@
       "gain": -13
     },
     {
-      "t": 9.0,
+      "t": 9,
       "name": "hiss",
       "gain": -14
     },
     {
-      "t": 11.0,
+      "t": 11,
       "name": "stamp",
       "gain": -6
     },
@@ -91,7 +91,7 @@
       "gain": -13
     },
     {
-      "t": 18.0,
+      "t": 18,
       "name": "swoosh",
       "gain": -9
     },
@@ -122,12 +122,12 @@
         "text": "Tản nhiệt có quạt, giữ nhựa còn cứng."
       },
       {
-        "t": 7.9,
+        "t": 7.5,
         "text": "Khối nhiệt nung PLA tới 190 đến 230 độ.",
         "say": "Khối nhiệt nung pê lờ a tới một trăm chín mươi đến hai trăm ba mươi độ."
       },
       {
-        "t": 11.1,
+        "t": 11.3,
         "text": "Nhựa chảy qua đầu phun 0,4 mm.",
         "say": "Nhựa chảy qua đầu phun không phẩy bốn li."
       },
@@ -137,7 +137,7 @@
         "say": "Mẹo: máy in kín thì mở nắp khi in pê lờ a."
       },
       {
-        "t": 15.9,
+        "t": 16.05,
         "text": "Vì PLA mềm từ khoảng 45 độ, dễ tắc đầu in.",
         "say": "Vì pê lờ a mềm từ khoảng bốn lăm độ, dễ tắc đầu in."
       }
