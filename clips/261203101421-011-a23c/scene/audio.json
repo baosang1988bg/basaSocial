@@ -21,7 +21,7 @@
       "gain": -10
     },
     {
-      "t": 3.0,
+      "t": 3,
       "name": "stamp",
       "gain": -4
     },
@@ -135,6 +135,11 @@
         "t": 17.6,
         "text": "Phòng lạnh thì tăng bàn thêm 10 độ.",
         "say": "Phòng lạnh thì tăng bàn thêm mười độ."
+      },
+      {
+        "t": 20,
+        "text": "Chúc các bạn in thành công! Xem thêm nhiều mẹo hay ở BASA3D nhé.",
+        "say": "Chúc các bạn in thành công! Xem thêm nhiều mẹo hay ở Ba Sa Ba Đê nhé."
       }
     ]
   }

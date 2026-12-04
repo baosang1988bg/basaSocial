@@ -8,7 +8,7 @@ description: Làm trọn 1 video ngắn cho kênh BASA3D (shop đồ in 3D BASA 
 Đầu vào (có thể thiếu, thiếu thì dùng mặc định):
 - chủ đề / nhóm chủ đề - mặc định: "mẹo in 3D"
 - mẫu - mặc định: **011** (giấy cắt dán). Không dùng 009, 010, 027 trừ khi chủ shop yêu cầu rõ.
-- thời lượng - mặc định: 20 giây, khung 9:16
+- thời lượng - mặc định: 25 giây (20 giây nội dung + 5 giây kết), khung 9:16
 
 ## Bài học từ chủ shop (bắt buộc)
 1. Phong cách đã duyệt: **giấy cắt dán, mẫu 011**. Cảnh tham khảo: `lumreels/jobs/261203094814-011-6afe/scene/index.html`
@@ -20,7 +20,10 @@ description: Làm trọn 1 video ngắn cho kênh BASA3D (shop đồ in 3D BASA 
    Bambu, ghi URL trong `brief.json` (trường `sources`). Không tìm được nguồn thì bỏ con số, không bịa.
 5. Không lặp mẹo đã làm (xem `content/video-da-lam.md` và `content/basa3d-series-meo-in-3d.md`).
 6. Chữ số dùng font Be Vietnam Pro, không dùng Patrick Hand cho số. Chữ trên con dấu không được tràn khung.
-7. Thẻ kết: "theo dõi BASA3D nhé!" ở 1,5 giây cuối, kèm dải "Lưu lại để thử".
+7. Không được kết cụt. Clip dài 25 giây: thân bài 0–20 giây, sau đó dải "Lưu lại để thử" + "theo dõi BASA3D nhé!" (~18 giây);
+   từ giây 20, dải đổi thành "Chúc bạn in thành công!" kèm câu đọc kết "Chúc các bạn in thành công! Xem thêm nhiều
+   mẹo hay ở BASA3D nhé." (`say`: "…ở Ba Sa Ba Đê nhé.", dài ~3,4 giây). Mẫu: phần tử `wish` trong clip 01–03.
+   Nhớ thêm id phần tử mới vào danh sách lấy phần tử (nếu cảnh dùng danh sách id cố định).
 
 ## Quy trình (làm hết, không hỏi lại khi chạy tự động)
 
@@ -32,7 +35,7 @@ description: Làm trọn 1 video ngắn cho kênh BASA3D (shop đồ in 3D BASA 
    - Thân: 2–3 ý, mỗi ý 1 câu, có số liệu kèm nguồn. Có thẻ MẸO.
    - Kết: "theo dõi BASA3D nhé!" + dải "Lưu lại để thử".
    - Không hứa giá/khuyến mãi nếu không được giao.
-3. **Tạo job**: gọi `create_video` với `mode: "agent"`, `templateId: "011"`, `content` (kịch bản), `durationS: 20`,
+3. **Tạo job**: gọi `create_video` với `mode: "agent"`, `templateId: "011"`, `content` (kịch bản), `durationS: 25`,
    `ratio: "9:16"`, `audio: { music: "auto", voice: "none", sfx: true }`. Đọc PROMPT trả về.
 4. **Vẽ cảnh**: viết `scene/index.html` theo PROMPT, dựa trên cảnh tham khảo của clip 03 (copy rồi sửa).
    Viết `brief.json` (chủ đề, mẹo, `sources`) và `scene/audio.json` (nhạc + sfx, CHƯA có lời đọc).

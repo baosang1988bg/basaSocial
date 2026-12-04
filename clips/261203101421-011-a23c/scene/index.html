@@ -19,7 +19,7 @@
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="20" data-fps="30" data-width="1080" data-height="1920">
+<div id="root" data-composition-id="main" data-start="0" data-duration="25" data-fps="30" data-width="1080" data-height="1920">
   <svg id="holes" viewBox="0 0 40 1920"></svg>
   <svg id="sv" viewBox="0 0 1080 1920"></svg>
   <canvas id="grain" width="540" height="960"></canvas>
@@ -176,11 +176,12 @@ function build() {
   s += g('strip', piece(rect(250, 722, 580, 104), MUST) + `<text x="540" y="796" text-anchor="middle" font-family="${PF}" font-weight="900" font-size="60" fill="${NAVY}">Lưu lại để thử</text>`);
   s += g('pin', `<circle cx="802" cy="740" r="20" fill="${RED}"/><circle cx="796" cy="734" r="6" fill="#F7B0A8"/>`);
   s += g('brand', `<text x="540" y="890" text-anchor="middle" font-family="${PH}" font-size="54" fill="${NAVY}" stroke="${NAVY}" stroke-width="1" paint-order="stroke fill">theo dõi <tspan fill="${RED}" stroke="none" font-family="${BV}" font-weight="800" font-size="48">BASA3D</tspan> nhé!</text>`);
+  s += g('wish', piece(rect(150, 722, 780, 104), RED) + `<text x="540" y="794" text-anchor="middle" font-family="'Playfair Display', serif" font-weight="900" font-size="56" fill="#FFF8EC">Chúc bạn in thành công!</text>`);
   return s;
 }
 
 VideoScene.define({
-  duration: 20, fps: 30, width: 1080, height: 1920,
+  duration: 25, fps: 30, width: 1080, height: 1920,
   setup() {
     document.getElementById('holes').innerHTML = Array.from({ length: 14 }, (_, i) => `<circle cx="20" cy="${90 + i * 135}" r="11" fill="#E4DCCB"/>`).join('');
     document.getElementById('sv').innerHTML = build();
@@ -262,6 +263,9 @@ VideoScene.define({
     const kst = oc(prog(t, 18.4, 0.3)); show(el.strip, kst > 0); T(el.strip, lerp(-900, 0, kst), 0, 1, -1.5, 540, 774);
     const kp = prog(t, 18.9, 0.15); show(el.pin, kp > 0); T(el.pin, 0, lerp(-80, 0, kp));
     const kbr = oc(prog(t, 18.7, 0.3)); show(el.brand, kbr > 0); el.brand.style.opacity = kbr;
+    // đoạn kết
+    { const ko = oc(prog(t, 20, 0.3)); if (ko > 0) { T(el.strip, lerp(0, 1100, ko), 0, 1, -1.5, 540, 774); el.pin.style.opacity = 1 - ko; }
+      const kw = oc(prog(t, 20.15, 0.35)); show(el.wish, kw > 0); T(el.wish, lerp(-1100, 0, kw), 0, 1 + 0.03 * Math.max(0, Math.sin((t - 20.5) * 4)) * (t > 20.5 ? Math.exp(-(t - 20.5)) : 0), 1.5, 540, 774); }
   },
 });
 })();

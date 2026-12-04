@@ -5,7 +5,7 @@
   "templateSource": "builtin",
   "restricted": true,
   "content": "Clip chống cong vênh (giấy cắt dán): bàn in có bản in bị cong góc, 3 mẹo: lau bàn in, tắt quạt 3 lớp đầu, PEI nhám 55-65 độ; phòng lạnh tăng bàn 10 độ.",
-  "durationS": 20,
+  "durationS": 25,
   "aspect": "9:16",
   "width": 1080,
   "height": 1920,
@@ -27,7 +27,7 @@
   "runAt": null,
   "source": "cli",
   "createdAt": "2026-12-03T10:14:21.173Z",
-  "updatedAt": "2026-12-04T03:46:02.087Z",
+  "updatedAt": "2026-12-04T04:10:24.562Z",
   "engine": "manual",
   "output": {
     "mp4": "out.mp4",
@@ -35,7 +35,7 @@
     "width": 1080,
     "height": 1920,
     "fps": "30/1",
-    "duration": 20,
-    "exported": "E:\\AOO\\BaSaSocial\\videos\\2026-12-04-011-clip-chong-cong-venh-giay-cat-dan-ban-in.mp4"
+    "duration": 25,
+    "exported": "E:\\AOO\\BaSaSocial\\videos\\2026-12-04-011-clip-chong-cong-venh-giay-cat-dan-ban-in-2.mp4"
   }
 }

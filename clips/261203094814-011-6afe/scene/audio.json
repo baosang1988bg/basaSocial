@@ -11,7 +11,7 @@
       "gain": -9
     },
     {
-      "t": 1.0,
+      "t": 1,
       "name": "pop",
       "gain": -10
     },
@@ -26,7 +26,7 @@
       "gain": -10
     },
     {
-      "t": 3.0,
+      "t": 3,
       "name": "stamp",
       "gain": -4
     },
@@ -51,12 +51,12 @@
       "gain": -5
     },
     {
-      "t": 8.0,
+      "t": 8,
       "name": "typing",
       "gain": -13
     },
     {
-      "t": 11.0,
+      "t": 11,
       "name": "paper",
       "gain": -10
     },
@@ -76,7 +76,7 @@
       "gain": -10
     },
     {
-      "t": 15.0,
+      "t": 15,
       "name": "paper",
       "gain": -10
     },
@@ -96,7 +96,7 @@
       "gain": -13
     },
     {
-      "t": 18.0,
+      "t": 18,
       "name": "swoosh",
       "gain": -9
     },
@@ -144,6 +144,11 @@
         "t": 17.7,
         "text": "giữ độ ẩm dưới 20 phần trăm.",
         "say": "giữ độ ẩm dưới hai mươi phần trăm."
+      },
+      {
+        "t": 20,
+        "text": "Chúc các bạn in thành công! Xem thêm nhiều mẹo hay ở BASA3D nhé.",
+        "say": "Chúc các bạn in thành công! Xem thêm nhiều mẹo hay ở Ba Sa Ba Đê nhé."
       }
     ]
   }
