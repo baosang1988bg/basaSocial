@@ -25,6 +25,10 @@ export function loadVoiceSettings(baseDir = getBooksDir()) {
     geminiVoiceName: raw.geminiVoiceName || 'Kore',
     geminiStylePrompt:
       raw.geminiStylePrompt || 'Đọc tiếng Việt trầm ấm, tự nhiên, ngắt nghỉ rõ ràng như người kể chuyện sách hay:',
+    imageProvider: raw.imageProvider || 'pollinations',
+    defaultVisualCombo: raw.defaultVisualCombo || 'auto-smart',
+    defaultLayoutMode: raw.defaultLayoutMode || 'visual-focus',
+    defaultVisualStyle: raw.defaultVisualStyle || 'ink-watercolor',
   };
 }
 
@@ -37,6 +41,10 @@ export function getPublicVoiceSettings(baseDir = getBooksDir()) {
     hasGeminiKey: Boolean(s.geminiApiKey),
     geminiVoiceName: s.geminiVoiceName,
     geminiStylePrompt: s.geminiStylePrompt,
+    imageProvider: s.imageProvider,
+    defaultVisualCombo: s.defaultVisualCombo,
+    defaultLayoutMode: s.defaultLayoutMode,
+    defaultVisualStyle: s.defaultVisualStyle,
   };
 }
 
@@ -73,6 +81,18 @@ export function saveVoiceSettings(patch = {}, baseDir = getBooksDir()) {
   }
   if (typeof patch.geminiStylePrompt === 'string') {
     next.geminiStylePrompt = patch.geminiStylePrompt.trim();
+  }
+  if (typeof patch.imageProvider === 'string' && ['pollinations', 'gemini'].includes(patch.imageProvider)) {
+    next.imageProvider = patch.imageProvider;
+  }
+  if (typeof patch.defaultVisualCombo === 'string' && patch.defaultVisualCombo.trim()) {
+    next.defaultVisualCombo = patch.defaultVisualCombo.trim();
+  }
+  if (typeof patch.defaultLayoutMode === 'string' && patch.defaultLayoutMode.trim()) {
+    next.defaultLayoutMode = patch.defaultLayoutMode.trim();
+  }
+  if (typeof patch.defaultVisualStyle === 'string' && patch.defaultVisualStyle.trim()) {
+    next.defaultVisualStyle = patch.defaultVisualStyle.trim();
   }
 
   fs.writeFileSync(f, JSON.stringify(next, null, 2) + '\n', 'utf8');

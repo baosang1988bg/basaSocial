@@ -30,11 +30,25 @@ import {
   STUDIO_VOICES,
   hasLocalVieNeu,
   episodeSceneDir,
+  buildTimelinePlan,
   generateEpisodeSceneFiles,
   generateAudioPreview,
   renderWithLumReels,
 } from './video-gen.mjs';
 import { getPublicVoiceSettings, saveVoiceSettings } from './voice-config.mjs';
+import {
+  VISUAL_COMBOS,
+  LAYOUT_MODES,
+  VISUAL_STYLES,
+  WIKIMEDIA_PRESETS,
+  buildSceneSlots,
+  buildAiPromptForScene,
+  searchVisualLibrary,
+  saveSceneVisualAsset,
+  generateAiSketchAsset,
+  autoFillEpisodeVisuals,
+  sceneMediaDir,
+} from './visual-sources.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, 'web');
@@ -49,6 +63,7 @@ const MIME = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
   '.ttf': 'font/ttf',
@@ -130,6 +145,7 @@ export function createBookStudioServer({
   syncImpl = syncCatalog,
   renderImpl = renderWithLumReels,
   audioPreviewImpl = generateAudioPreview,
+  visualFetchImpl = fetch,
 } = {}) {
   const dir = () => baseDir || getBooksDir();
   const renderJobs = new Map(); // epId -> { state, pct, logs, error, jobId, updatedAt }
@@ -150,6 +166,10 @@ export function createBookStudioServer({
       templates: STUDIO_TEMPLATES,
       music: STUDIO_MUSIC,
       voices: STUDIO_VOICES,
+      visualCombos: VISUAL_COMBOS,
+      layoutModes: LAYOUT_MODES,
+      visualStyles: VISUAL_STYLES,
+      wikimediaPresets: WIKIMEDIA_PRESETS,
       lumreelsInstalled: fs.existsSync(path.join(LUMREELS_DIR, 'cli.mjs')),
       vieneuInstalled: hasLocalVieNeu(),
       voiceSettings: getPublicVoiceSettings(dir()),
@@ -247,7 +267,7 @@ export function createBookStudioServer({
 
     // Nếu người dùng vừa chỉnh kịch bản rồi bấm Xem trước ngay -> lưu luôn trước khi sinh cảnh
     const patch = {};
-    for (const k of ['title', 'hook', 'script', 'quoteCard', 'cta', 'template', 'voice', 'music', 'formula']) {
+    for (const k of ['title', 'hook', 'script', 'quoteCard', 'cta', 'template', 'voice', 'music', 'formula', 'visualCombo', 'layoutMode', 'visualStyle']) {
       if (typeof body[k] === 'string') patch[k] = body[k];
     }
     if (Number.isFinite(body.durationS)) patch.durationS = Number(body.durationS);
@@ -262,12 +282,150 @@ export function createBookStudioServer({
       music: body.music,
       voice: body.voice,
     });
+    const slots = buildSceneSlots(timeline).map((s) => ({
+      ...s,
+      suggestedPrompt: buildAiPromptForScene(detail, s.text, ep.visualStyle || 'ink-watercolor'),
+      visual: (ep.visuals && ep.visuals[s.slot]) || null,
+    }));
     send(res, 200, {
       ok: true,
       sceneUrl: `/api/books/${encodeURIComponent(p.id)}/episodes/${encodeURIComponent(p.epId)}/scene/index.html?v=${Date.now()}`,
       timeline,
+      slots,
       audio: audioJson,
     });
+  });
+
+  // --- KHO MINH HOẠ: TÌM KIẾM, CHỌN / UPLOAD ẢNH, SINH AI SKETCH, TỰ GHÉP CẢ TẬP ---
+  route('GET', '/api/visuals/search', async (req, res, p, q) => {
+    try {
+      const items = await searchVisualLibrary({
+        source: q.get('source') || 'builtin',
+        query: q.get('q') || '',
+        category: q.get('category') || '',
+        pillarId: q.get('pillar') || null,
+        limit: Number(q.get('limit')) || 12,
+        fetchImpl: visualFetchImpl,
+      });
+      send(res, 200, { total: items.length, items });
+    } catch (err) {
+      send(res, 502, { error: `Không tìm được hình ảnh: ${err.message}` });
+    }
+  });
+
+  route('POST', '/api/books/:id/episodes/:epId/visuals/select', async (req, res, p) => {
+    const body = await readBody(req);
+    const detail = getBookDetail(p.id, dir());
+    if (!detail) return send(res, 404, { error: 'Không tìm thấy sách' });
+    let ep = detail.episodes.find((e) => e.id === p.epId);
+    if (!ep) return send(res, 404, { error: 'Không tìm thấy tập video' });
+    if (!body.slot || !body.asset) return send(res, 400, { error: 'Thiếu slot hoặc asset' });
+
+    const savedVisual = await saveSceneVisualAsset({
+      baseDir: dir(),
+      bookId: p.id,
+      epId: p.epId,
+      slot: body.slot,
+      asset: body.asset,
+      fetchImpl: visualFetchImpl,
+    });
+    ep = updateEpisode(p.id, p.epId, { visuals: { [body.slot]: savedVisual } }, dir()) || ep;
+    const { timeline } = generateEpisodeSceneFiles({ baseDir: dir(), book: detail, episode: ep });
+    send(res, 200, {
+      ok: true,
+      slot: body.slot,
+      visual: savedVisual,
+      episode: ep,
+      sceneUrl: `/api/books/${encodeURIComponent(p.id)}/episodes/${encodeURIComponent(p.epId)}/scene/index.html?v=${Date.now()}`,
+      slots: buildSceneSlots(timeline).map((s) => ({
+        ...s,
+        suggestedPrompt: buildAiPromptForScene(detail, s.text, ep.visualStyle || 'ink-watercolor'),
+        visual: (ep.visuals && ep.visuals[s.slot]) || null,
+      })),
+    });
+  });
+
+  route('POST', '/api/books/:id/episodes/:epId/visuals/generate-ai', async (req, res, p) => {
+    const body = await readBody(req);
+    const detail = getBookDetail(p.id, dir());
+    if (!detail) return send(res, 404, { error: 'Không tìm thấy sách' });
+    let ep = detail.episodes.find((e) => e.id === p.epId);
+    if (!ep) return send(res, 404, { error: 'Không tìm thấy tập video' });
+    const slot = body.slot || 'hook';
+    const style = body.style || ep.visualStyle || 'ink-watercolor';
+    const prompt = body.prompt || buildAiPromptForScene(detail, ep.hook || ep.title, style);
+
+    const savedVisual = await generateAiSketchAsset({
+      baseDir: dir(),
+      bookId: p.id,
+      epId: p.epId,
+      slot,
+      prompt,
+      style,
+      provider: body.provider || 'auto',
+      seed: Number(body.seed) || Math.floor(Math.random() * 9999),
+      fetchImpl: visualFetchImpl,
+    });
+    ep = updateEpisode(p.id, p.epId, { visuals: { [slot]: savedVisual }, visualStyle: style }, dir()) || ep;
+    const { timeline } = generateEpisodeSceneFiles({ baseDir: dir(), book: detail, episode: ep });
+    send(res, 200, {
+      ok: true,
+      slot,
+      visual: savedVisual,
+      episode: ep,
+      sceneUrl: `/api/books/${encodeURIComponent(p.id)}/episodes/${encodeURIComponent(p.epId)}/scene/index.html?v=${Date.now()}`,
+      slots: buildSceneSlots(timeline).map((s) => ({
+        ...s,
+        suggestedPrompt: buildAiPromptForScene(detail, s.text, ep.visualStyle || 'ink-watercolor'),
+        visual: (ep.visuals && ep.visuals[s.slot]) || null,
+      })),
+    });
+  });
+
+  route('POST', '/api/books/:id/episodes/:epId/visuals/auto-fill', async (req, res, p) => {
+    const body = await readBody(req);
+    const detail = getBookDetail(p.id, dir());
+    if (!detail) return send(res, 404, { error: 'Không tìm thấy sách' });
+    let ep = detail.episodes.find((e) => e.id === p.epId);
+    if (!ep) return send(res, 404, { error: 'Không tìm thấy tập video' });
+
+    const combo = body.visualCombo || ep.visualCombo || 'auto-smart';
+    const layoutMode = body.layoutMode || ep.layoutMode || 'visual-focus';
+    const style = body.visualStyle || ep.visualStyle || 'ink-watercolor';
+    const timeline = buildTimelinePlan(detail, ep);
+
+    const visuals = await autoFillEpisodeVisuals({
+      baseDir: dir(),
+      book: detail,
+      episode: ep,
+      timeline,
+      combo,
+      style,
+      fetchImpl: visualFetchImpl,
+    });
+    ep = updateEpisode(p.id, p.epId, { visualCombo: combo, layoutMode, visualStyle: style, visuals }, dir()) || ep;
+    generateEpisodeSceneFiles({ baseDir: dir(), book: detail, episode: ep });
+    send(res, 200, {
+      ok: true,
+      visualCombo: combo,
+      layoutMode,
+      visualStyle: style,
+      episode: ep,
+      sceneUrl: `/api/books/${encodeURIComponent(p.id)}/episodes/${encodeURIComponent(p.epId)}/scene/index.html?v=${Date.now()}`,
+      slots: buildSceneSlots(timeline).map((s) => ({
+        ...s,
+        suggestedPrompt: buildAiPromptForScene(detail, s.text, style),
+        visual: (ep.visuals && ep.visuals[s.slot]) || null,
+      })),
+    });
+  });
+
+  // --- PHỤC VỤ ẢNH/SVG CỤC BỘ TRONG scene/media/ CHO LIVE PREVIEW IFRAME ---
+  route('GET', '/api/books/:id/episodes/:epId/scene/media/:file', (req, res, p) => {
+    const mediaRoot = sceneMediaDir(dir(), p.id, p.epId);
+    const target = path.normalize(path.join(mediaRoot, p.file));
+    if (!target.startsWith(mediaRoot)) return send(res, 403, { error: 'Forbidden' });
+    sendFile(res, target);
   });
 
   // --- PHỤC VỤ LIVE SCENE HTML ---
@@ -316,7 +474,7 @@ export function createBookStudioServer({
 
     // Lưu nhanh kịch bản nếu gửi kèm
     const patch = {};
-    for (const k of ['title', 'hook', 'script', 'quoteCard', 'cta', 'template', 'voice', 'music', 'formula']) {
+    for (const k of ['title', 'hook', 'script', 'quoteCard', 'cta', 'template', 'voice', 'music', 'formula', 'visualCombo', 'layoutMode', 'visualStyle']) {
       if (typeof body[k] === 'string') patch[k] = body[k];
     }
     if (Number.isFinite(body.durationS)) patch.durationS = Number(body.durationS);

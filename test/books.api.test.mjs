@@ -56,6 +56,36 @@ before(async () => {
       fs.writeFileSync(wavPath, buf);
       return { wavPath, hash: 'testwav01', cached: false, durationS: episode.durationS || 35, speaker: 'mac:Linh', music: 'chill', warnings: [], voice: [] };
     },
+    visualFetchImpl: async (url) => {
+      const fakeJpg = Buffer.concat([Buffer.from('ffd8ffe000104a464946', 'hex'), Buffer.alloc(600, 0xcd)]);
+      const fakeSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M5 5 L95 95"/></svg>';
+      if (String(url).includes('commons.wikimedia.org')) {
+        return {
+          ok: true, status: 200,
+          json: async () => ({
+            query: {
+              pages: {
+                201: {
+                  pageid: 201,
+                  title: 'File:Annamite_tea.jpg',
+                  imageinfo: [{ thumburl: 'https://upload.example/annamite.jpg', extmetadata: { LicenseShortName: { value: 'Public domain' } } }],
+                },
+              },
+            },
+          }),
+        };
+      }
+      if (String(url).includes('cocomaterial.com')) {
+        return {
+          ok: true, status: 200,
+          json: async () => ({ results: [{ id: 12, name: 'Tea Sketch', tags: 'tea', svgContent: fakeSvg }] }),
+        };
+      }
+      if (String(url).includes('pollinations.ai') || String(url).includes('upload.example')) {
+        return { ok: true, status: 200, headers: new Map([['content-type', 'image/jpeg']]), arrayBuffer: async () => fakeJpg };
+      }
+      return { ok: false, status: 404 };
+    },
   });
   await new Promise((r) => server.listen(port, '127.0.0.1', r));
 });
@@ -245,4 +275,60 @@ test('5. Studio API: options, sinh live scene 9:16, runtime LumReels, render MP4
   assert.equal(vsGet.status, 200);
   assert.equal(vsGet.body.hasElevenlabsKey, true);
   assert.equal(vsGet.body.elevenlabsApiKey, undefined);
+});
+
+test('6. Visuals API: options 6 combo/3 bố cục/4 phong cách, search Wikimedia/Coco/Builtin, select, AI sketch, auto-fill & stream media', async () => {
+  const opts = await api('GET', '/api/studio/options');
+  assert.equal(opts.body.visualCombos.length, 6);
+  assert.equal(opts.body.layoutModes.length, 3);
+  assert.equal(opts.body.visualStyles.length, 4);
+
+  const builtIn = await api('GET', '/api/visuals/search?source=builtin&q=tr%E1%BA%A7u');
+  assert.equal(builtIn.status, 200);
+  assert.ok(builtIn.body.items.some((x) => x.id === 'coi-trau'));
+
+  const wm = await api('GET', '/api/visuals/search?source=wikimedia&q=Annamite');
+  assert.equal(wm.status, 200);
+  assert.equal(wm.body.items[0].license, 'Public domain');
+
+  const coco = await api('GET', '/api/visuals/search?source=cocomaterial&q=tr%C3%A0');
+  assert.equal(coco.status, 200);
+  assert.ok(coco.body.items[0].svgContent.includes('<svg'));
+
+  const detail = await api('GET', '/api/books/viet-nam-phong-tuc');
+  const ep = detail.body.episodes[0];
+
+  // Auto-fill theo combo mặc định auto-smart
+  const af = await api('POST', `/api/books/viet-nam-phong-tuc/episodes/${ep.id}/visuals/auto-fill`, {
+    visualCombo: 'auto-smart',
+    layoutMode: 'visual-focus',
+    visualStyle: 'ink-watercolor',
+  });
+  assert.equal(af.status, 200);
+  assert.equal(af.body.ok, true);
+  assert.ok(af.body.slots.length >= 4);
+  assert.ok(af.body.slots[0].visual, 'Hook phải được gán hình minh hoạ');
+
+  // Sinh AI sketch cho slot card-1
+  const ai = await api('POST', `/api/books/viet-nam-phong-tuc/episodes/${ep.id}/visuals/generate-ai`, {
+    slot: 'card-1',
+    style: 'woodblock-vn',
+    prompt: 'Traditional Vietnamese woodblock sketch',
+  });
+  assert.equal(ai.status, 200);
+  assert.equal(ai.body.visual.source, 'ai-pollinations');
+
+  // Phục vụ file ảnh cục bộ qua /scene/media/
+  const fileName = ai.body.visual.localPath.replace('./media/', '');
+  const imgRes = await fetch(base + `/api/books/viet-nam-phong-tuc/episodes/${ep.id}/scene/media/${fileName}`);
+  assert.equal(imgRes.status, 200);
+  assert.ok((await imgRes.arrayBuffer()).byteLength >= 600);
+
+  // Chọn thủ công 1 SVG built-in cho slot quote
+  const sel = await api('POST', `/api/books/viet-nam-phong-tuc/episodes/${ep.id}/visuals/select`, {
+    slot: 'quote',
+    asset: { kind: 'builtin-sketch', svgId: 'dau-trien' },
+  });
+  assert.equal(sel.status, 200);
+  assert.equal(sel.body.visual.svgId, 'dau-trien');
 });
