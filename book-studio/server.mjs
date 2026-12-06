@@ -30,6 +30,7 @@ import {
   STUDIO_VOICES,
   episodeSceneDir,
   generateEpisodeSceneFiles,
+  generateAudioPreview,
   renderWithLumReels,
 } from './video-gen.mjs';
 
@@ -50,6 +51,7 @@ const MIME = {
   '.woff': 'font/woff',
   '.ttf': 'font/ttf',
   '.mp4': 'video/mp4',
+  '.wav': 'audio/wav',
 };
 
 function send(res, code, body) {
@@ -72,13 +74,13 @@ function sendFile(res, filePath, { downloadName } = {}) {
   fs.createReadStream(filePath).pipe(res);
 }
 
-function sendVideoWithRange(req, res, filePath, { downloadName } = {}) {
-  if (!fs.existsSync(filePath)) return send(res, 404, { error: 'Chưa có file MP4 — hãy bấm Gen Video MP4 trước.' });
+function sendMediaWithRange(req, res, filePath, { contentType = 'video/mp4', missingMsg = 'Chưa có tệp media', downloadName } = {}) {
+  if (!fs.existsSync(filePath)) return send(res, 404, { error: missingMsg });
   const stat = fs.statSync(filePath);
   const size = stat.size;
   const range = req.headers.range;
   const baseHeaders = {
-    'content-type': 'video/mp4',
+    'content-type': contentType,
     'accept-ranges': 'bytes',
     'cache-control': 'no-store',
   };
@@ -121,7 +123,12 @@ async function readBody(req) {
   }
 }
 
-export function createBookStudioServer({ baseDir, syncImpl = syncCatalog, renderImpl = renderWithLumReels } = {}) {
+export function createBookStudioServer({
+  baseDir,
+  syncImpl = syncCatalog,
+  renderImpl = renderWithLumReels,
+  audioPreviewImpl = generateAudioPreview,
+} = {}) {
   const dir = () => baseDir || getBooksDir();
   const renderJobs = new Map(); // epId -> { state, pct, logs, error, jobId, updatedAt }
   const routes = [];
@@ -350,11 +357,64 @@ export function createBookStudioServer({ baseDir, syncImpl = syncCatalog, render
     send(res, 200, job);
   });
 
-  // --- PHỤC VỤ FILE MP4 (CÓ RANGE REQUEST) & ẢNH LƯỚI 16 KHUNG HÌNH ---
+  // --- TẠO TIẾNG PREVIEW (GIỌNG ĐỌC + NHẠC NỀN + SFX) ĐỂ NGHE NGAY TRONG LIVE PREVIEW ---
+  route('POST', '/api/books/:id/episodes/:epId/audio-preview', async (req, res, p) => {
+    const body = await readBody(req);
+    const detail = getBookDetail(p.id, dir());
+    if (!detail) return send(res, 404, { error: 'Không tìm thấy sách' });
+    let ep = detail.episodes.find((e) => e.id === p.epId);
+    if (!ep) return send(res, 404, { error: 'Không tìm thấy tập video' });
+
+    const patch = {};
+    for (const k of ['title', 'hook', 'script', 'quoteCard', 'cta', 'template', 'voice', 'music', 'formula']) {
+      if (typeof body[k] === 'string') patch[k] = body[k];
+    }
+    if (Number.isFinite(body.durationS)) patch.durationS = Number(body.durationS);
+    if (Object.keys(patch).length > 0) {
+      ep = updateEpisode(p.id, p.epId, patch, dir()) || ep;
+    }
+
+    try {
+      const result = await audioPreviewImpl({
+        baseDir: dir(),
+        book: detail,
+        episode: ep,
+        music: body.music || ep.music,
+        voice: body.voice || ep.voice,
+        force: Boolean(body.force),
+      });
+      send(res, 200, {
+        ok: true,
+        cached: Boolean(result.cached),
+        durationS: result.durationS,
+        speaker: result.speaker,
+        music: result.music,
+        warnings: result.warnings || [],
+        voice: result.voice || [],
+        audioUrl: `/api/books/${encodeURIComponent(p.id)}/episodes/${encodeURIComponent(p.epId)}/media/audio.wav?h=${encodeURIComponent(result.hash || Date.now())}`,
+      });
+    } catch (err) {
+      send(res, 500, { error: `Không tạo được tiếng preview: ${err.message}` });
+    }
+  });
+
+  // --- PHỤC VỤ FILE MP4, AUDIO PREVIEW (CÓ RANGE REQUEST) & ẢNH LƯỚI 16 KHUNG HÌNH ---
   route('GET', '/api/books/:id/episodes/:epId/media/mp4', (req, res, p, q) => {
     const mp4 = path.join(episodeSceneDir(dir(), p.id, p.epId), 'out.mp4');
     const dl = q.get('download') === '1' ? `${p.id}-${p.epId}.mp4` : undefined;
-    sendVideoWithRange(req, res, mp4, { downloadName: dl });
+    sendMediaWithRange(req, res, mp4, {
+      contentType: 'video/mp4',
+      missingMsg: 'Chưa có file MP4 — hãy bấm Gen Video MP4 trước.',
+      downloadName: dl,
+    });
+  });
+
+  route('GET', '/api/books/:id/episodes/:epId/media/audio.wav', (req, res, p) => {
+    const wav = path.join(episodeSceneDir(dir(), p.id, p.epId), 'preview-audio.wav');
+    sendMediaWithRange(req, res, wav, {
+      contentType: 'audio/wav',
+      missingMsg: 'Chưa tạo tiếng preview — hãy bấm Xem trước ngay hoặc Tạo tiếng Preview.',
+    });
   });
 
   route('GET', '/api/books/:id/episodes/:epId/media/preview.jpg', (req, res, p) => {

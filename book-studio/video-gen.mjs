@@ -2,12 +2,18 @@
 // Zero-dependency (Node >= 20). Tương thích 100% VideoScene.define (seek theo giây t).
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(HERE, '..');
 export const LUMREELS_DIR = path.join(REPO_ROOT, 'lumreels');
+
+// Trên macOS/Linux, python thường tên là python3; tự đặt LUMREELS_PYTHON nếu chưa có để edge-tts / VieNeu chạy ngay.
+if (!process.env.LUMREELS_PYTHON && process.platform !== 'win32') {
+  process.env.LUMREELS_PYTHON = 'python3';
+}
 
 export const STUDIO_TEMPLATES = [
   {
@@ -95,8 +101,11 @@ export const STUDIO_MUSIC = [
 ];
 
 export const STUDIO_VOICES = [
-  { id: 'edge:vi-VN-HoaiMyNeural', name: 'Hoài My — Nữ Bắc (chạy ngay trên Mac/Win)' },
-  { id: 'edge:vi-VN-NamMinhNeural', name: 'Nam Minh — Nam Bắc (chạy ngay trên Mac/Win)' },
+  ...(process.platform === 'darwin'
+    ? [{ id: 'mac:Linh', name: 'Linh — Nữ VN (Mac offline · 2s có tiếng ngay!)' }]
+    : []),
+  { id: 'edge:vi-VN-HoaiMyNeural', name: 'Hoài My — Nữ Bắc (Edge TTS tự nhiên)' },
+  { id: 'edge:vi-VN-NamMinhNeural', name: 'Nam Minh — Nam Bắc (Edge TTS tự nhiên)' },
   { id: 'Trúc Ly', name: 'Trúc Ly (VieNeu — máy Windows)' },
   { id: 'Thiện Minh', name: 'Thiện Minh (VieNeu — máy Windows)' },
   { id: 'Hải Đăng', name: 'Hải Đăng (VieNeu — máy Windows)' },
@@ -105,12 +114,11 @@ export const STUDIO_VOICES = [
 
 export function resolveVoiceForHost(voice) {
   const v = String(voice || '').trim();
-  if (!v || v === 'auto') return 'edge:vi-VN-HoaiMyNeural';
+  if (!v || v === 'auto') return process.platform === 'darwin' ? 'mac:Linh' : 'edge:vi-VN-HoaiMyNeural';
   if (v === 'none') return 'none';
-  if (v.startsWith('edge:') || v.startsWith('vc-')) return v;
-  // Trên macOS không có VieNeu thì map mượt sang edge-tts tiếng Việt đúng giới tính để render chạy ngay
+  if (v.startsWith('mac:') || v.startsWith('edge:') || v.startsWith('vc-')) return v;
   if (process.platform === 'darwin') {
-    if (/trúc ly|nữ|my/i.test(v)) return 'edge:vi-VN-HoaiMyNeural';
+    if (/trúc ly|nữ|my|linh/i.test(v)) return 'mac:Linh';
     return 'edge:vi-VN-NamMinhNeural';
   }
   return v;
@@ -141,6 +149,18 @@ export function splitSentences(text, maxChars = 95) {
   return out.slice(0, 6);
 }
 
+// Làm sạch câu gửi vào TTS (edge-tts hay lỗi NoAudioReceived khi gặp dấu ", :, ; hoặc —).
+export function sanitizeForTts(text) {
+  return String(text || '')
+    .replace(/[“”"«»'’]/g, '')
+    .replace(/[—–:;]+/g, ', ')
+    .replace(/[()[\]{}]/g, ', ')
+    .replace(/\s*,\s*,+/g, ', ')
+    .replace(/^[\s,.;:!?-]+|[\s,;:-]+$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function buildTimelinePlan(book, episode) {
   const durationS = Math.max(15, Math.min(90, Number(episode.durationS) || 35));
   const hook = String(episode.hook || episode.title || '').trim();
@@ -148,40 +168,56 @@ export function buildTimelinePlan(book, episode) {
   const quote = String(episode.quoteCard || `${book.title} — ${book.author || ''}`).trim();
   const cta = String(episode.cta || `Lưu lại để đọc "${book.title}" nhé!`).trim();
 
-  // Phân chia 4 đoạn thời gian rõ ràng: Hook | Thân (1..N thẻ) | Quote Card | CTA Kết
-  const hookEnd = Math.min(5.2, Math.max(3.6, durationS * 0.14));
-  const ctaDur = Math.min(5.2, Math.max(4.0, durationS * 0.14));
-  const quoteDur = Math.min(6.0, Math.max(4.5, durationS * 0.16));
-  const ctaStart = durationS - ctaDur;
-  const quoteStart = ctaStart - quoteDur;
-  const bodyStart = hookEnd;
-  const bodySpan = Math.max(4, quoteStart - bodyStart);
+  // Phân chia 4 đoạn thời gian theo độ dài chữ thực tế để lời đọc không bị chồng nhau
+  const rawCards = bodyLines.length ? bodyLines : ['Một điểm hay đáng suy ngẫm trong tác phẩm này.'];
+  const weight = (s) => Math.max(18, String(s || '').length);
+  const wHook = weight(hook);
+  const wCards = rawCards.map(weight);
+  const wQuote = weight(quote);
+  const wCta = weight(cta);
+  const totalW = wHook + wCards.reduce((a, b) => a + b, 0) + wQuote + wCta;
 
-  const cards = (bodyLines.length ? bodyLines : ['Một điểm hay đáng suy ngẫm trong tác phẩm này.']).map((text, idx, arr) => {
-    const step = bodySpan / arr.length;
-    return {
-      index: idx + 1,
-      text,
-      t0: Number((bodyStart + idx * step).toFixed(2)),
-      t1: Number((bodyStart + (idx + 1) * step).toFixed(2)),
-    };
+  const hookDur = Math.max(3.4, (wHook / totalW) * durationS);
+  const quoteDur = Math.max(4.0, (wQuote / totalW) * durationS);
+  const ctaDur = Math.max(3.8, (wCta / totalW) * durationS);
+  const remainingBody = Math.max(4.0, durationS - hookDur - quoteDur - ctaDur);
+  const scale = durationS / (hookDur + remainingBody + quoteDur + ctaDur);
+
+  const hookEnd = Number((hookDur * scale).toFixed(2));
+  const bodySpan = remainingBody * scale;
+  const quoteStart = Number((hookEnd + bodySpan).toFixed(2));
+  const ctaStart = Number((quoteStart + quoteDur * scale).toFixed(2));
+
+  const bodyWTotal = wCards.reduce((a, b) => a + b, 0) || 1;
+  let cursor = hookEnd;
+  const cards = rawCards.map((text, idx) => {
+    const span = (wCards[idx] / bodyWTotal) * bodySpan;
+    const t0 = Number(cursor.toFixed(2));
+    cursor += span;
+    const t1 = idx === rawCards.length - 1 ? quoteStart : Number(cursor.toFixed(2));
+    return { index: idx + 1, text, t0, t1 };
   });
 
-  // Xây danh sách lời đọc audio.json không chồng câu
+  // Xây danh sách lời đọc audio.json (text giữ nguyên hiển thị, say đã làm sạch ký tự đặc biệt cho TTS)
+  const makeLine = (t, text) => {
+    const clean = String(text || '').trim();
+    const say = sanitizeForTts(clean) || clean;
+    return say === clean ? { t, text: clean } : { t, text: clean, say };
+  };
   const voiceLines = [];
-  voiceLines.push({ t: 0.35, text: hook });
+  voiceLines.push(makeLine(0.25, hook));
   for (const c of cards) {
-    voiceLines.push({ t: Number((c.t0 + 0.15).toFixed(2)), text: c.text });
+    voiceLines.push(makeLine(Number((c.t0 + 0.12).toFixed(2)), c.text));
   }
-  voiceLines.push({ t: Number((quoteStart + 0.25).toFixed(2)), text: quote });
-  voiceLines.push({ t: Number((ctaStart + 0.25).toFixed(2)), text: cta });
+  voiceLines.push(makeLine(Number((quoteStart + 0.15).toFixed(2)), quote));
+  voiceLines.push(makeLine(Number((ctaStart + 0.15).toFixed(2)), cta));
 
   return {
     durationS,
-    hook: { text: hook, t0: 0, t1: Number(hookEnd.toFixed(2)) },
+    hook: { text: hook, t0: 0, t1: hookEnd },
     cards,
-    quote: { text: quote, t0: Number(quoteStart.toFixed(2)), t1: Number(ctaStart.toFixed(2)) },
-    cta: { text: cta, t0: Number(ctaStart.toFixed(2)), t1: durationS },
+    quote: { text: quote, t0: quoteStart, t1: ctaStart },
+    cta: { text: cta, t0: ctaStart, t1: durationS },
     voiceLines,
   };
 }
@@ -198,10 +234,10 @@ export function buildAudioJson(book, episode, timeline, { music, voice } = {}) {
     { t: Number((timeline.cta.t0 + 0.1).toFixed(2)), name: 'success', gain: -9 },
   ];
 
-  const audio = {
-    music: chosenMusic === 'none' ? { style: 'none' } : { style: chosenMusic, gain: -11, seed: 21 },
-    sfx,
-  };
+  const audio = { sfx };
+  if (chosenMusic && chosenMusic !== 'none') {
+    audio.music = { style: chosenMusic, gain: -11, seed: 21 };
+  }
   if (chosenVoice !== 'none') {
     audio.voice = {
       speaker: chosenVoice,
@@ -583,6 +619,202 @@ export function generateEpisodeSceneFiles({ baseDir, book, episode, music, voice
   return { dir, sceneDir, timeline, audioJson };
 }
 
+async function synthSingleLineWav(text, speaker, outWav) {
+  const clean = sanitizeForTts(text) || String(text || '').trim();
+  const isMac = process.platform === 'darwin';
+
+  const synthMac = async (macVoice = 'Linh') => {
+    const aiff = outWav.replace(/\.wav$/, '.aiff');
+    await runCmd('say', ['-v', macVoice, '-o', aiff, clean], { cwd: REPO_ROOT });
+    await runCmd('ffmpeg', ['-y', '-v', 'error', '-i', aiff, '-ac', '1', '-ar', '48000', '-c:a', 'pcm_s16le', outWav], { cwd: REPO_ROOT });
+    fs.rmSync(aiff, { force: true });
+  };
+
+  if (speaker.startsWith('mac:') && isMac) {
+    await synthMac(speaker.slice(4) || 'Linh');
+    return { engine: 'mac', fallbackUsed: false };
+  }
+
+  // Edge TTS (với 1 lần thử lại; nếu rớt trên Mac thì tự dự phòng sang macOS Linh để không bao giờ mất tiếng)
+  const edgeVoice = speaker.startsWith('edge:')
+    ? speaker.slice(5)
+    : /trúc ly|nữ|my|linh/i.test(speaker)
+      ? 'vi-VN-HoaiMyNeural'
+      : 'vi-VN-NamMinhNeural';
+  const mp3 = outWav.replace(/\.wav$/, '.mp3');
+  const py = process.env.LUMREELS_PYTHON || (isMac ? 'python3' : 'python');
+
+  let lastErr = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      await runCmd(py, ['-m', 'edge_tts', '--voice', edgeVoice, '--text', clean, '--write-media', mp3], { cwd: REPO_ROOT });
+      if (fs.existsSync(mp3) && fs.statSync(mp3).size > 200) {
+        await runCmd('ffmpeg', ['-y', '-v', 'error', '-i', mp3, '-ac', '1', '-ar', '48000', '-c:a', 'pcm_s16le', outWav], { cwd: REPO_ROOT });
+        fs.rmSync(mp3, { force: true });
+        return { engine: 'edge', fallbackUsed: false };
+      }
+      lastErr = new Error('edge-tts trả file rỗng');
+    } catch (err) {
+      lastErr = err;
+    } finally {
+      fs.rmSync(mp3, { force: true });
+    }
+  }
+
+  if (isMac) {
+    await synthMac('Linh');
+    return { engine: 'mac', fallbackUsed: true };
+  }
+  throw lastErr || new Error('Không tạo được giọng đọc');
+}
+
+// Tạo file WAV trộn sẵn (giọng đọc + nhạc nền + SFX) để nghe trực tiếp ngay trong Live Preview.
+// Có cache theo hash của audio.json + duration nên preview lại tốn 0 giây.
+export async function generateAudioPreview({ baseDir, book, episode, music, voice, force = false }) {
+  const { dir, timeline, audioJson } = generateEpisodeSceneFiles({ baseDir, book, episode, music, voice });
+  const hash = crypto
+    .createHash('sha1')
+    .update(JSON.stringify({ durationS: timeline.durationS, audioJson }))
+    .digest('hex')
+    .slice(0, 12);
+
+  const outWav = path.join(dir, 'preview-audio.wav');
+  const metaPath = path.join(dir, 'preview-audio.meta.json');
+
+  if (!force && fs.existsSync(outWav) && fs.existsSync(metaPath)) {
+    try {
+      const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+      if (meta.hash === hash) {
+        return { wavPath: outWav, cached: true, ...meta };
+      }
+    } catch {}
+  }
+
+  const workDir = path.join(dir, 'audio-work');
+  fs.mkdirSync(workDir, { recursive: true });
+  const warnings = [];
+  const duration = timeline.durationS;
+
+  const dspMod = await import(pathToFileURL(path.join(LUMREELS_DIR, 'engine', 'audio', 'dsp.mjs')).href);
+  const musicMod = await import(pathToFileURL(path.join(LUMREELS_DIR, 'engine', 'audio', 'music.mjs')).href);
+  const sfxMod = await import(pathToFileURL(path.join(LUMREELS_DIR, 'engine', 'audio', 'sfx.mjs')).href);
+
+  const inputs = [];
+  const chains = [];
+  const mixLabels = [];
+  const addInput = (file) => {
+    inputs.push('-i', file);
+    return inputs.length / 2 - 1;
+  };
+  const fmt = 'aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo';
+
+  // 1. Giọng đọc từng câu (chạy song song để trộn tiếng preview cực nhanh, có cache theo nội dung + giọng)
+  const voiceItems = [];
+  const speaker = audioJson.voice?.speaker || 'none';
+  let usedFallback = false;
+  if (speaker !== 'none' && Array.isArray(audioJson.voice?.lines)) {
+    const lineList = audioJson.voice.lines;
+    const synthOne = async (line) => {
+      const spoken = line.say || line.text;
+      const lh = crypto.createHash('sha1').update(`${speaker}|${spoken}`).digest('hex').slice(0, 12);
+      const wavFile = path.join(workDir, `v-${lh}.wav`);
+      let fb = false;
+      if (!fs.existsSync(wavFile)) {
+        const sr = await synthSingleLineWav(spoken, speaker, wavFile);
+        fb = sr.fallbackUsed;
+      }
+      const { chans } = dspMod.readWav(wavFile);
+      const dur = Number((chans[0].length / dspMod.SR).toFixed(2));
+      return { t: line.t, text: line.text, file: wavFile, dur, fb };
+    };
+    const results = speaker.startsWith('mac:')
+      ? await Promise.all(lineList.map(synthOne))
+      : await (async () => {
+          const acc = [];
+          for (const l of lineList) acc.push(await synthOne(l));
+          return acc;
+        })();
+    for (const r of results) {
+      if (r.fb) usedFallback = true;
+      voiceItems.push({ t: r.t, text: r.text, file: r.file, dur: r.dur });
+    }
+    if (usedFallback) {
+      warnings.push('Edge TTS tạm chậm/rớt mạng ở một số câu — đã tự dự phòng sang giọng Linh (macOS) để bạn nghe preview ngay.');
+    }
+    voiceItems.forEach((v, i) => {
+      const end = v.t + v.dur;
+      const next = i + 1 < voiceItems.length ? voiceItems[i + 1].t : duration;
+      if (end > next + 0.15) {
+        warnings.push(`Câu ${i + 1} đọc hết ${v.dur.toFixed(1)}s (tới ${end.toFixed(1)}s), hơi lấn mốc ${next.toFixed(1)}s — nên tăng thời lượng hoặc rút gọn nhẹ.`);
+      }
+    });
+  }
+
+  const vLabels = voiceItems.map((v, i) => {
+    const k = addInput(v.file);
+    chains.push(`[${k}:a]${fmt},adelay=${Math.round(v.t * 1000)}:all=1,volume=1dB[v${i}]`);
+    return `[v${i}]`;
+  });
+
+  // 2. Nhạc nền LumReels (tự hạ nhỏ khi có giọng đọc)
+  if (audioJson.music?.style && musicMod.MUSIC_STYLES.includes(audioJson.music.style)) {
+    const seed = audioJson.music.seed ?? 21;
+    const mf = path.join(workDir, `music-${audioJson.music.style}-${seed}-${duration}.wav`);
+    if (!fs.existsSync(mf)) musicMod.writeMusic(audioJson.music.style, mf, duration, seed);
+    const k = addInput(mf);
+    const gain = vLabels.length ? -13 : -6;
+    chains.push(`[${k}:a]${fmt},volume=${gain}dB,apad,atrim=0:${duration.toFixed(3)}[mus]`);
+    if (vLabels.length) {
+      chains.push(`${vLabels.join('')}amix=inputs=${vLabels.length}:normalize=0:duration=longest,apad,atrim=0:${duration.toFixed(3)},asplit=2[vbus][vkey]`);
+      chains.push(`[mus][vkey]sidechaincompress=threshold=0.05:ratio=3:attack=25:release=400:makeup=1[musd]`);
+      mixLabels.push('[musd]', '[vbus]');
+    } else {
+      mixLabels.push('[mus]');
+    }
+  } else if (vLabels.length) {
+    mixLabels.push(...vLabels);
+  }
+
+  // 3. Hiệu ứng SFX LumReels
+  (audioJson.sfx || []).forEach((s, i) => {
+    if (s.t >= duration || !sfxMod.SFX_NAMES.includes(s.name)) return;
+    const sf = path.join(workDir, `sfx-${s.name}-${i + 1}.wav`);
+    if (!fs.existsSync(sf)) sfxMod.writeSfx(s.name, sf, i + 1);
+    const k = addInput(sf);
+    chains.push(`[${k}:a]${fmt},adelay=${Math.round(s.t * 1000)}:all=1,volume=${s.gain ?? -8}dB[s${i}]`);
+    mixLabels.push(`[s${i}]`);
+  });
+
+  if (!mixLabels.length) {
+    throw new Error('Cần bật ít nhất giọng đọc hoặc nhạc nền để nghe preview.');
+  }
+
+  const graph = [
+    ...chains,
+    `${mixLabels.join('')}amix=inputs=${mixLabels.length}:normalize=0:duration=longest,apad,atrim=0:${duration.toFixed(3)},alimiter=limit=0.95[out]`,
+  ].join(';');
+
+  const tmpWav = `${outWav}.tmp.wav`;
+  await runCmd(
+    'ffmpeg',
+    ['-y', '-hide_banner', '-v', 'error', ...inputs, '-filter_complex', graph, '-map', '[out]', '-t', duration.toFixed(3), '-ar', '48000', '-ac', '2', '-c:a', 'pcm_s16le', tmpWav],
+    { cwd: REPO_ROOT },
+  );
+  fs.renameSync(tmpWav, outWav);
+
+  const meta = {
+    hash,
+    durationS: duration,
+    warnings,
+    voice: voiceItems.map(({ t, text, dur }) => ({ t, text, dur })),
+    speaker: usedFallback ? 'mac:Linh (fallback)' : speaker,
+    music: audioJson.music?.style || 'none',
+    generatedAt: new Date().toISOString(),
+  };
+  fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2) + '\n', 'utf8');
+  return { wavPath: outWav, cached: false, ...meta };
+}
+
 function runCmd(cmd, args, { cwd, onLine } = {}) {
   return new Promise((resolve, reject) => {
     const proc = spawn(cmd, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -671,11 +903,23 @@ export async function renderWithLumReels({
     fs.writeFileSync(jobJsonPath, JSON.stringify(jobCfg, null, 2) + '\n', 'utf8');
   }
 
-  log(`3/4 Đang dựng video MP4 + trộn giọng đọc & nhạc nền (job ${jobId})...`, 45);
+  // Trộn sẵn file audio (hỗ trợ cả mac:Linh offline lẫn Edge TTS có fallback) để ghép trực tiếp khi render MP4
+  let prebuiltAudioWav = null;
+  if (musicStyle !== 'none' || voiceSpeaker !== 'none') {
+    log('2.5/4 Đang trộn giọng đọc + nhạc nền + SFX...', 35);
+    const mixed = await generateAudioPreview({ baseDir, book, episode, music, voice });
+    prebuiltAudioWav = mixed.wavPath;
+  }
+
+  log(`3/4 Đang dựng video MP4 + ghép âm thanh (job ${jobId})...`, 48);
   const qFlag = ['draft', 'looks', 'delivery'].includes(quality) ? quality : 'draft';
-  await runCmd(process.execPath, ['cli.mjs', 'render', jobId, '--quality', qFlag], {
+  const renderArgs = ['cli.mjs', 'render', jobId, '--quality', qFlag];
+  if (prebuiltAudioWav && fs.existsSync(prebuiltAudioWav)) {
+    renderArgs.push('--audio', prebuiltAudioWav);
+  }
+  await runCmd(process.execPath, renderArgs, {
     cwd: LUMREELS_DIR,
-    onLine: (line) => log(line, 68),
+    onLine: (line) => log(line, 70),
   });
 
   log('4/4 Đang lưu file MP4 & ảnh lưới 16 khung hình vào Book Studio...', 90);

@@ -43,6 +43,19 @@ before(async () => {
       onProgress?.({ msg: 'Xong!', pct: 100 });
       return { jobId: 'test-job-01', mp4Path, previewPath, durationS: episode.durationS || 35 };
     },
+    audioPreviewImpl: async ({ baseDir, book, episode }) => {
+      const outDir = path.join(baseDir, 'renders', book.id, episode.id);
+      fs.mkdirSync(outDir, { recursive: true });
+      const wavPath = path.join(outDir, 'preview-audio.wav');
+      const dataLen = 4800;
+      const buf = Buffer.alloc(44 + dataLen);
+      buf.write('RIFF', 0); buf.writeUInt32LE(36 + dataLen, 4); buf.write('WAVEfmt ', 8);
+      buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22);
+      buf.writeUInt32LE(24000, 24); buf.writeUInt32LE(48000, 28); buf.writeUInt16LE(2, 32);
+      buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(dataLen, 40);
+      fs.writeFileSync(wavPath, buf);
+      return { wavPath, hash: 'testwav01', cached: false, durationS: episode.durationS || 35, speaker: 'mac:Linh', music: 'chill', warnings: [], voice: [] };
+    },
   });
   await new Promise((r) => server.listen(port, '127.0.0.1', r));
 });
@@ -206,4 +219,14 @@ test('5. Studio API: options, sinh live scene 9:16, runtime LumReels, render MP4
 
   const prevRes = await fetch(base + `/api/books/viet-nam-phong-tuc/episodes/${ep.id}/media/preview.jpg`);
   assert.equal(prevRes.status, 200);
+
+  // Kiểm tra tạo & stream tiếng preview (WAV hỗ trợ HTTP Range 206)
+  const ap = await api('POST', `/api/books/viet-nam-phong-tuc/episodes/${ep.id}/audio-preview`, { music: 'chill' });
+  assert.equal(ap.status, 200);
+  assert.equal(ap.body.ok, true);
+  assert.ok(ap.body.audioUrl.includes('/media/audio.wav'));
+
+  const wavRange = await fetch(base + ap.body.audioUrl, { headers: { range: 'bytes=0-15' } });
+  assert.equal(wavRange.status, 206);
+  assert.equal((await wavRange.arrayBuffer()).byteLength, 16);
 });

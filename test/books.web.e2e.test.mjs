@@ -41,6 +41,28 @@ before(async () => {
       onProgress?.({ msg: '✅ Render xong MP4!', pct: 100 });
       return { jobId: 'e2e-lum-01', mp4Path, previewPath, durationS: episode.durationS || 40 };
     },
+    audioPreviewImpl: async ({ baseDir, book, episode }) => {
+      const outDir = path.join(baseDir, 'renders', book.id, episode.id);
+      fs.mkdirSync(outDir, { recursive: true });
+      const wavPath = path.join(outDir, 'preview-audio.wav');
+      const dataLen = 24000;
+      const buf = Buffer.alloc(44 + dataLen);
+      buf.write('RIFF', 0); buf.writeUInt32LE(36 + dataLen, 4); buf.write('WAVEfmt ', 8);
+      buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22);
+      buf.writeUInt32LE(24000, 24); buf.writeUInt32LE(48000, 28); buf.writeUInt16LE(2, 32);
+      buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(dataLen, 40);
+      fs.writeFileSync(wavPath, buf);
+      return {
+        wavPath,
+        hash: 'e2ewav01',
+        cached: false,
+        durationS: episode.durationS || 40,
+        speaker: 'mac:Linh',
+        music: 'chill',
+        warnings: ['Câu 2 hơi dài 0.3s — lưu ý kiểm tra nhịp.'],
+        voice: [],
+      };
+    },
   });
   await new Promise((r) => server.listen(port, '127.0.0.1', r));
   browser = await launchBrowser();
@@ -79,7 +101,7 @@ test('1. Mở Studio: tự nạp sách đầu tiên + Live Preview 9:16 chạy n
   assert.deepEqual(browser.consoleErrors, []);
 });
 
-test('2. Sửa kịch bản + bấm "⚡ Xem trước ngay" + nhảy nhanh sang Quote/Kết trên Preview 9:16', async () => {
+test('2. Sửa kịch bản + bấm "⚡ Xem trước (có tiếng)" + kiểm tra âm thanh preview & nhảy Quote', async () => {
   await browser.fill('#stHook', 'Thử đổi câu Hook mới để kiểm tra Live Preview ngay!');
   await browser.click('#btnPreviewNow');
 
@@ -87,6 +109,20 @@ test('2. Sửa kịch bản + bấm "⚡ Xem trước ngay" + nhảy nhanh sang 
     const win = document.querySelector('#livePreviewFrame')?.contentWindow;
     return win?.document?.body?.textContent?.includes('Thử đổi câu Hook mới');
   }, { label: 'Hook mới hiển thị trong iframe Live Preview' });
+
+  // Kiểm tra track tiếng preview đã được trộn, nạp vào <audio>, hiển thị trạng thái & cảnh báo nhịp đọc
+  await browser.waitFor(
+    () => document.querySelector('#previewAudio')?.getAttribute('src')?.includes('/media/audio.wav') &&
+      document.querySelector('#audioStatusText')?.textContent?.includes('Sẵn sàng tiếng'),
+    { label: 'audio preview nạp vào #previewAudio' },
+  );
+  const warnVisible = await browser.evaluate(() => !document.querySelector('#audioWarningsBox').classList.contains('hidden'));
+  assert.equal(warnVisible, true);
+
+  // Kiểm tra nút bật/tắt tiếng
+  await browser.click('#btnMuteAudio');
+  const muted = await browser.evaluate(() => document.querySelector('#previewAudio').muted && document.querySelector('#btnMuteAudio').textContent === '🔇');
+  assert.equal(muted, true);
 
   // Bấm nút nhảy tới đoạn Quote
   await browser.click('#jumpBtns [data-jump="quote"]');

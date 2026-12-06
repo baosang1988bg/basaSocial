@@ -78,7 +78,7 @@
           </div>
 
           <div class="gen-action-bar">
-            <button id="btnPreviewNow" class="btn btn-accent btn-lg" type="button">⚡ Xem trước ngay</button>
+            <button id="btnPreviewNow" class="btn btn-accent btn-lg" type="button">⚡ Xem trước (có tiếng)</button>
             <div class="render-btn-group">
               <select id="renderQuality" aria-label="Chất lượng render">
                 <option value="draft">Nháp nhanh (draft)</option>
@@ -181,13 +181,20 @@
             </div>
           </div>
 
-          <!-- Điều khiển phát Live Preview -->
+          <!-- Điều khiển phát Live Preview (có âm thanh thật đồng bộ) -->
           <div id="liveControls" class="live-controls">
+            <audio id="previewAudio" preload="auto"></audio>
             <div class="player-bar">
               <button id="btnPlayPause" class="btn btn-primary btn-sm" type="button">▶ Phát</button>
+              <button id="btnMuteAudio" class="btn btn-ghost btn-sm" type="button" title="Bật / Tắt tiếng">🔊</button>
               <input id="liveScrubber" type="range" min="0" max="40" step="0.1" value="0" aria-label="Tua thời gian preview" />
               <span id="liveTimeText" class="time-text">0.0s</span>
             </div>
+            <div class="audio-status-row">
+              <span id="audioStatusText" class="muted">🔊 Bấm "Phát" hoặc "Xem trước (có tiếng)" để nghe review</span>
+              <button id="btnBuildAudio" class="btn btn-sm" type="button" title="Trộn lại giọng đọc + nhạc nền">↻ Trộn tiếng</button>
+            </div>
+            <div id="audioWarningsBox" class="audio-warnings hidden"></div>
             <div class="jump-row" id="jumpBtns">
               <button class="btn btn-sm btn-ghost" data-jump="hook" type="button">Hook</button>
               <button class="btn btn-sm btn-ghost" data-jump="body" type="button">Ý hay</button>

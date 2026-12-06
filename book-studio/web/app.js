@@ -25,6 +25,10 @@ const state = {
   duration: 40,
   rafId: null,
   lastTick: 0,
+  audioReady: false,
+  audioLoading: false,
+  audioDirty: false,
+  audioMuted: false,
 };
 
 function esc(s) {
@@ -319,6 +323,69 @@ async function loadSelectedEpisodeIntoEditor() {
   // Tự động sinh & nạp Live Preview 9:16 ngay lập tức!
   await generateAndLoadLivePreview({ saveFirst: false });
   updateMediaTabsForEpisode(book.id, ep, { autoSwitchToMp4: false });
+  resetAudioStateForEpisode(book.id, ep);
+}
+
+function resetAudioStateForEpisode(bookId, ep) {
+  const audioEl = $('#previewAudio');
+  audioEl.pause();
+  state.audioDirty = false;
+  $('#audioWarningsBox').classList.add('hidden');
+  $('#audioWarningsBox').innerHTML = '';
+
+  if (ep && ep.hasAudioPreview) {
+    audioEl.src = `/api/books/${encodeURIComponent(bookId)}/episodes/${encodeURIComponent(ep.id)}/media/audio.wav?v=${Date.now()}`;
+    audioEl.load();
+    state.audioReady = true;
+    $('#audioStatusText').textContent = '🔊 Đã có tiếng preview — bấm ▶ Phát để nghe ngay!';
+  } else {
+    audioEl.removeAttribute('src');
+    state.audioReady = false;
+    $('#audioStatusText').textContent = '🔊 Bấm "▶ Phát" hoặc "⚡ Xem trước (có tiếng)" để tạo & nghe tiếng';
+  }
+}
+
+async function ensurePreviewAudio({ saveFirst = false, force = false } = {}) {
+  const book = state.selectedBook;
+  if (!book || !state.selectedEpId) return false;
+  if (state.audioReady && !state.audioDirty && !force) return true;
+  if (state.audioLoading) return false;
+
+  state.audioLoading = true;
+  $('#btnBuildAudio').disabled = true;
+  $('#audioStatusText').textContent = '⏳ Đang trộn giọng đọc tiếng Việt + nhạc nền + SFX (~3 giây)...';
+  try {
+    const payload = saveFirst ? { ...readEditorPayload(), force } : { force };
+    const res = await api(
+      'POST',
+      `/api/books/${encodeURIComponent(book.id)}/episodes/${encodeURIComponent(state.selectedEpId)}/audio-preview`,
+      payload,
+    );
+    const audioEl = $('#previewAudio');
+    audioEl.src = res.audioUrl;
+    audioEl.muted = state.audioMuted;
+    audioEl.load();
+    state.audioReady = true;
+    state.audioDirty = false;
+    $('#audioStatusText').textContent = `🔊 Sẵn sàng tiếng (${res.speaker} · nhạc ${res.music}${res.cached ? ' · cache' : ''})`;
+
+    if (res.warnings?.length) {
+      $('#audioWarningsBox').innerHTML = `<strong>⚠️ Lưu ý nhịp đọc:</strong><br>${res.warnings.map(esc).join('<br>')}`;
+      $('#audioWarningsBox').classList.remove('hidden');
+    } else {
+      $('#audioWarningsBox').classList.add('hidden');
+      $('#audioWarningsBox').innerHTML = '';
+    }
+    return true;
+  } catch (err) {
+    state.audioReady = false;
+    $('#audioStatusText').textContent = `❌ Chưa tạo được tiếng: ${err.message}`;
+    showToast(`❌ ${err.message}`);
+    return false;
+  } finally {
+    state.audioLoading = false;
+    $('#btnBuildAudio').disabled = false;
+  }
 }
 
 function ensureSelectValue(sel, val) {
@@ -382,7 +449,7 @@ async function generateAndLoadLivePreview({ saveFirst = true } = {}) {
   }
 }
 
-function seekLiveFrame(t) {
+function seekLiveFrame(t, { syncAudio = true } = {}) {
   const clamped = Math.max(0, Math.min(state.duration, Number(t) || 0));
   state.currentTime = clamped;
   $('#liveScrubber').value = clamped.toFixed(1);
@@ -393,30 +460,67 @@ function seekLiveFrame(t) {
       win.__scene.seek(clamped);
     }
   } catch {}
+  if (syncAudio && state.audioReady) {
+    const audioEl = $('#previewAudio');
+    if (audioEl && Number.isFinite(audioEl.duration) && Math.abs(audioEl.currentTime - clamped) > 0.12) {
+      try { audioEl.currentTime = Math.min(clamped, audioEl.duration); } catch {}
+    }
+  }
+}
+
+async function startLivePlayback({ autoBuildAudio = true } = {}) {
+  if (autoBuildAudio && (!state.audioReady || state.audioDirty)) {
+    await ensurePreviewAudio({ saveFirst: state.audioDirty, force: false });
+  }
+  if (state.currentTime >= state.duration - 0.1) state.currentTime = 0;
+
+  const audioEl = $('#previewAudio');
+  let usingAudioClock = false;
+  if (state.audioReady && audioEl.src) {
+    try {
+      audioEl.muted = state.audioMuted;
+      audioEl.currentTime = state.currentTime;
+      await audioEl.play();
+      usingAudioClock = true;
+    } catch {
+      usingAudioClock = false;
+    }
+  }
+
+  state.playing = true;
+  $('#btnPlayPause').textContent = '⏸ Dừng';
+  state.lastTick = performance.now();
+
+  const step = (now) => {
+    if (!state.playing) return;
+    let next;
+    if (usingAudioClock && !audioEl.paused && !audioEl.ended) {
+      next = audioEl.currentTime;
+    } else if (usingAudioClock && audioEl.ended) {
+      seekLiveFrame(state.duration, { syncAudio: false });
+      stopLivePlayback();
+      return;
+    } else {
+      const dt = (now - state.lastTick) / 1000;
+      next = state.currentTime + dt;
+    }
+    state.lastTick = now;
+    if (next >= state.duration) {
+      seekLiveFrame(state.duration, { syncAudio: false });
+      stopLivePlayback();
+      return;
+    }
+    seekLiveFrame(next, { syncAudio: false });
+    state.rafId = requestAnimationFrame(step);
+  };
+  state.rafId = requestAnimationFrame(step);
 }
 
 function toggleLivePlayback() {
   if (state.playing) {
     stopLivePlayback();
   } else {
-    if (state.currentTime >= state.duration - 0.1) state.currentTime = 0;
-    state.playing = true;
-    $('#btnPlayPause').textContent = '⏸ Dừng';
-    state.lastTick = performance.now();
-    const step = (now) => {
-      if (!state.playing) return;
-      const dt = (now - state.lastTick) / 1000;
-      state.lastTick = now;
-      const next = state.currentTime + dt;
-      if (next >= state.duration) {
-        seekLiveFrame(state.duration);
-        stopLivePlayback();
-        return;
-      }
-      seekLiveFrame(next);
-      state.rafId = requestAnimationFrame(step);
-    };
-    state.rafId = requestAnimationFrame(step);
+    startLivePlayback({ autoBuildAudio: true });
   }
 }
 
@@ -424,6 +528,10 @@ function stopLivePlayback() {
   state.playing = false;
   if (state.rafId) cancelAnimationFrame(state.rafId);
   state.rafId = null;
+  const audioEl = $('#previewAudio');
+  if (audioEl) {
+    try { audioEl.pause(); } catch {}
+  }
   const btn = $('#btnPlayPause');
   if (btn) btn.textContent = '▶ Phát';
 }
@@ -761,15 +869,40 @@ function bindEvents() {
     }
   });
 
-  // Nút Xem trước ngay (1 chạm)
+  // Đánh dấu cần trộn lại tiếng khi người dùng sửa kịch bản / giọng / nhạc / thời lượng
+  $('#studioForm').addEventListener('input', () => {
+    state.audioDirty = true;
+  });
+  $('#studioForm').addEventListener('change', () => {
+    state.audioDirty = true;
+  });
+
+  // Nút Xem trước (có tiếng) — 1 chạm: lưu + dựng hình + trộn tiếng + phát đồng bộ!
   $('#btnPreviewNow').addEventListener('click', async () => {
     switchPreviewMode('live');
+    stopLivePlayback();
     try {
       await generateAndLoadLivePreview({ saveFirst: true });
-      toggleLivePlayback();
+      const ok = await ensurePreviewAudio({ saveFirst: false, force: false });
+      state.currentTime = 0;
+      await startLivePlayback({ autoBuildAudio: false });
+      if (ok) showToast('🔊 Đang phát Live Preview có giọng đọc & nhạc nền!');
     } catch (err) {
       showToast(`❌ ${err.message}`);
     }
+  });
+
+  // Nút bật/tắt tiếng và trộn lại tiếng thủ công
+  $('#btnMuteAudio').addEventListener('click', () => {
+    state.audioMuted = !state.audioMuted;
+    const audioEl = $('#previewAudio');
+    if (audioEl) audioEl.muted = state.audioMuted;
+    $('#btnMuteAudio').textContent = state.audioMuted ? '🔇' : '🔊';
+  });
+  $('#btnBuildAudio').addEventListener('click', async () => {
+    stopLivePlayback();
+    const ok = await ensurePreviewAudio({ saveFirst: true, force: true });
+    if (ok) showToast('🔊 Đã trộn xong tiếng Preview — bấm ▶ Phát để nghe!');
   });
 
   // Nút Gen Video MP4 (1 chạm)

@@ -141,6 +141,7 @@ function mergeBookRecord(analyzedBook, trackerEntry, baseDir) {
       ...ep,
       music: ep.music || (analyzedBook.pillarId === 'su-viet' ? 'epic' : analyzedBook.pillarId === 'dan-gian' ? 'playful' : 'chill'),
       hasScene: fs.existsSync(path.join(rDir, 'scene', 'index.html')),
+      hasAudioPreview: fs.existsSync(path.join(rDir, 'preview-audio.wav')),
       hasMp4: fs.existsSync(path.join(rDir, 'out.mp4')),
       hasPreview: fs.existsSync(path.join(rDir, 'preview.jpg')),
     };

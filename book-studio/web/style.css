@@ -181,9 +181,11 @@ textarea { resize: vertical; line-height: 1.48; }
 .empty-icon { font-size: 42px; }
 
 .live-controls { margin-bottom: 10px; }
-.player-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.player-bar { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 #liveScrubber { flex: 1; accent-color: var(--accent); padding: 0; border: 0; background: transparent; }
 .time-text { font-size: 12px; font-weight: 700; min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+.audio-status-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; padding: 6px 8px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); font-size: 11.5px; }
+.audio-warnings { margin-bottom: 6px; padding: 7px 9px; border-radius: 8px; background: var(--amber-bg); color: var(--amber); font-size: 11.5px; line-height: 1.4; }
 .jump-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
 .mp4-actions { margin-bottom: 10px; }
 
