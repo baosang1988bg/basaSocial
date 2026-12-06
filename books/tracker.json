@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-06T14:49:38.091Z",
+  "updatedAt": "2026-12-06T15:15:29.118Z",
   "projectGoal": {
     "name": "Trích Lục 150 Sách Hay → Video Ngắn",
     "channelId": "sach-hay",
@@ -261,6 +261,15 @@
     }
   },
   "updates": [
+    {
+      "id": "upd-mxbzgvkt-b707",
+      "at": "2026-12-06T15:15:29.117Z",
+      "type": "milestone",
+      "message": "Hoàn thiện toàn bộ Book Studio (Catalog 150 sách, Phân tích, Kế hoạch 3 Pha, 3 Hồ sơ Pha 1 + 11 kịch bản, HTTP API + SSE, Web UI 5 phân hệ) và pass 100% test Unit/API/E2E Chrome.",
+      "bookId": null,
+      "bookTitle": null,
+      "episodeId": null
+    },
     {
       "id": "upd-mxbyjmsr-3c63",
       "at": "2026-12-06T14:49:38.091Z",
