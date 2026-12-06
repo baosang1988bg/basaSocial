@@ -6,6 +6,8 @@ import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadVoiceSettings } from './voice-config.mjs';
+import { BUILTIN_SKETCH_MAP, pickBuiltInSketch, renderBuiltInSketchSvg, roughRectPaths } from './sketch-lib.mjs';
+import { VISUAL_STYLES, buildSceneSlots } from './visual-sources.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(HERE, '..');
@@ -271,22 +273,163 @@ export function buildAudioJson(book, episode, timeline, { music, voice } = {}) {
   return audio;
 }
 
-export function buildSceneHtml(book, episode, timeline) {
+function sanitizeInlineSvg(svgRaw) {
+  let s = String(svgRaw || '')
+    .replace(/<\?xml[\s\S]*?\?>/gi, '')
+    .replace(/<!DOCTYPE[\s\S]*?>/gi, '')
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*')/gi, '')
+    .trim();
+  if (!s.includes('<svg')) return '';
+  s = s.replace(/<svg\b([^>]*)>/i, (_, attrs) => {
+    const cleanAttrs = attrs
+      .replace(/\b(width|height)\s*=\s*(?:"[^"]*"|'[^']*')/gi, '')
+      .replace(/\bclass\s*=\s*(?:"[^"]*"|'[^']*')/gi, '');
+    return `<svg class="sketch-svg"${cleanAttrs}>`;
+  });
+  return s;
+}
+
+function splitKineticPhrases(text, wordsPerChunk = 5) {
+  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return [''];
+  const chunks = [];
+  for (let i = 0; i < words.length; i += wordsPerChunk) {
+    chunks.push(words.slice(i, i + wordsPerChunk).join(' '));
+  }
+  return chunks;
+}
+
+function resolveSlotVisualsForScene(book, episode, timeline, sceneDir, stylePalette) {
+  const slots = buildSceneSlots(timeline);
+  const saved = episode.visuals && typeof episode.visuals === 'object' ? episode.visuals : {};
+  const usedBuiltIn = new Set();
+
+  return slots.map((s, idx) => {
+    const v = saved[s.slot];
+    const badgeLabel =
+      s.slot === 'hook'
+        ? '⚡ ĐIỂM HAY ĐÁNG CHÚ Ý'
+        : s.slot === 'quote'
+          ? '❝ TRÍCH DẪN ĐẮT GIÁ'
+          : s.slot === 'cta'
+            ? '🔖 LƯU LẠI ĐỂ ĐỌC'
+            : `Ý HAY ${idx} / ${timeline.cards.length}`;
+
+    // 1. Ảnh minh hoạ cục bộ (Wikimedia / AI / Upload)
+    if (v && v.kind === 'image' && v.localPath && sceneDir) {
+      const rel = v.localPath.replace(/^\.\//, '');
+      const full = path.join(sceneDir, rel);
+      if (fs.existsSync(full)) {
+        return {
+          ...s,
+          badgeLabel,
+          phrases: splitKineticPhrases(s.text, 5),
+          visual: {
+            kind: 'image',
+            src: `./${rel}`,
+            caption: v.caption || '',
+            license: v.license || '',
+            motion: v.motion || 'ken-burns',
+            panDir: idx % 2 === 0 ? 1 : -1,
+          },
+        };
+      }
+    }
+
+    // 2. Vector SVG vẽ tay từ CocoMaterial / Upload SVG
+    if (v && v.kind === 'svg-sketch' && v.localPath && sceneDir) {
+      const rel = v.localPath.replace(/^\.\//, '');
+      const full = path.join(sceneDir, rel);
+      if (fs.existsSync(full)) {
+        const inlineSvg = sanitizeInlineSvg(fs.readFileSync(full, 'utf8'));
+        if (inlineSvg) {
+          return {
+            ...s,
+            badgeLabel,
+            phrases: splitKineticPhrases(s.text, 5),
+            visual: {
+              kind: 'svg-sketch',
+              svgHtml: inlineSvg,
+              caption: v.caption || 'Phác thảo vẽ tay',
+              license: v.license || 'CC0',
+              motion: 'stroke-draw',
+            },
+          };
+        }
+      }
+    }
+
+    // 3. Built-in offline Vietnamese SVG sketch (luôn có hình vẽ nét tay động, không bao giờ trống!)
+    const picked =
+      v && v.svgId && BUILTIN_SKETCH_MAP[v.svgId]
+        ? BUILTIN_SKETCH_MAP[v.svgId]
+        : pickBuiltInSketch(s.text, book.pillarId, s.slot, usedBuiltIn);
+    usedBuiltIn.add(picked.id);
+    const svgHtml = renderBuiltInSketchSvg(picked, {
+      stroke: stylePalette.ink,
+      accent: stylePalette.accent,
+      strokeWidth: 5.5,
+    });
+    return {
+      ...s,
+      badgeLabel,
+      phrases: splitKineticPhrases(s.text, 5),
+      visual: {
+        kind: 'svg-sketch',
+        svgId: picked.id,
+        svgHtml,
+        caption: picked.name,
+        license: 'Phác thảo nét tay',
+        motion: 'stroke-draw',
+      },
+    };
+  });
+}
+
+export function buildSceneHtml(book, episode, timeline, { sceneDir = null } = {}) {
   const tplId = episode.template || book.template || '011';
   const tpl = STUDIO_TEMPLATES.find((t) => t.id === tplId) || STUDIO_TEMPLATES[0];
-  const p = tpl.palette;
+  const baseP = tpl.palette;
+  const layoutMode = ['visual-focus', 'editorial-card', 'fullscreen-cinematic'].includes(episode.layoutMode)
+    ? episode.layoutMode
+    : 'visual-focus';
+  const styleObj = VISUAL_STYLES.find((s) => s.id === episode.visualStyle) || VISUAL_STYLES[0];
+
+  // Phối màu hài hòa giữa Template (tối/sáng) và Phong cách nét vẽ (visualStyle)
+  const isDark = baseP.dark || layoutMode === 'fullscreen-cinematic';
+  const p = {
+    bg: baseP.dark ? baseP.bg : styleObj.paperBg,
+    grid: baseP.grid,
+    margin: baseP.margin,
+    primary: baseP.primary,
+    accent: styleObj.accent || baseP.accent,
+    gold: baseP.gold,
+    teal: baseP.teal,
+    card: baseP.dark ? baseP.card : '#FFFDF8',
+    text: baseP.dark ? baseP.text : styleObj.ink,
+    muted: baseP.muted,
+    ink: baseP.dark ? '#F3F4F6' : styleObj.ink,
+    highlight: styleObj.highlight || '#F6D365',
+    dark: isDark,
+  };
+
+  const resolvedSlots = resolveSlotVisualsForScene(book, episode, timeline, sceneDir, p);
+  const frameRough = roughRectPaths(14, 14, 908, layoutMode === 'editorial-card' ? 748 : 964, 19, 4.5);
 
   const sceneData = {
     duration: timeline.durationS,
     fps: 30,
+    layoutMode,
+    visualStyle: styleObj.id,
     bookTitle: book.title,
     bookAuthor: book.author || 'Khuyết danh',
     pillar: book.pillarShort || book.pillarName || 'Sách Hay',
     epNumber: episode.number || 1,
     epTitle: episode.title,
-    formula: episode.formula || 'A',
     palette: p,
-    timeline,
+    frameRough,
+    slots: resolvedSlots,
   };
 
   const jsonSafe = JSON.stringify(sceneData).replace(/</g, '\\u003c');
@@ -310,177 +453,192 @@ export function buildSceneHtml(book, episode, timeline) {
   #root {
     position: relative; width: 1080px; height: 1920px; overflow: hidden;
     background:
-      linear-gradient(90deg, transparent 84px, ${p.margin}44 84px, ${p.margin}44 88px, transparent 88px),
-      repeating-linear-gradient(180deg, transparent 0 64px, ${p.grid}55 64px 66px),
+      linear-gradient(90deg, transparent 76px, ${p.margin}36 76px, ${p.margin}36 80px, transparent 80px),
+      repeating-linear-gradient(180deg, transparent 0 64px, ${p.grid}48 64px 66px),
       ${p.bg};
   }
-  .frame-border {
-    position: absolute; inset: 34px; border: 3px solid ${p.primary}22; border-radius: 36px; pointer-events: none;
+  #root.mode-fullscreen-cinematic {
+    background: #10131C;
+    color: #FFFFFF;
   }
-  .top-bar {
-    position: absolute; top: 82px; left: 72px; right: 72px;
-    display: flex; align-items: center; justify-content: space-between;
+
+  /* Header siêu gọn ở đỉnh */
+  .top-strip {
+    position: absolute; top: 58px; left: 68px; right: 68px; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 20px 28px; border-radius: 26px;
+    background: ${isDark ? 'rgba(16, 19, 28, 0.78)' : 'rgba(255, 253, 248, 0.92)'};
+    border: 3px solid ${isDark ? 'rgba(255,255,255,0.16)' : `${p.primary}2a`};
+    box-shadow: 0 12px 28px rgba(0,0,0,0.12);
   }
-  .pill {
-    display: inline-flex; align-items: center; gap: 12px;
-    background: ${p.primary}; color: ${p.dark ? '#11131A' : '#FFFDF8'};
-    padding: 16px 32px; border-radius: 999px; font-weight: 800; font-size: 32px;
-    letter-spacing: 0.04em; text-transform: uppercase;
-    box-shadow: 0 12px 24px rgba(0,0,0,0.16);
+  .top-left { min-width: 0; flex: 1; }
+  .top-kicker {
+    font-size: 24px; font-weight: 800; color: ${p.accent};
+    text-transform: uppercase; letter-spacing: 0.06em;
   }
-  .ep-tag {
+  .top-book-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 40px; font-weight: 900; line-height: 1.15;
+    color: ${isDark ? '#FFFFFF' : p.primary};
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .top-ep-pill {
     background: ${p.gold}; color: #1E1910;
-    padding: 14px 28px; border-radius: 999px; font-weight: 900; font-size: 30px;
-    box-shadow: 0 10px 20px rgba(0,0,0,0.12);
+    padding: 12px 24px; border-radius: 999px; font-weight: 900; font-size: 26px;
+    white-space: nowrap;
   }
-  .book-header {
-    position: absolute; top: 190px; left: 72px; right: 72px;
-    background: ${p.card}; border: 4px solid ${p.primary}; border-radius: 32px;
-    padding: 36px 42px;
-    box-shadow: 0 16px 0 ${p.primary}22, 0 26px 40px rgba(0,0,0,0.12);
+
+  /* Sân khấu cảnh (mỗi cảnh là 1 layer toàn khung) */
+  #stage { position: absolute; inset: 0; }
+  .scene-layer {
+    position: absolute; inset: 0; opacity: 0; will-change: opacity, transform;
   }
-  .book-kicker {
-    font-size: 28px; font-weight: 800; color: ${p.accent}; text-transform: uppercase; letter-spacing: 0.06em;
-  }
-  .book-title {
-    margin: 10px 0 6px; font-family: 'Playfair Display', Georgia, serif;
-    font-size: 58px; font-weight: 900; line-height: 1.15; color: ${p.dark ? '#FFFFFF' : p.primary};
-  }
-  .book-author {
-    font-size: 30px; font-weight: 600; color: ${p.muted};
-  }
-  .stage {
-    position: absolute; top: 530px; left: 72px; right: 72px; height: 930px;
+
+  /* ====== VISUAL BOX theo 3 chế độ bố cục ====== */
+  .visual-wrap {
+    position: absolute;
+    top: 214px; left: 72px; right: 72px; height: 992px;
+    border-radius: 36px; overflow: hidden;
+    background: ${isDark ? '#181C29' : '#FFFDF8'};
+    box-shadow: 0 22px 46px rgba(0,0,0,0.16);
     display: flex; align-items: center; justify-content: center;
   }
-  .stage-layer {
-    position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; opacity: 0;
-    will-change: transform, opacity;
+  #root.mode-editorial-card .visual-wrap {
+    top: 214px; left: 72px; right: 72px; height: 776px;
   }
-  .hook-card {
-    width: 100%; background: ${p.accent}; color: #FFFFFF;
-    border-radius: 40px; padding: 64px 56px;
-    box-shadow: 0 22px 0 ${p.primary}33, 0 34px 54px rgba(0,0,0,0.22);
+  #root.mode-fullscreen-cinematic .visual-wrap {
+    top: 0; left: 0; right: 0; bottom: 0; height: 1920px; border-radius: 0;
+    box-shadow: none; background: #10131C;
+  }
+
+  .art-img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    will-change: transform, clip-path;
+  }
+  .art-vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 50% 45%, transparent 52%, rgba(20, 16, 12, 0.36) 100%);
+  }
+  #root.mode-fullscreen-cinematic .art-vignette {
+    background: linear-gradient(180deg, rgba(10,12,18,0.58) 0%, rgba(10,12,18,0.12) 34%, rgba(10,12,18,0.18) 60%, rgba(10,12,18,0.88) 100%);
+  }
+
+  /* Khung vẽ tay Rough viền ngoài */
+  .rough-frame {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6;
+  }
+  #root.mode-fullscreen-cinematic .rough-frame { display: none; }
+
+  /* Sân khấu SVG vẽ tay tự chạy nét */
+  .sketch-canvas {
+    width: 84%; height: 78%; display: flex; align-items: center; justify-content: center;
+    position: relative; z-index: 3;
+  }
+  .sketch-svg {
+    width: 100%; height: 100%; max-width: 780px; max-height: 760px; overflow: visible;
+  }
+
+  /* Nhãn phân cảnh góc trên trái của sân khấu */
+  .scene-tag {
+    position: absolute; top: 34px; left: 34px; z-index: 10;
+    background: ${p.accent}; color: #FFFFFF;
+    padding: 12px 26px; border-radius: 999px; font-size: 27px; font-weight: 900;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    box-shadow: 0 10px 22px rgba(0,0,0,0.22);
+  }
+  #root.mode-fullscreen-cinematic .scene-tag { top: 210px; left: 68px; }
+
+  /* Nhãn ghi nguồn tư liệu góc dưới phải ảnh */
+  .source-pill {
+    position: absolute; right: 26px; bottom: 24px; z-index: 10;
+    background: rgba(16, 19, 28, 0.72); color: #F9FAFB;
+    padding: 8px 18px; border-radius: 999px; font-size: 21px; font-weight: 700;
+  }
+  #root.mode-fullscreen-cinematic .source-pill { bottom: 560px; right: 64px; }
+
+  /* ====== VÙNG PHỤ ĐỀ & THẺ CHỮ ====== */
+  .caption-zone {
+    position: absolute; left: 72px; right: 72px; top: 1244px; height: 472px; z-index: 15;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
     text-align: center;
   }
-  .hook-badge {
-    display: inline-block; background: ${p.gold}; color: #1E1910;
-    font-size: 30px; font-weight: 900; padding: 12px 30px; border-radius: 999px;
-    margin-bottom: 34px; letter-spacing: 0.06em; text-transform: uppercase;
+  #root.mode-editorial-card .caption-zone {
+    top: 1020px; height: 696px;
+    background: ${p.card}; border: 5px solid ${p.primary}; border-radius: 34px;
+    padding: 40px 44px; box-shadow: 0 18px 0 ${p.primary}20, 0 24px 40px rgba(0,0,0,0.12);
   }
-  .hook-text {
-    font-size: 56px; font-weight: 800; line-height: 1.32;
+  #root.mode-fullscreen-cinematic .caption-zone {
+    top: auto; bottom: 176px; height: 390px;
   }
-  .story-card {
-    width: 100%; background: ${p.card}; border: 5px solid ${p.teal};
-    border-radius: 38px; padding: 56px 52px;
-    box-shadow: 0 20px 0 ${p.teal}28, 0 30px 48px rgba(0,0,0,0.14);
+
+  /* Kinetic phrase display (visual-focus & fullscreen) */
+  .kinetic-box {
+    width: 100%; display: flex; flex-direction: column; align-items: center; gap: 22px;
   }
-  .story-step {
-    display: inline-flex; align-items: center; gap: 14px;
-    font-size: 30px; font-weight: 900; color: ${p.teal}; margin-bottom: 28px;
-    text-transform: uppercase; letter-spacing: 0.04em;
+  .kinetic-active {
+    display: inline-block; padding: 20px 34px; border-radius: 26px;
+    font-size: 56px; font-weight: 900; line-height: 1.28;
+    background: ${layoutMode === 'fullscreen-cinematic' ? 'rgba(16, 19, 28, 0.84)' : p.card};
+    color: ${layoutMode === 'fullscreen-cinematic' ? '#FFFFFF' : p.text};
+    border: 4px solid ${p.accent};
+    box-shadow: 0 14px 32px rgba(0,0,0,0.16);
   }
-  .story-step-dot {
-    width: 48px; height: 48px; border-radius: 50%; background: ${p.teal}; color: #fff;
-    display: inline-flex; align-items: center; justify-content: center; font-size: 28px;
+  .kinetic-hl {
+    background: linear-gradient(180deg, transparent 54%, ${p.highlight}aa 54%);
+    padding: 0 8px; border-radius: 8px;
   }
-  .story-text {
-    font-size: 50px; font-weight: 700; line-height: 1.42; color: ${p.text};
+  .kinetic-next {
+    font-size: 34px; font-weight: 700; line-height: 1.3;
+    color: ${layoutMode === 'fullscreen-cinematic' ? 'rgba(255,255,255,0.78)' : p.muted};
+    max-width: 900px;
   }
-  .quote-card {
-    width: 100%; background: ${p.dark ? '#1F263B' : p.primary}; color: #FFFDF8;
-    border: 6px solid ${p.gold}; border-radius: 42px; padding: 66px 56px;
-    box-shadow: 0 24px 0 ${p.gold}44, 0 36px 56px rgba(0,0,0,0.25);
-    text-align: center;
+
+  /* Editorial full text card */
+  .editorial-text {
+    font-size: 46px; font-weight: 800; line-height: 1.42; color: ${p.text};
   }
-  .quote-mark {
-    font-family: 'Playfair Display', serif; font-size: 130px; line-height: 0.65;
-    color: ${p.gold}; margin-bottom: 20px;
+  .editorial-quote {
+    font-family: 'Playfair Display', Georgia, serif; font-style: italic;
+    font-size: 50px; font-weight: 800; line-height: 1.36; color: ${p.accent};
   }
-  .quote-text {
-    font-family: 'Playfair Display', Georgia, serif; font-size: 54px; font-weight: 800;
-    line-height: 1.35; color: #FFFDF8;
-  }
-  .quote-src {
-    margin-top: 34px; font-size: 30px; font-weight: 700; color: ${p.gold};
-  }
-  .cta-card {
-    width: 100%; background: ${p.card}; border: 6px solid ${p.accent};
-    border-radius: 40px; padding: 62px 54px; text-align: center;
-    box-shadow: 0 22px 0 ${p.accent}33, 0 32px 50px rgba(0,0,0,0.18);
-  }
-  .cta-pill {
-    display: inline-block; background: ${p.accent}; color: #fff;
-    font-size: 32px; font-weight: 900; padding: 14px 36px; border-radius: 999px;
-    margin-bottom: 32px; text-transform: uppercase;
-  }
-  .cta-text {
-    font-size: 50px; font-weight: 800; line-height: 1.36; color: ${p.text};
-  }
-  .cta-sub {
-    margin-top: 30px; font-size: 32px; font-weight: 700; color: ${p.teal};
-  }
-  .progress-wrap {
-    position: absolute; left: 72px; right: 72px; bottom: 132px;
-  }
-  .subtitle-bar {
-    background: rgba(18, 21, 32, 0.86); color: #FFFFFF; border-radius: 22px;
-    padding: 22px 30px; font-size: 34px; font-weight: 700; line-height: 1.35;
-    text-align: center; margin-bottom: 26px; min-height: 92px;
-    display: flex; align-items: center; justify-content: center;
+
+  /* Thanh tiến độ & chân trang */
+  .bottom-bar {
+    position: absolute; left: 72px; right: 72px; bottom: 56px; z-index: 25;
   }
   .pbar-track {
-    height: 14px; background: ${p.primary}26; border-radius: 999px; overflow: hidden;
+    height: 12px; background: ${isDark ? 'rgba(255,255,255,0.2)' : `${p.primary}22`};
+    border-radius: 999px; overflow: hidden; margin-bottom: 14px;
   }
   .pbar-fill {
     height: 100%; width: 0%; background: linear-gradient(90deg, ${p.accent}, ${p.gold});
     border-radius: 999px;
   }
-  .footer-brand {
-    position: absolute; left: 72px; right: 72px; bottom: 62px;
+  .footer-meta {
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 28px; font-weight: 800; color: ${p.muted};
-  }
-  .book-icon {
-    position: absolute; right: 64px; top: 472px; width: 120px; height: 120px; opacity: 0.92;
+    font-size: 26px; font-weight: 800;
+    color: ${isDark ? 'rgba(255,255,255,0.82)' : p.muted};
   }
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="${timeline.durationS}" data-fps="30" data-width="1080" data-height="1920">
-  <div class="frame-border"></div>
-
-  <div class="top-bar" id="topBar">
-    <div class="pill" id="pillarPill"></div>
-    <div class="ep-tag" id="epTag"></div>
+<div id="root" class="mode-${layoutMode}" data-composition-id="main" data-start="0" data-duration="${timeline.durationS}" data-fps="30" data-width="1080" data-height="1920">
+  <div class="top-strip" id="topStrip">
+    <div class="top-left">
+      <div class="top-kicker" id="pillarKicker"></div>
+      <div class="top-book-title" id="bookTitle"></div>
+    </div>
+    <div class="top-ep-pill" id="epTag"></div>
   </div>
 
-  <div class="book-header" id="bookHeader">
-    <div class="book-kicker">Cái hay trong sách</div>
-    <div class="book-title" id="bookTitle"></div>
-    <div class="book-author" id="bookAuthor"></div>
-  </div>
+  <div id="stage"></div>
 
-  <svg class="book-icon" id="bookIcon" viewBox="0 0 120 120" fill="none">
-    <rect x="16" y="16" width="88" height="92" rx="14" fill="${p.gold}" stroke="${p.primary}" stroke-width="5"/>
-    <rect x="26" y="16" width="14" height="92" fill="${p.accent}"/>
-    <line x1="50" y1="42" x2="88" y2="42" stroke="${p.primary}" stroke-width="6" stroke-linecap="round"/>
-    <line x1="50" y1="60" x2="84" y2="60" stroke="${p.primary}" stroke-width="6" stroke-linecap="round"/>
-    <line x1="50" y1="78" x2="74" y2="78" stroke="${p.primary}" stroke-width="6" stroke-linecap="round"/>
-  </svg>
-
-  <div class="stage" id="stage"></div>
-
-  <div class="progress-wrap">
-    <div class="subtitle-bar" id="subtitleBar"></div>
+  <div class="bottom-bar">
     <div class="pbar-track"><div class="pbar-fill" id="pbarFill"></div></div>
-  </div>
-
-  <div class="footer-brand">
-    <span>MỖI NGÀY 1 TRANG SÁCH</span>
-    <span id="timeLabel">0.0s / ${timeline.durationS}s</span>
+    <div class="footer-meta">
+      <span id="footerAuthor"></span>
+      <span id="timeLabel">0.0s / ${timeline.durationS}s</span>
+    </div>
   </div>
 </div>
 
@@ -497,97 +655,169 @@ export function buildSceneHtml(book, episode, timeline) {
   }
 
   function setup() {
-    document.getElementById('pillarPill').textContent = '📚 ' + DATA.pillar;
-    document.getElementById('epTag').textContent = 'TẬP #' + DATA.epNumber;
+    document.getElementById('pillarKicker').textContent = '📚 ' + DATA.pillar + ' · ' + DATA.bookAuthor;
     document.getElementById('bookTitle').textContent = DATA.bookTitle;
-    document.getElementById('bookAuthor').textContent = 'Tác giả: ' + DATA.bookAuthor + ' · ' + DATA.epTitle;
+    document.getElementById('epTag').textContent = 'TẬP #' + DATA.epNumber;
+    document.getElementById('footerAuthor').textContent = 'MỖI NGÀY 1 TRANG SÁCH';
 
     const stage = document.getElementById('stage');
     stage.innerHTML = '';
     layers = [];
 
-    // 1. Hook layer
-    const hookEl = document.createElement('div');
-    hookEl.className = 'stage-layer';
-    hookEl.innerHTML = '<div class="hook-card"><div class="hook-badge">⚡ ĐIỂM HAY ĐÁNG CHÚ Ý</div><div class="hook-text">' + escHtml(DATA.timeline.hook.text) + '</div></div>';
-    stage.appendChild(hookEl);
-    layers.push({ el: hookEl, t0: DATA.timeline.hook.t0, t1: DATA.timeline.hook.t1, text: DATA.timeline.hook.text, kind: 'hook' });
+    const frameH = DATA.layoutMode === 'editorial-card' ? 776 : 992;
+    const roughSvgHtml =
+      '<svg class="rough-frame" viewBox="0 0 936 ' + frameH + '" preserveAspectRatio="none">' +
+      '<path d="' + DATA.frameRough[0] + '" fill="none" stroke="' + DATA.palette.ink + '" stroke-width="5" opacity="0.72" stroke-linecap="round"/>' +
+      '<path d="' + DATA.frameRough[1] + '" fill="none" stroke="' + DATA.palette.accent + '" stroke-width="3" opacity="0.55" stroke-linecap="round"/>' +
+      '</svg>';
 
-    // 2. Story cards
-    const totalCards = DATA.timeline.cards.length;
-    for (const c of DATA.timeline.cards) {
-      const cardEl = document.createElement('div');
-      cardEl.className = 'stage-layer';
-      cardEl.innerHTML =
-        '<div class="story-card">' +
-        '<div class="story-step"><span class="story-step-dot">' + c.index + '</span> Ý HAY ' + c.index + ' / ' + totalCards + '</div>' +
-        '<div class="story-text">' + escHtml(c.text) + '</div>' +
-        '</div>';
-      stage.appendChild(cardEl);
-      layers.push({ el: cardEl, t0: c.t0, t1: c.t1, text: c.text, kind: 'card' });
+    for (let i = 0; i < DATA.slots.length; i++) {
+      const s = DATA.slots[i];
+      const layer = document.createElement('div');
+      layer.className = 'scene-layer';
+      layer.dataset.slot = s.slot;
+
+      let visualInner = '';
+      if (s.visual.kind === 'image') {
+        visualInner =
+          '<img class="art-img" src="' + escHtml(s.visual.src) + '" alt="" />' +
+          '<div class="art-vignette"></div>';
+      } else {
+        visualInner = '<div class="sketch-canvas">' + s.visual.svgHtml + '</div>';
+      }
+
+      const srcLabel = s.visual.license ? '<div class="source-pill">' + escHtml(s.visual.license) + '</div>' : '';
+
+      let captionInner = '';
+      if (DATA.layoutMode === 'editorial-card') {
+        const cls = s.slot === 'quote' ? 'editorial-quote' : 'editorial-text';
+        captionInner = '<div class="' + cls + '">' + escHtml(s.text) + '</div>';
+      } else {
+        captionInner =
+          '<div class="kinetic-box">' +
+          '<div class="kinetic-active"><span class="kinetic-hl"></span></div>' +
+          '<div class="kinetic-next"></div>' +
+          '</div>';
+      }
+
+      layer.innerHTML =
+        '<div class="visual-wrap">' +
+        '<div class="scene-tag">' + escHtml(s.badgeLabel) + '</div>' +
+        visualInner +
+        srcLabel +
+        roughSvgHtml +
+        '</div>' +
+        '<div class="caption-zone">' + captionInner + '</div>';
+
+      stage.appendChild(layer);
+
+      // Đo tổng chiều dài các nét SVG để chạy hiệu ứng tự vẽ tay (stroke-dashoffset)
+      const drawablePaths = [];
+      if (s.visual.kind === 'svg-sketch') {
+        const nodes = layer.querySelectorAll('.sketch-svg path, .sketch-svg line, .sketch-svg polyline, .sketch-svg polygon, .sketch-svg circle, .sketch-svg rect');
+        nodes.forEach((node) => {
+          let len = 300;
+          try { if (typeof node.getTotalLength === 'function') len = Math.max(20, node.getTotalLength()); } catch {}
+          if (!node.getAttribute('stroke') || node.getAttribute('stroke') === 'none') {
+            node.setAttribute('stroke', DATA.palette.ink);
+            if (!node.getAttribute('stroke-width')) node.setAttribute('stroke-width', '3.5');
+          }
+          const origFill = node.getAttribute('fill') || 'none';
+          node.dataset.origFill = origFill;
+          node.setAttribute('stroke-dasharray', len.toFixed(1));
+          node.setAttribute('stroke-dashoffset', len.toFixed(1));
+          drawablePaths.push({ el: node, len, origFill });
+        });
+      }
+
+      layers.push({
+        el: layer,
+        slot: s.slot,
+        t0: s.t0,
+        t1: s.t1,
+        phrases: s.phrases,
+        visual: s.visual,
+        imgEl: layer.querySelector('.art-img'),
+        sketchWrap: layer.querySelector('.sketch-canvas'),
+        drawablePaths,
+        hlEl: layer.querySelector('.kinetic-hl'),
+        nextEl: layer.querySelector('.kinetic-next'),
+      });
     }
-
-    // 3. Quote Card
-    const qEl = document.createElement('div');
-    qEl.className = 'stage-layer';
-    qEl.innerHTML =
-      '<div class="quote-card">' +
-      '<div class="quote-mark">“</div>' +
-      '<div class="quote-text">' + escHtml(DATA.timeline.quote.text) + '</div>' +
-      '<div class="quote-src">— ' + escHtml(DATA.bookTitle) + ' (' + escHtml(DATA.bookAuthor) + ')</div>' +
-      '</div>';
-    stage.appendChild(qEl);
-    layers.push({ el: qEl, t0: DATA.timeline.quote.t0, t1: DATA.timeline.quote.t1, text: DATA.timeline.quote.text, kind: 'quote' });
-
-    // 4. CTA Card
-    const ctaEl = document.createElement('div');
-    ctaEl.className = 'stage-layer';
-    ctaEl.innerHTML =
-      '<div class="cta-card">' +
-      '<div class="cta-pill">🔖 LƯU LẠI ĐỂ ĐỌC</div>' +
-      '<div class="cta-text">' + escHtml(DATA.timeline.cta.text) + '</div>' +
-      '<div class="cta-sub">Theo dõi kênh để xem cuốn sách tiếp theo!</div>' +
-      '</div>';
-    stage.appendChild(ctaEl);
-    layers.push({ el: ctaEl, t0: DATA.timeline.cta.t0, t1: DATA.timeline.cta.t1 + 0.5, text: DATA.timeline.cta.text, kind: 'cta' });
   }
 
   function render(t) {
     const dur = DATA.duration;
     const pct = clamp(t / dur, 0, 1);
 
-    // Header entrance
-    const kh = oc(clamp(t / 0.45, 0, 1));
-    const header = document.getElementById('bookHeader');
-    header.style.opacity = kh.toFixed(3);
-    header.style.transform = 'translateY(' + lerp(-40, 0, kh).toFixed(1) + 'px)';
+    const kTop = oc(clamp(t / 0.4, 0, 1));
+    const topStrip = document.getElementById('topStrip');
+    topStrip.style.opacity = kTop.toFixed(3);
+    topStrip.style.transform = 'translateY(' + lerp(-28, 0, kTop).toFixed(1) + 'px)';
 
-    // Floating book icon
-    const icon = document.getElementById('bookIcon');
-    const bob = Math.sin(t * 2.4) * 9;
-    const rot = Math.sin(t * 1.6) * 4;
-    icon.style.transform = 'translateY(' + bob.toFixed(1) + 'px) rotate(' + rot.toFixed(1) + 'deg)';
-
-    // Active layer animation
-    let activeText = DATA.timeline.hook.text;
-    for (const L of layers) {
-      const inRange = t >= L.t0 - 0.05 && t < L.t1;
+    for (let i = 0; i < layers.length; i++) {
+      const L = layers[i];
+      const isLast = i === layers.length - 1;
+      const inRange = t >= L.t0 - 0.04 && (isLast ? t <= dur + 0.5 : t < L.t1);
       if (!inRange) {
         L.el.style.opacity = '0';
         L.el.style.pointerEvents = 'none';
         continue;
       }
-      activeText = L.text;
-      const enter = ob(clamp((t - L.t0) / 0.42, 0, 1));
-      const exit = L.kind === 'cta' ? 0 : oc(clamp((t - (L.t1 - 0.28)) / 0.28, 0, 1));
-      const alpha = clamp(enter, 0, 1) * (1 - exit);
-      const y = lerp(65, 0, clamp(enter, 0, 1)) - exit * 45;
-      const sc = lerp(0.92, 1, clamp(enter, 0, 1)) * (1 - exit * 0.04);
-      L.el.style.opacity = alpha.toFixed(3);
-      L.el.style.transform = 'translateY(' + y.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
+
+      const span = Math.max(0.5, L.t1 - L.t0);
+      const local = clamp((t - L.t0) / span, 0, 1);
+      const enter = oc(clamp((t - L.t0) / 0.35, 0, 1));
+      const exit = isLast ? 0 : oc(clamp((t - (L.t1 - 0.25)) / 0.25, 0, 1));
+      L.el.style.opacity = (enter * (1 - exit)).toFixed(3);
+
+      // 1. Chuyển động Ảnh: Ken Burns zoom + pan + Ink-Wipe reveal lúc vào cảnh
+      if (L.imgEl) {
+        const sc = lerp(1.0, 1.095, local);
+        const tx = lerp(-18 * L.visual.panDir, 18 * L.visual.panDir, local);
+        const ty = lerp(-10, 10, local);
+        L.imgEl.style.transform = 'translate(' + tx.toFixed(1) + 'px, ' + ty.toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
+        if (L.visual.motion === 'ink-reveal') {
+          const rad = lerp(18, 120, oc(clamp((t - L.t0) / 0.75, 0, 1)));
+          L.imgEl.style.clipPath = 'circle(' + rad.toFixed(1) + '% at 50% 50%)';
+        } else {
+          const wipe = lerp(24, 0, oc(clamp((t - L.t0) / 0.45, 0, 1)));
+          L.imgEl.style.clipPath = 'inset(' + wipe.toFixed(1) + '% 0% ' + wipe.toFixed(1) + '% 0%)';
+        }
+      }
+
+      // 2. Chuyển động Vector vẽ tay: tự vẽ từng nét liên tục (stroke-dashoffset) trong ~2.2s đầu
+      if (L.drawablePaths.length) {
+        const drawWindow = Math.min(2.4, span * 0.62);
+        const drawProg = clamp((t - L.t0) / drawWindow, 0, 1);
+        const totalN = L.drawablePaths.length;
+        for (let k = 0; k < totalN; k++) {
+          const dp = L.drawablePaths[k];
+          const segStart = k / totalN;
+          const segEnd = Math.min(1, (k + 1.35) / totalN);
+          const kp = clamp((drawProg - segStart) / Math.max(0.05, segEnd - segStart), 0, 1);
+          dp.el.setAttribute('stroke-dashoffset', (dp.len * (1 - oc(kp))).toFixed(1));
+          if (dp.origFill && dp.origFill !== 'none') {
+            dp.el.style.fillOpacity = kp > 0.75 ? ((kp - 0.75) / 0.25).toFixed(2) : '0';
+          }
+        }
+        if (L.sketchWrap) {
+          const bob = Math.sin((t - L.t0) * 2.1) * 7;
+          const sc = lerp(0.92, 1.0, ob(clamp((t - L.t0) / 0.45, 0, 1)));
+          L.sketchWrap.style.transform = 'translateY(' + bob.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
+        }
+      }
+
+      // 3. Phụ đề Kinetic: đổi cụm 3-6 từ khớp tiến độ câu đọc
+      if (L.hlEl && L.phrases.length) {
+        const pIdx = Math.min(L.phrases.length - 1, Math.floor(local * L.phrases.length));
+        L.hlEl.textContent = L.phrases[pIdx];
+        if (L.nextEl) {
+          L.nextEl.textContent = pIdx + 1 < L.phrases.length ? L.phrases[pIdx + 1] : '';
+        }
+      }
     }
 
-    document.getElementById('subtitleBar').textContent = activeText;
     document.getElementById('pbarFill').style.width = (pct * 100).toFixed(2) + '%';
     document.getElementById('timeLabel').textContent = t.toFixed(1) + 's / ' + dur + 's';
   }
@@ -617,7 +847,7 @@ export function generateEpisodeSceneFiles({ baseDir, book, episode, music, voice
   fs.mkdirSync(sceneDir, { recursive: true });
 
   const timeline = buildTimelinePlan(book, episode);
-  const html = buildSceneHtml(book, episode, timeline);
+  const html = buildSceneHtml(book, episode, timeline, { sceneDir });
   const audioJson = buildAudioJson(book, episode, timeline, { music, voice });
 
   fs.writeFileSync(path.join(sceneDir, 'index.html'), html, 'utf8');
@@ -631,6 +861,9 @@ export function generateEpisodeSceneFiles({ baseDir, book, episode, music, voice
         episodeId: episode.id,
         episodeTitle: episode.title,
         template: episode.template || book.template || '011',
+        visualCombo: episode.visualCombo || 'auto-smart',
+        layoutMode: episode.layoutMode || 'visual-focus',
+        visualStyle: episode.visualStyle || 'ink-watercolor',
         durationS: timeline.durationS,
         generatedAt: new Date().toISOString(),
       },
@@ -999,9 +1232,13 @@ export async function renderWithLumReels({
   const jobSceneDir = path.join(jobDir, 'scene');
   fs.mkdirSync(jobSceneDir, { recursive: true });
 
-  // Chép scene/index.html, scene/audio.json và brief.json vào job của LumReels
+  // Chép scene/index.html, scene/audio.json, thư mục scene/media/ (ảnh/SVG cục bộ vượt CSP offline) và brief.json
   fs.copyFileSync(path.join(sceneDir, 'index.html'), path.join(jobSceneDir, 'index.html'));
   fs.copyFileSync(path.join(sceneDir, 'audio.json'), path.join(jobSceneDir, 'audio.json'));
+  const srcMediaDir = path.join(sceneDir, 'media');
+  if (fs.existsSync(srcMediaDir)) {
+    fs.cpSync(srcMediaDir, path.join(jobSceneDir, 'media'), { recursive: true });
+  }
   fs.copyFileSync(path.join(dir, 'brief.json'), path.join(jobDir, 'brief.json'));
 
   // Cập nhật job.json đảm bảo audio.voice bật nếu có lời đọc

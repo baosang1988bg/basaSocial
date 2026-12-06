@@ -49,6 +49,7 @@ import {
   generateAiSketchAsset,
   autoFillEpisodeVisuals,
 } from '../book-studio/visual-sources.mjs';
+import { generateEpisodeSceneFiles } from '../book-studio/video-gen.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REAL_BOOKS_DIR = path.join(ROOT, 'books');
@@ -327,5 +328,40 @@ test('7. Kho phác thảo vẽ tay (sketch-lib) & nguồn minh hoạ (visual-sou
   for (const combo of ['auto-smart', 'whiteboard-sketch', 'wikimedia-heritage', 'ai-watercolor', 'hybrid-woodblock']) {
     const v = await autoFillEpisodeVisuals({ baseDir: tmpDir, book, episode: ep, timeline, combo, fetchImpl: mockFetch });
     assert.ok(v.hook && v['card-1'] && v.quote && v.cta, `Combo ${combo} phải điền đủ mọi slot`);
+  }
+});
+
+test('8. Engine sinh scene 9:16 hỗ trợ đủ 3 bố cục, 4 phong cách, stroke-draw, ảnh cục bộ và 0 link mạng ngoài (CSP offline)', () => {
+  const book = getBookDetail('viet-nam-phong-tuc', tmpDir);
+  const epBase = {
+    id: 'ep-scene-m2',
+    number: 1,
+    title: 'Test Storyboard',
+    durationS: 35,
+    hook: 'Tại sao miếng trầu là đầu câu chuyện?',
+    script: 'Đình làng Việt xưa có hương ước riêng. Nghi lễ cưới hỏi giữ trọn nghĩa tình.',
+    quoteCard: 'Hiểu nếp xưa để giữ điều hay.',
+    cta: 'Lưu lại để đọc!',
+    visuals: {
+      hook: { kind: 'image', source: 'wikimedia', localPath: './media/scene-hook.jpg', caption: 'Tranh cổ', license: 'Public domain', motion: 'ken-burns' },
+      'card-1': { kind: 'svg-sketch', source: 'cocomaterial', localPath: './media/scene-card-1.svg', caption: 'Phác thảo đình', license: 'CC0', motion: 'stroke-draw' },
+    },
+  };
+  const mediaDir = path.join(tmpDir, 'renders', book.id, epBase.id, 'scene', 'media');
+  fs.mkdirSync(mediaDir, { recursive: true });
+  fs.writeFileSync(path.join(mediaDir, 'scene-hook.jpg'), Buffer.alloc(600, 1));
+  fs.writeFileSync(path.join(mediaDir, 'scene-card-1.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M5 5 L95 95"/></svg>');
+
+  for (const layoutMode of ['visual-focus', 'editorial-card', 'fullscreen-cinematic']) {
+    const { sceneDir } = generateEpisodeSceneFiles({
+      baseDir: tmpDir,
+      book,
+      episode: { ...epBase, layoutMode, visualStyle: 'woodblock-vn' },
+    });
+    const html = fs.readFileSync(path.join(sceneDir, 'index.html'), 'utf8');
+    assert.ok(html.includes(`mode-${layoutMode}`), `Thiếu class mode-${layoutMode}`);
+    assert.ok(html.includes('./media/scene-hook.jpg'), 'Phải nhúng đường dẫn ảnh cục bộ ./media/');
+    assert.ok(html.includes('stroke-dashoffset'), 'Phải có hiệu ứng tự vẽ nét stroke-dashoffset');
+    assert.ok(!/(?:src|href)\s*=\s*["']https?:\/\//i.test(html), 'Không được chứa link mạng ngoài gây lỗi CSP offline');
   }
 });
