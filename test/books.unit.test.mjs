@@ -195,3 +195,22 @@ test('5. Cập nhật tiến độ thủ công, tổng quan KPI, kế hoạch 3 
   assert.equal(syncRes.delta, 0);
   assert.equal(getBookDetail('viet-nam-su-luoc', tmpDir).notes, 'Đối chiếu thêm với Sử Việt 30s');
 });
+
+test('6. Xác thực dữ liệu thật Mốc 2: books/PLAN.md, 3 hồ sơ Pha 1 và 11 kịch bản sẵn sàng', () => {
+  assert.ok(fs.existsSync(path.join(REAL_BOOKS_DIR, 'PLAN.md')));
+  const ov = getOverview(REAL_BOOKS_DIR);
+  assert.equal(ov.kpis.totalBooks, 150);
+  assert.ok(ov.kpis.dossiersDone >= 3, 'Cần có ít nhất 3 hồ sơ trích lục Pha 1');
+  assert.ok(ov.kpis.episodesCreated >= 11, 'Cần có ít nhất 11 kịch bản video Pha 1');
+  assert.ok(ov.kpis.episodesExported >= 1, 'Cần có ít nhất 1 brief LumReels đã xuất');
+
+  for (const id of ['viet-nam-phong-tuc', 'viet-nam-su-luoc', 'thuat-xu-the-cua-nguoi-xua']) {
+    const detail = getBookDetail(id, REAL_BOOKS_DIR);
+    assert.equal(detail.hasDossier, true, `Thiếu dossier cho ${id}`);
+    assert.ok(detail.dossier.length > 500, `Dossier quá ngắn cho ${id}`);
+    assert.ok(detail.episodes.length >= 3, `Thiếu tập video cho ${id}`);
+    for (const ep of detail.episodes) {
+      assert.ok(ep.hook.length > 10 && ep.script.length > 50, `Kịch bản tập ${ep.id} chưa đầy đủ`);
+    }
+  }
+});
