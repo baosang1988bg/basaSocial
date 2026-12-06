@@ -5,6 +5,7 @@ node_modules/
 lumreels/
 _to_delete/
 videos/
+books/renders/
 logs/
 _claude_tmp/
 *.tgz

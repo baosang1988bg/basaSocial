@@ -135,7 +135,16 @@ function mergeBookRecord(analyzedBook, trackerEntry, baseDir) {
   if (dossierExists && !checklist.dossierWritten) {
     checklist.dossierWritten = true;
   }
-  const episodes = Array.isArray(entry.episodes) ? entry.episodes : [];
+  const episodes = (Array.isArray(entry.episodes) ? entry.episodes : []).map((ep) => {
+    const rDir = path.join(baseDir, 'renders', analyzedBook.id, ep.id);
+    return {
+      ...ep,
+      music: ep.music || (analyzedBook.pillarId === 'su-viet' ? 'epic' : analyzedBook.pillarId === 'dan-gian' ? 'playful' : 'chill'),
+      hasScene: fs.existsSync(path.join(rDir, 'scene', 'index.html')),
+      hasMp4: fs.existsSync(path.join(rDir, 'out.mp4')),
+      hasPreview: fs.existsSync(path.join(rDir, 'preview.jpg')),
+    };
+  });
   const status = entry.status || 'todo';
   const phase = entry.phase || analyzedBook.recommendedPhase;
   const targetVideos = Number.isFinite(entry.targetVideos) ? entry.targetVideos : analyzedBook.targetVideos;
@@ -401,6 +410,7 @@ export function addEpisode(bookId, epInput = {}, baseDir = getBooksDir()) {
     durationS: Number(epInput.durationS) || VIDEO_FORMULAS[formula].durationS,
     template: epInput.template || existing.template,
     voice: epInput.voice || existing.voice,
+    music: epInput.music || (existing.pillarId === 'su-viet' ? 'epic' : existing.pillarId === 'dan-gian' ? 'playful' : 'chill'),
     hook: String(epInput.hook || '').trim(),
     script: String(epInput.script || '').trim(),
     quoteCard: String(epInput.quoteCard || '').trim(),
@@ -451,7 +461,7 @@ export function updateEpisode(bookId, epId, patch = {}, baseDir = getBooksDir())
   const ep = { ...entry.episodes[idx] };
   const prevStatus = ep.status;
 
-  for (const field of ['title', 'hook', 'script', 'quoteCard', 'cta', 'template', 'voice', 'lumreelsJobId', 'exportPath']) {
+  for (const field of ['title', 'hook', 'script', 'quoteCard', 'cta', 'template', 'voice', 'music', 'lumreelsJobId', 'exportPath']) {
     if (typeof patch[field] === 'string') ep[field] = patch[field];
   }
   if (patch.formula && VIDEO_FORMULAS[patch.formula]) ep.formula = patch.formula;

@@ -1,0 +1,702 @@
+// Bộ sinh cảnh hoạt hình 9:16 chuẩn LumReels + gọi render MP4 & preview.jpg thật.
+// Zero-dependency (Node >= 20). Tương thích 100% VideoScene.define (seek theo giây t).
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+export const REPO_ROOT = path.resolve(HERE, '..');
+export const LUMREELS_DIR = path.join(REPO_ROOT, 'lumreels');
+
+export const STUDIO_TEMPLATES = [
+  {
+    id: '011',
+    name: 'Giấy cắt dán (011)',
+    desc: 'Sổ tay kẻ dòng ấm áp, nhãn nổi bật — hợp Phong tục, Xử thế, Tùy bút',
+    palette: {
+      bg: '#F3ECDD',
+      grid: '#D8DCE3',
+      margin: '#E59A9A',
+      primary: '#26315C',
+      accent: '#D9483B',
+      gold: '#E3B94A',
+      teal: '#2E9B8A',
+      card: '#FFFFFF',
+      text: '#1F2438',
+      muted: '#5A6178',
+      dark: false,
+    },
+  },
+  {
+    id: '006',
+    name: 'Sử cổ giấy da (006)',
+    desc: 'Tông giấy cổ & dấu sáp đỏ trang trọng — hợp Sử Việt, Dã sử, Binh pháp',
+    palette: {
+      bg: '#EFE4CC',
+      grid: '#DFD0B2',
+      margin: '#B93829',
+      primary: '#3B2314',
+      accent: '#A8261B',
+      gold: '#C8922A',
+      teal: '#2D6A5B',
+      card: '#FAF4E6',
+      text: '#2B1B10',
+      muted: '#6E5540',
+      dark: false,
+    },
+  },
+  {
+    id: '004',
+    name: 'Hồ sơ bí ẩn (004)',
+    desc: 'Nền tối điện ảnh, điểm nhấn vàng hổ phách — hợp Kinh điển, Trinh thám',
+    palette: {
+      bg: '#121520',
+      grid: '#1E2436',
+      margin: '#F59E0B',
+      primary: '#F59E0B',
+      accent: '#EF4444',
+      gold: '#FBBF24',
+      teal: '#34D399',
+      card: '#1C2233',
+      text: '#F3F4F6',
+      muted: '#9CA3AF',
+      dark: true,
+    },
+  },
+  {
+    id: '110',
+    name: 'Sân khấu dân gian (110)',
+    desc: 'Sắc đỏ son & vàng nghệ sống động — hợp Cổ tích, Thần thoại, Tiếu lâm',
+    palette: {
+      bg: '#FDF3E3',
+      grid: '#F2DFC2',
+      margin: '#C63D2F',
+      primary: '#7A1C1C',
+      accent: '#D9532F',
+      gold: '#E6A82E',
+      teal: '#247BA0',
+      card: '#FFFDF8',
+      text: '#2C1810',
+      muted: '#7B5A49',
+      dark: false,
+    },
+  },
+];
+
+export const STUDIO_MUSIC = [
+  { id: 'chill', name: 'Chill (lofi ấm, nhẹ nhàng)' },
+  { id: 'epic', name: 'Epic (điện ảnh, sử thi)' },
+  { id: 'piano', name: 'Piano (cảm hứng, sâu lắng)' },
+  { id: 'tense', name: 'Tense (kịch tính, bí ẩn)' },
+  { id: 'playful', name: 'Playful (vui tươi, dân gian)' },
+  { id: 'upbeat', name: 'Upbeat (năng động, hiện đại)' },
+  { id: 'none', name: 'Không nhạc nền' },
+];
+
+export const STUDIO_VOICES = [
+  { id: 'edge:vi-VN-HoaiMyNeural', name: 'Hoài My — Nữ Bắc (chạy ngay trên Mac/Win)' },
+  { id: 'edge:vi-VN-NamMinhNeural', name: 'Nam Minh — Nam Bắc (chạy ngay trên Mac/Win)' },
+  { id: 'Trúc Ly', name: 'Trúc Ly (VieNeu — máy Windows)' },
+  { id: 'Thiện Minh', name: 'Thiện Minh (VieNeu — máy Windows)' },
+  { id: 'Hải Đăng', name: 'Hải Đăng (VieNeu — máy Windows)' },
+  { id: 'none', name: 'Không lời đọc (chỉ nhạc + chữ)' },
+];
+
+export function resolveVoiceForHost(voice) {
+  const v = String(voice || '').trim();
+  if (!v || v === 'auto') return 'edge:vi-VN-HoaiMyNeural';
+  if (v === 'none') return 'none';
+  if (v.startsWith('edge:') || v.startsWith('vc-')) return v;
+  // Trên macOS không có VieNeu thì map mượt sang edge-tts tiếng Việt đúng giới tính để render chạy ngay
+  if (process.platform === 'darwin') {
+    if (/trúc ly|nữ|my/i.test(v)) return 'edge:vi-VN-HoaiMyNeural';
+    return 'edge:vi-VN-NamMinhNeural';
+  }
+  return v;
+}
+
+export function splitSentences(text, maxChars = 95) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return [];
+  const rawParts = clean.split(/(?<=[.!?…;])\s+/).map((s) => s.trim()).filter(Boolean);
+  const out = [];
+  for (const part of rawParts) {
+    if (part.length <= maxChars) {
+      out.push(part);
+    } else {
+      const clauses = part.split(/(?<=,|:|—|-)\s+/);
+      let buf = '';
+      for (const c of clauses) {
+        if (buf && (buf + ' ' + c).length > maxChars) {
+          out.push(buf.trim());
+          buf = c;
+        } else {
+          buf = buf ? `${buf} ${c}` : c;
+        }
+      }
+      if (buf.trim()) out.push(buf.trim());
+    }
+  }
+  return out.slice(0, 6);
+}
+
+export function buildTimelinePlan(book, episode) {
+  const durationS = Math.max(15, Math.min(90, Number(episode.durationS) || 35));
+  const hook = String(episode.hook || episode.title || '').trim();
+  const bodyLines = splitSentences(episode.script || book.description || 'Khám phá những điểm hay đắt giá nhất trong cuốn sách này.');
+  const quote = String(episode.quoteCard || `${book.title} — ${book.author || ''}`).trim();
+  const cta = String(episode.cta || `Lưu lại để đọc "${book.title}" nhé!`).trim();
+
+  // Phân chia 4 đoạn thời gian rõ ràng: Hook | Thân (1..N thẻ) | Quote Card | CTA Kết
+  const hookEnd = Math.min(5.2, Math.max(3.6, durationS * 0.14));
+  const ctaDur = Math.min(5.2, Math.max(4.0, durationS * 0.14));
+  const quoteDur = Math.min(6.0, Math.max(4.5, durationS * 0.16));
+  const ctaStart = durationS - ctaDur;
+  const quoteStart = ctaStart - quoteDur;
+  const bodyStart = hookEnd;
+  const bodySpan = Math.max(4, quoteStart - bodyStart);
+
+  const cards = (bodyLines.length ? bodyLines : ['Một điểm hay đáng suy ngẫm trong tác phẩm này.']).map((text, idx, arr) => {
+    const step = bodySpan / arr.length;
+    return {
+      index: idx + 1,
+      text,
+      t0: Number((bodyStart + idx * step).toFixed(2)),
+      t1: Number((bodyStart + (idx + 1) * step).toFixed(2)),
+    };
+  });
+
+  // Xây danh sách lời đọc audio.json không chồng câu
+  const voiceLines = [];
+  voiceLines.push({ t: 0.35, text: hook });
+  for (const c of cards) {
+    voiceLines.push({ t: Number((c.t0 + 0.15).toFixed(2)), text: c.text });
+  }
+  voiceLines.push({ t: Number((quoteStart + 0.25).toFixed(2)), text: quote });
+  voiceLines.push({ t: Number((ctaStart + 0.25).toFixed(2)), text: cta });
+
+  return {
+    durationS,
+    hook: { text: hook, t0: 0, t1: Number(hookEnd.toFixed(2)) },
+    cards,
+    quote: { text: quote, t0: Number(quoteStart.toFixed(2)), t1: Number(ctaStart.toFixed(2)) },
+    cta: { text: cta, t0: Number(ctaStart.toFixed(2)), t1: durationS },
+    voiceLines,
+  };
+}
+
+export function buildAudioJson(book, episode, timeline, { music, voice } = {}) {
+  const chosenMusic = music || episode.music || (book.pillarId === 'su-viet' ? 'epic' : book.pillarId === 'dan-gian' ? 'playful' : 'chill');
+  const chosenVoice = resolveVoiceForHost(voice || episode.voice);
+
+  const sfx = [
+    { t: 0.1, name: 'paper', gain: -9 },
+    { t: Number(timeline.hook.t1.toFixed(2)), name: 'swipe', gain: -10 },
+    ...timeline.cards.map((c) => ({ t: Number((c.t0 + 0.05).toFixed(2)), name: 'pop', gain: -10 })),
+    { t: Number((timeline.quote.t0 + 0.05).toFixed(2)), name: 'stamp', gain: -6 },
+    { t: Number((timeline.cta.t0 + 0.1).toFixed(2)), name: 'success', gain: -9 },
+  ];
+
+  const audio = {
+    music: chosenMusic === 'none' ? { style: 'none' } : { style: chosenMusic, gain: -11, seed: 21 },
+    sfx,
+  };
+  if (chosenVoice !== 'none') {
+    audio.voice = {
+      speaker: chosenVoice,
+      lines: timeline.voiceLines,
+    };
+  }
+  return audio;
+}
+
+export function buildSceneHtml(book, episode, timeline) {
+  const tplId = episode.template || book.template || '011';
+  const tpl = STUDIO_TEMPLATES.find((t) => t.id === tplId) || STUDIO_TEMPLATES[0];
+  const p = tpl.palette;
+
+  const sceneData = {
+    duration: timeline.durationS,
+    fps: 30,
+    bookTitle: book.title,
+    bookAuthor: book.author || 'Khuyết danh',
+    pillar: book.pillarShort || book.pillarName || 'Sách Hay',
+    epNumber: episode.number || 1,
+    epTitle: episode.title,
+    formula: episode.formula || 'A',
+    palette: p,
+    timeline,
+  };
+
+  const jsonSafe = JSON.stringify(sceneData).replace(/</g, '\\u003c');
+
+  return `<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 1080px; height: 1920px; overflow: hidden;
+    background: ${p.bg};
+    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: ${p.text};
+  }
+  #root {
+    position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    background:
+      linear-gradient(90deg, transparent 84px, ${p.margin}44 84px, ${p.margin}44 88px, transparent 88px),
+      repeating-linear-gradient(180deg, transparent 0 64px, ${p.grid}55 64px 66px),
+      ${p.bg};
+  }
+  .frame-border {
+    position: absolute; inset: 34px; border: 3px solid ${p.primary}22; border-radius: 36px; pointer-events: none;
+  }
+  .top-bar {
+    position: absolute; top: 82px; left: 72px; right: 72px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: ${p.primary}; color: ${p.dark ? '#11131A' : '#FFFDF8'};
+    padding: 16px 32px; border-radius: 999px; font-weight: 800; font-size: 32px;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    box-shadow: 0 12px 24px rgba(0,0,0,0.16);
+  }
+  .ep-tag {
+    background: ${p.gold}; color: #1E1910;
+    padding: 14px 28px; border-radius: 999px; font-weight: 900; font-size: 30px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.12);
+  }
+  .book-header {
+    position: absolute; top: 190px; left: 72px; right: 72px;
+    background: ${p.card}; border: 4px solid ${p.primary}; border-radius: 32px;
+    padding: 36px 42px;
+    box-shadow: 0 16px 0 ${p.primary}22, 0 26px 40px rgba(0,0,0,0.12);
+  }
+  .book-kicker {
+    font-size: 28px; font-weight: 800; color: ${p.accent}; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .book-title {
+    margin: 10px 0 6px; font-family: 'Playfair Display', Georgia, serif;
+    font-size: 58px; font-weight: 900; line-height: 1.15; color: ${p.dark ? '#FFFFFF' : p.primary};
+  }
+  .book-author {
+    font-size: 30px; font-weight: 600; color: ${p.muted};
+  }
+  .stage {
+    position: absolute; top: 530px; left: 72px; right: 72px; height: 930px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .stage-layer {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; opacity: 0;
+    will-change: transform, opacity;
+  }
+  .hook-card {
+    width: 100%; background: ${p.accent}; color: #FFFFFF;
+    border-radius: 40px; padding: 64px 56px;
+    box-shadow: 0 22px 0 ${p.primary}33, 0 34px 54px rgba(0,0,0,0.22);
+    text-align: center;
+  }
+  .hook-badge {
+    display: inline-block; background: ${p.gold}; color: #1E1910;
+    font-size: 30px; font-weight: 900; padding: 12px 30px; border-radius: 999px;
+    margin-bottom: 34px; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .hook-text {
+    font-size: 56px; font-weight: 800; line-height: 1.32;
+  }
+  .story-card {
+    width: 100%; background: ${p.card}; border: 5px solid ${p.teal};
+    border-radius: 38px; padding: 56px 52px;
+    box-shadow: 0 20px 0 ${p.teal}28, 0 30px 48px rgba(0,0,0,0.14);
+  }
+  .story-step {
+    display: inline-flex; align-items: center; gap: 14px;
+    font-size: 30px; font-weight: 900; color: ${p.teal}; margin-bottom: 28px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .story-step-dot {
+    width: 48px; height: 48px; border-radius: 50%; background: ${p.teal}; color: #fff;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 28px;
+  }
+  .story-text {
+    font-size: 50px; font-weight: 700; line-height: 1.42; color: ${p.text};
+  }
+  .quote-card {
+    width: 100%; background: ${p.dark ? '#1F263B' : p.primary}; color: #FFFDF8;
+    border: 6px solid ${p.gold}; border-radius: 42px; padding: 66px 56px;
+    box-shadow: 0 24px 0 ${p.gold}44, 0 36px 56px rgba(0,0,0,0.25);
+    text-align: center;
+  }
+  .quote-mark {
+    font-family: 'Playfair Display', serif; font-size: 130px; line-height: 0.65;
+    color: ${p.gold}; margin-bottom: 20px;
+  }
+  .quote-text {
+    font-family: 'Playfair Display', Georgia, serif; font-size: 54px; font-weight: 800;
+    line-height: 1.35; color: #FFFDF8;
+  }
+  .quote-src {
+    margin-top: 34px; font-size: 30px; font-weight: 700; color: ${p.gold};
+  }
+  .cta-card {
+    width: 100%; background: ${p.card}; border: 6px solid ${p.accent};
+    border-radius: 40px; padding: 62px 54px; text-align: center;
+    box-shadow: 0 22px 0 ${p.accent}33, 0 32px 50px rgba(0,0,0,0.18);
+  }
+  .cta-pill {
+    display: inline-block; background: ${p.accent}; color: #fff;
+    font-size: 32px; font-weight: 900; padding: 14px 36px; border-radius: 999px;
+    margin-bottom: 32px; text-transform: uppercase;
+  }
+  .cta-text {
+    font-size: 50px; font-weight: 800; line-height: 1.36; color: ${p.text};
+  }
+  .cta-sub {
+    margin-top: 30px; font-size: 32px; font-weight: 700; color: ${p.teal};
+  }
+  .progress-wrap {
+    position: absolute; left: 72px; right: 72px; bottom: 132px;
+  }
+  .subtitle-bar {
+    background: rgba(18, 21, 32, 0.86); color: #FFFFFF; border-radius: 22px;
+    padding: 22px 30px; font-size: 34px; font-weight: 700; line-height: 1.35;
+    text-align: center; margin-bottom: 26px; min-height: 92px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pbar-track {
+    height: 14px; background: ${p.primary}26; border-radius: 999px; overflow: hidden;
+  }
+  .pbar-fill {
+    height: 100%; width: 0%; background: linear-gradient(90deg, ${p.accent}, ${p.gold});
+    border-radius: 999px;
+  }
+  .footer-brand {
+    position: absolute; left: 72px; right: 72px; bottom: 62px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 28px; font-weight: 800; color: ${p.muted};
+  }
+  .book-icon {
+    position: absolute; right: 64px; top: 472px; width: 120px; height: 120px; opacity: 0.92;
+  }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="${timeline.durationS}" data-fps="30" data-width="1080" data-height="1920">
+  <div class="frame-border"></div>
+
+  <div class="top-bar" id="topBar">
+    <div class="pill" id="pillarPill"></div>
+    <div class="ep-tag" id="epTag"></div>
+  </div>
+
+  <div class="book-header" id="bookHeader">
+    <div class="book-kicker">Cái hay trong sách</div>
+    <div class="book-title" id="bookTitle"></div>
+    <div class="book-author" id="bookAuthor"></div>
+  </div>
+
+  <svg class="book-icon" id="bookIcon" viewBox="0 0 120 120" fill="none">
+    <rect x="16" y="16" width="88" height="92" rx="14" fill="${p.gold}" stroke="${p.primary}" stroke-width="5"/>
+    <rect x="26" y="16" width="14" height="92" fill="${p.accent}"/>
+    <line x1="50" y1="42" x2="88" y2="42" stroke="${p.primary}" stroke-width="6" stroke-linecap="round"/>
+    <line x1="50" y1="60" x2="84" y2="60" stroke="${p.primary}" stroke-width="6" stroke-linecap="round"/>
+    <line x1="50" y1="78" x2="74" y2="78" stroke="${p.primary}" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+
+  <div class="stage" id="stage"></div>
+
+  <div class="progress-wrap">
+    <div class="subtitle-bar" id="subtitleBar"></div>
+    <div class="pbar-track"><div class="pbar-fill" id="pbarFill"></div></div>
+  </div>
+
+  <div class="footer-brand">
+    <span>MỖI NGÀY 1 TRANG SÁCH</span>
+    <span id="timeLabel">0.0s / ${timeline.durationS}s</span>
+  </div>
+</div>
+
+<script>
+(function () {
+  const DATA = ${jsonSafe};
+  const { clamp, ease, lerp } = VideoScene;
+  const oc = ease.outCubic;
+  const ob = ease.outBack;
+  let layers = [];
+
+  function escHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function setup() {
+    document.getElementById('pillarPill').textContent = '📚 ' + DATA.pillar;
+    document.getElementById('epTag').textContent = 'TẬP #' + DATA.epNumber;
+    document.getElementById('bookTitle').textContent = DATA.bookTitle;
+    document.getElementById('bookAuthor').textContent = 'Tác giả: ' + DATA.bookAuthor + ' · ' + DATA.epTitle;
+
+    const stage = document.getElementById('stage');
+    stage.innerHTML = '';
+    layers = [];
+
+    // 1. Hook layer
+    const hookEl = document.createElement('div');
+    hookEl.className = 'stage-layer';
+    hookEl.innerHTML = '<div class="hook-card"><div class="hook-badge">⚡ ĐIỂM HAY ĐÁNG CHÚ Ý</div><div class="hook-text">' + escHtml(DATA.timeline.hook.text) + '</div></div>';
+    stage.appendChild(hookEl);
+    layers.push({ el: hookEl, t0: DATA.timeline.hook.t0, t1: DATA.timeline.hook.t1, text: DATA.timeline.hook.text, kind: 'hook' });
+
+    // 2. Story cards
+    const totalCards = DATA.timeline.cards.length;
+    for (const c of DATA.timeline.cards) {
+      const cardEl = document.createElement('div');
+      cardEl.className = 'stage-layer';
+      cardEl.innerHTML =
+        '<div class="story-card">' +
+        '<div class="story-step"><span class="story-step-dot">' + c.index + '</span> Ý HAY ' + c.index + ' / ' + totalCards + '</div>' +
+        '<div class="story-text">' + escHtml(c.text) + '</div>' +
+        '</div>';
+      stage.appendChild(cardEl);
+      layers.push({ el: cardEl, t0: c.t0, t1: c.t1, text: c.text, kind: 'card' });
+    }
+
+    // 3. Quote Card
+    const qEl = document.createElement('div');
+    qEl.className = 'stage-layer';
+    qEl.innerHTML =
+      '<div class="quote-card">' +
+      '<div class="quote-mark">“</div>' +
+      '<div class="quote-text">' + escHtml(DATA.timeline.quote.text) + '</div>' +
+      '<div class="quote-src">— ' + escHtml(DATA.bookTitle) + ' (' + escHtml(DATA.bookAuthor) + ')</div>' +
+      '</div>';
+    stage.appendChild(qEl);
+    layers.push({ el: qEl, t0: DATA.timeline.quote.t0, t1: DATA.timeline.quote.t1, text: DATA.timeline.quote.text, kind: 'quote' });
+
+    // 4. CTA Card
+    const ctaEl = document.createElement('div');
+    ctaEl.className = 'stage-layer';
+    ctaEl.innerHTML =
+      '<div class="cta-card">' +
+      '<div class="cta-pill">🔖 LƯU LẠI ĐỂ ĐỌC</div>' +
+      '<div class="cta-text">' + escHtml(DATA.timeline.cta.text) + '</div>' +
+      '<div class="cta-sub">Theo dõi kênh để xem cuốn sách tiếp theo!</div>' +
+      '</div>';
+    stage.appendChild(ctaEl);
+    layers.push({ el: ctaEl, t0: DATA.timeline.cta.t0, t1: DATA.timeline.cta.t1 + 0.5, text: DATA.timeline.cta.text, kind: 'cta' });
+  }
+
+  function render(t) {
+    const dur = DATA.duration;
+    const pct = clamp(t / dur, 0, 1);
+
+    // Header entrance
+    const kh = oc(clamp(t / 0.45, 0, 1));
+    const header = document.getElementById('bookHeader');
+    header.style.opacity = kh.toFixed(3);
+    header.style.transform = 'translateY(' + lerp(-40, 0, kh).toFixed(1) + 'px)';
+
+    // Floating book icon
+    const icon = document.getElementById('bookIcon');
+    const bob = Math.sin(t * 2.4) * 9;
+    const rot = Math.sin(t * 1.6) * 4;
+    icon.style.transform = 'translateY(' + bob.toFixed(1) + 'px) rotate(' + rot.toFixed(1) + 'deg)';
+
+    // Active layer animation
+    let activeText = DATA.timeline.hook.text;
+    for (const L of layers) {
+      const inRange = t >= L.t0 - 0.05 && t < L.t1;
+      if (!inRange) {
+        L.el.style.opacity = '0';
+        L.el.style.pointerEvents = 'none';
+        continue;
+      }
+      activeText = L.text;
+      const enter = ob(clamp((t - L.t0) / 0.42, 0, 1));
+      const exit = L.kind === 'cta' ? 0 : oc(clamp((t - (L.t1 - 0.28)) / 0.28, 0, 1));
+      const alpha = clamp(enter, 0, 1) * (1 - exit);
+      const y = lerp(65, 0, clamp(enter, 0, 1)) - exit * 45;
+      const sc = lerp(0.92, 1, clamp(enter, 0, 1)) * (1 - exit * 0.04);
+      L.el.style.opacity = alpha.toFixed(3);
+      L.el.style.transform = 'translateY(' + y.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
+    }
+
+    document.getElementById('subtitleBar').textContent = activeText;
+    document.getElementById('pbarFill').style.width = (pct * 100).toFixed(2) + '%';
+    document.getElementById('timeLabel').textContent = t.toFixed(1) + 's / ' + dur + 's';
+  }
+
+  VideoScene.define({
+    duration: DATA.duration,
+    fps: DATA.fps,
+    width: 1080,
+    height: 1920,
+    setup,
+    render,
+  });
+})();
+</script>
+</body>
+</html>
+`;
+}
+
+export function episodeSceneDir(baseDir, bookId, epId) {
+  return path.join(baseDir, 'renders', bookId, epId);
+}
+
+export function generateEpisodeSceneFiles({ baseDir, book, episode, music, voice }) {
+  const dir = episodeSceneDir(baseDir, book.id, episode.id);
+  const sceneDir = path.join(dir, 'scene');
+  fs.mkdirSync(sceneDir, { recursive: true });
+
+  const timeline = buildTimelinePlan(book, episode);
+  const html = buildSceneHtml(book, episode, timeline);
+  const audioJson = buildAudioJson(book, episode, timeline, { music, voice });
+
+  fs.writeFileSync(path.join(sceneDir, 'index.html'), html, 'utf8');
+  fs.writeFileSync(path.join(sceneDir, 'audio.json'), JSON.stringify(audioJson, null, 2) + '\n', 'utf8');
+  fs.writeFileSync(
+    path.join(dir, 'brief.json'),
+    JSON.stringify(
+      {
+        bookId: book.id,
+        bookTitle: book.title,
+        episodeId: episode.id,
+        episodeTitle: episode.title,
+        template: episode.template || book.template || '011',
+        durationS: timeline.durationS,
+        generatedAt: new Date().toISOString(),
+      },
+      null,
+      2,
+    ) + '\n',
+    'utf8',
+  );
+
+  return { dir, sceneDir, timeline, audioJson };
+}
+
+function runCmd(cmd, args, { cwd, onLine } = {}) {
+  return new Promise((resolve, reject) => {
+    const proc = spawn(cmd, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+    let stdout = '';
+    let stderr = '';
+    const emit = (chunk, isErr) => {
+      const text = chunk.toString();
+      if (isErr) stderr += text;
+      else stdout += text;
+      if (onLine) {
+        for (const line of text.split(/\r?\n/)) {
+          if (line.trim()) onLine(line.trim());
+        }
+      }
+    };
+    proc.stdout.on('data', (c) => emit(c, false));
+    proc.stderr.on('data', (c) => emit(c, true));
+    proc.on('error', reject);
+    proc.on('close', (code) => {
+      if (code === 0) resolve({ stdout, stderr });
+      else reject(new Error(`Lệnh thoát mã ${code}: ${(stderr || stdout).slice(-400)}`));
+    });
+  });
+}
+
+// Chạy render thật bằng LumReels (tạo job -> chép scene + audio -> render MP4 + preview.jpg)
+export async function renderWithLumReels({
+  baseDir,
+  book,
+  episode,
+  quality = 'draft',
+  music,
+  voice,
+  onProgress,
+}) {
+  const log = (msg, pct) => onProgress?.({ msg, pct });
+
+  if (!fs.existsSync(path.join(LUMREELS_DIR, 'cli.mjs'))) {
+    throw new Error('Không tìm thấy lumreels/cli.mjs trong workspace.');
+  }
+
+  log('1/4 Đang tạo scene hoạt hình 9:16 & kịch bản âm thanh...', 10);
+  const { dir, sceneDir, timeline, audioJson } = generateEpisodeSceneFiles({ baseDir, book, episode, music, voice });
+
+  const tpl = episode.template || book.template || '011';
+  const musicStyle = audioJson.music?.style || 'none';
+  const voiceSpeaker = audioJson.voice?.speaker || 'none';
+
+  log(`2/4 Đang khởi tạo job LumReels (mẫu ${tpl}, ${timeline.durationS}s)...`, 25);
+  const makeArgs = [
+    'cli.mjs',
+    'make',
+    '--template', tpl,
+    '--content', `${book.title} — ${episode.title}`,
+    '--duration', String(timeline.durationS),
+    '--mode', 'manual',
+    '--music', musicStyle,
+    '--voice', voiceSpeaker,
+    '--json',
+  ];
+  const makeRes = await runCmd(process.execPath, makeArgs, { cwd: LUMREELS_DIR });
+  const jsonMatch = makeRes.stdout.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) throw new Error('Không đọc được jobId từ lumreels make');
+  const made = JSON.parse(jsonMatch[0]);
+  const jobId = made.id || made.job?.id;
+  if (!jobId) throw new Error('LumReels không trả về jobId');
+
+  const jobDir = path.join(LUMREELS_DIR, 'jobs', jobId);
+  const jobSceneDir = path.join(jobDir, 'scene');
+  fs.mkdirSync(jobSceneDir, { recursive: true });
+
+  // Chép scene/index.html, scene/audio.json và brief.json vào job của LumReels
+  fs.copyFileSync(path.join(sceneDir, 'index.html'), path.join(jobSceneDir, 'index.html'));
+  fs.copyFileSync(path.join(sceneDir, 'audio.json'), path.join(jobSceneDir, 'audio.json'));
+  fs.copyFileSync(path.join(dir, 'brief.json'), path.join(jobDir, 'brief.json'));
+
+  // Cập nhật job.json đảm bảo audio.voice bật nếu có lời đọc
+  const jobJsonPath = path.join(jobDir, 'job.json');
+  if (fs.existsSync(jobJsonPath)) {
+    const jobCfg = JSON.parse(fs.readFileSync(jobJsonPath, 'utf8'));
+    jobCfg.audio = {
+      music: musicStyle,
+      voice: voiceSpeaker === 'none' ? 'none' : voiceSpeaker,
+      sfx: true,
+    };
+    fs.writeFileSync(jobJsonPath, JSON.stringify(jobCfg, null, 2) + '\n', 'utf8');
+  }
+
+  log(`3/4 Đang dựng video MP4 + trộn giọng đọc & nhạc nền (job ${jobId})...`, 45);
+  const qFlag = ['draft', 'looks', 'delivery'].includes(quality) ? quality : 'draft';
+  await runCmd(process.execPath, ['cli.mjs', 'render', jobId, '--quality', qFlag], {
+    cwd: LUMREELS_DIR,
+    onLine: (line) => log(line, 68),
+  });
+
+  log('4/4 Đang lưu file MP4 & ảnh lưới 16 khung hình vào Book Studio...', 90);
+  const srcMp4 = path.join(jobDir, 'out.mp4');
+  const srcPreview = path.join(jobDir, 'preview.jpg');
+  const destMp4 = path.join(dir, 'out.mp4');
+  const destPreview = path.join(dir, 'preview.jpg');
+
+  if (!fs.existsSync(srcMp4)) {
+    throw new Error(`Render hoàn tất nhưng không tìm thấy ${srcMp4}`);
+  }
+  fs.copyFileSync(srcMp4, destMp4);
+  if (fs.existsSync(srcPreview)) {
+    fs.copyFileSync(srcPreview, destPreview);
+  }
+
+  log('✅ Hoàn tất render MP4!', 100);
+  return {
+    jobId,
+    mp4Path: destMp4,
+    previewPath: fs.existsSync(destPreview) ? destPreview : null,
+    durationS: timeline.durationS,
+  };
+}

@@ -32,6 +32,17 @@ before(async () => {
   server = createBookStudioServer({
     baseDir: tmpDir,
     syncImpl: async () => ({ total: 150, prevCount: 150, delta: 0, syncedAt: new Date().toISOString() }),
+    renderImpl: async ({ baseDir, book, episode, onProgress }) => {
+      onProgress?.({ msg: 'Đang dựng thử trong test...', pct: 60 });
+      const outDir = path.join(baseDir, 'renders', book.id, episode.id);
+      fs.mkdirSync(outDir, { recursive: true });
+      const mp4Path = path.join(outDir, 'out.mp4');
+      const previewPath = path.join(outDir, 'preview.jpg');
+      fs.writeFileSync(mp4Path, Buffer.from('00000018667479706d703432000000006d70343269736f6d', 'hex'));
+      fs.writeFileSync(previewPath, Buffer.from('ffd8ffe000104a46494600010101004800480000ffd9', 'hex'));
+      onProgress?.({ msg: 'Xong!', pct: 100 });
+      return { jobId: 'test-job-01', mp4Path, previewPath, durationS: episode.durationS || 35 };
+    },
   });
   await new Promise((r) => server.listen(port, '127.0.0.1', r));
 });
@@ -139,4 +150,60 @@ test('4. Nhật ký cập nhật, đồng bộ catalog và bảo vệ Origin ngo
   // Chặn Origin lạ (CSRF guard)
   const blocked = await api('GET', '/api/overview', undefined, { origin: 'https://evil.example' });
   assert.equal(blocked.status, 403);
+});
+
+test('5. Studio API: options, sinh live scene 9:16, runtime LumReels, render MP4 + HTTP Range và preview.jpg', async () => {
+  const opts = await api('GET', '/api/studio/options');
+  assert.equal(opts.status, 200);
+  assert.ok(opts.body.templates.length >= 4);
+  assert.ok(opts.body.voices.length >= 4);
+  assert.ok(opts.body.music.length >= 4);
+
+  const detail = await api('GET', '/api/books/viet-nam-phong-tuc');
+  const ep = detail.body.episodes[0];
+  assert.ok(ep);
+
+  // Sinh live scene tức thì
+  const sc = await api('POST', `/api/books/viet-nam-phong-tuc/episodes/${ep.id}/scene`, {
+    template: '011',
+    music: 'chill',
+    durationS: 35,
+  });
+  assert.equal(sc.status, 200);
+  assert.equal(sc.body.ok, true);
+  assert.ok(sc.body.timeline.cards.length >= 1);
+
+  // Tải scene HTML và runtime LumReels
+  const htmlRes = await fetch(base + sc.body.sceneUrl);
+  assert.equal(htmlRes.status, 200);
+  const html = await htmlRes.text();
+  assert.ok(html.includes('VideoScene.define'));
+  assert.ok(html.includes('Việt Nam Phong Tục'));
+
+  const rtRes = await fetch(base + `/api/books/viet-nam-phong-tuc/episodes/${ep.id}/scene/lib/runtime/scene.js`);
+  assert.equal(rtRes.status, 200);
+
+  // Chạy render MP4 bất đồng bộ & chờ done
+  const ren = await api('POST', `/api/books/viet-nam-phong-tuc/episodes/${ep.id}/render`, { quality: 'draft' });
+  assert.equal(ren.status, 202);
+
+  let job;
+  for (let i = 0; i < 30; i++) {
+    const jr = await api('GET', `/api/render-jobs/${ep.id}`);
+    job = jr.body;
+    if (job.state === 'done' || job.state === 'error') break;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  assert.equal(job.state, 'done');
+  assert.equal(job.jobId, 'test-job-01');
+
+  // Kiểm tra stream MP4 có hỗ trợ Range 206 và preview.jpg
+  const rangeRes = await fetch(base + `/api/books/viet-nam-phong-tuc/episodes/${ep.id}/media/mp4`, {
+    headers: { range: 'bytes=0-7' },
+  });
+  assert.equal(rangeRes.status, 206);
+  assert.equal((await rangeRes.arrayBuffer()).byteLength, 8);
+
+  const prevRes = await fetch(base + `/api/books/viet-nam-phong-tuc/episodes/${ep.id}/media/preview.jpg`);
+  assert.equal(prevRes.status, 200);
 });
