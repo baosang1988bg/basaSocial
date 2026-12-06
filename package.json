@@ -17,8 +17,12 @@
     "install:claude:dry": "node scripts/install.mjs --dry-run",
     "uninstall:claude": "node scripts/install.mjs --uninstall",
     "resume": "node scripts/resume-with-agy.mjs",
+    "books:sync": "node scripts/books-sync.mjs",
+    "books:studio": "node book-studio/server.mjs",
     "test": "node --test test/e2e.test.mjs",
     "test:web": "node --test test/web.e2e.test.mjs",
+    "test:books": "node --test test/books.unit.test.mjs test/books.api.test.mjs",
+    "test:books:web": "node --test test/books.web.e2e.test.mjs",
     "test:all": "node --test test/e2e.test.mjs test/web.e2e.test.mjs"
   }
 }

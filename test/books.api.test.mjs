@@ -1,0 +1,142 @@
+// Integration test cho toàn bộ HTTP API của Book Studio (book-studio/server.mjs).
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createBookStudioServer } from '../book-studio/server.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const REAL_BOOKS_DIR = path.join(ROOT, 'books');
+
+let tmpDir;
+let server;
+let base;
+
+async function api(method, p, body, extraHeaders = {}) {
+  const r = await fetch(base + p, {
+    method,
+    headers: { 'content-type': 'application/json', ...extraHeaders },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  return { status: r.status, body: await r.json() };
+}
+
+before(async () => {
+  tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'basa-books-api-'));
+  fs.cpSync(REAL_BOOKS_DIR, tmpDir, { recursive: true });
+
+  const port = 19500 + Math.floor(Math.random() * 2000);
+  base = `http://127.0.0.1:${port}`;
+  server = createBookStudioServer({
+    baseDir: tmpDir,
+    syncImpl: async () => ({ total: 150, prevCount: 150, delta: 0, syncedAt: new Date().toISOString() }),
+  });
+  await new Promise((r) => server.listen(port, '127.0.0.1', r));
+});
+
+after(async () => {
+  await new Promise((r) => server?.close(r));
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+});
+
+test('1. GET /api/overview và GET /api/plan trả về KPI chuẩn từ 150 sách', async () => {
+  const ov = await api('GET', '/api/overview');
+  assert.equal(ov.status, 200);
+  assert.equal(ov.body.kpis.totalBooks, 150);
+  assert.ok(ov.body.kpis.dossiersDone >= 3);
+  assert.ok(ov.body.kpis.episodesCreated >= 11);
+  assert.equal(ov.body.byPillar.length, 5);
+  assert.equal(ov.body.phases.length, 3);
+
+  const plan = await api('GET', '/api/plan');
+  assert.equal(plan.status, 200);
+  assert.equal(plan.body.phases[0].totalBooks, 10);
+  assert.ok(plan.body.nextActions.length > 0);
+});
+
+test('2. GET /api/books hỗ trợ tìm kiếm, lọc trụ cột/pha/trạng thái và sắp xếp', async () => {
+  const all = await api('GET', '/api/books');
+  assert.equal(all.status, 200);
+  assert.equal(all.body.total, 150);
+
+  const p1 = await api('GET', '/api/books?phase=phase-1');
+  assert.equal(p1.body.total, 10);
+
+  const search = await api('GET', '/api/books?q=S%E1%BB%91%20%C4%90%E1%BB%8F');
+  assert.ok(search.body.books.some((b) => b.id === 'so-do'));
+
+  const missing = await api('GET', '/api/books/khong-ton-tai-xyz');
+  assert.equal(missing.status, 404);
+});
+
+test('3. PATCH sách, tạo mẫu & lưu dossier, CRUD tập video và xuất brief LumReels', async () => {
+  const tpl = await api('POST', '/api/books/so-do/dossier/template', {});
+  assert.equal(tpl.status, 200);
+  assert.ok(tpl.body.template.includes('Số Đỏ'));
+
+  const saved = await api('PUT', '/api/books/so-do/dossier', {
+    content: tpl.body.template + '\nGhi chú thêm: Xuân Tóc Đỏ và nghệ thuật châm biếm.\n',
+  });
+  assert.equal(saved.status, 200);
+  assert.equal(saved.body.hasDossier, true);
+  assert.equal(saved.body.status, 'extracted');
+
+  const patched = await api('PATCH', '/api/books/so-do', {
+    notes: 'Ưu tiên kịch bản châm biếm 40s',
+    checklist: { catalogChecked: true, nuggetsSelected: true },
+  });
+  assert.equal(patched.status, 200);
+  assert.equal(patched.body.notes, 'Ưu tiên kịch bản châm biếm 40s');
+
+  const epRes = await api('POST', '/api/books/so-do/episodes', {
+    title: 'Xuân Tóc Đỏ: kịch bản phông bạt trước thời đại 90 năm',
+    formula: 'C',
+    hook: 'Bạn nghĩ văn hoá phông bạt mới có gần đây? Vũ Trọng Phụng viết từ năm 1936!',
+    script: 'Nội dung phân tích Số Đỏ cực sắc bén cho tập 1.',
+    quoteCard: 'Số Đỏ — Vũ Trọng Phụng (1936)',
+    cta: 'Bình luận nhân vật bạn ấn tượng nhất!',
+    status: 'scripted',
+  });
+  assert.equal(epRes.status, 201);
+  const epId = epRes.body.id;
+
+  const exp = await api('POST', `/api/books/so-do/episodes/${epId}/export`, {});
+  assert.equal(exp.status, 200);
+  assert.equal(exp.body.episode.status, 'exported');
+  assert.ok(fs.existsSync(exp.body.fullPath));
+
+  const patchEp = await api('PATCH', `/api/books/so-do/episodes/${epId}`, { status: 'rendered' });
+  assert.equal(patchEp.status, 200);
+  assert.equal(patchEp.body.status, 'rendered');
+
+  const eps = await api('GET', '/api/episodes?status=rendered');
+  assert.ok(eps.body.episodes.some((e) => e.id === epId));
+
+  const del = await api('DELETE', `/api/books/so-do/episodes/${epId}`);
+  assert.equal(del.status, 200);
+  assert.equal(del.body.ok, true);
+});
+
+test('4. Nhật ký cập nhật, đồng bộ catalog và bảo vệ Origin ngoài localhost', async () => {
+  const created = await api('POST', '/api/updates', {
+    type: 'milestone',
+    bookId: 'so-do',
+    message: 'Đã chạy test tích hợp API Book Studio',
+  });
+  assert.equal(created.status, 201);
+  assert.equal(created.body.bookTitle, 'Số Đỏ');
+
+  const list = await api('GET', '/api/updates');
+  assert.equal(list.status, 200);
+  assert.ok(list.body.updates.some((u) => u.id === created.body.id));
+
+  const sync = await api('POST', '/api/catalog/sync', {});
+  assert.equal(sync.status, 200);
+  assert.equal(sync.body.total, 150);
+
+  // Chặn Origin lạ (CSRF guard)
+  const blocked = await api('GET', '/api/overview', undefined, { origin: 'https://evil.example' });
+  assert.equal(blocked.status, 403);
+});
