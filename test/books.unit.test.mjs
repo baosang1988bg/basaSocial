@@ -32,6 +32,23 @@ import {
   getOverview,
 } from '../books/store.mjs';
 import { syncCatalog } from '../scripts/books-sync.mjs';
+import {
+  BUILTIN_SKETCHES,
+  pickBuiltInSketch,
+  renderBuiltInSketchSvg,
+  roughRectPaths,
+} from '../book-studio/sketch-lib.mjs';
+import {
+  VISUAL_COMBOS,
+  LAYOUT_MODES,
+  VISUAL_STYLES,
+  translateQueryForCoco,
+  searchWikimedia,
+  searchCocoMaterial,
+  saveSceneVisualAsset,
+  generateAiSketchAsset,
+  autoFillEpisodeVisuals,
+} from '../book-studio/visual-sources.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REAL_BOOKS_DIR = path.join(ROOT, 'books');
@@ -212,5 +229,103 @@ test('6. Xác thực dữ liệu thật Mốc 2: books/PLAN.md, 3 hồ sơ Pha 1
     for (const ep of detail.episodes) {
       assert.ok(ep.hook.length > 10 && ep.script.length > 50, `Kịch bản tập ${ep.id} chưa đầy đủ`);
     }
+  }
+});
+
+test('7. Kho phác thảo vẽ tay (sketch-lib) & nguồn minh hoạ (visual-sources): đủ 6 combo, 3 bố cục, 4 phong cách', async () => {
+  assert.equal(BUILTIN_SKETCHES.length, 14);
+  assert.equal(VISUAL_COMBOS.length, 6);
+  assert.equal(LAYOUT_MODES.length, 3);
+  assert.equal(VISUAL_STYLES.length, 4);
+  assert.equal(VISUAL_COMBOS[0].id, 'auto-smart');
+  assert.equal(LAYOUT_MODES[0].id, 'visual-focus');
+  assert.equal(VISUAL_STYLES[0].id, 'ink-watercolor');
+
+  // Tự khớp SVG phác thảo theo từ khoá tiếng Việt
+  assert.equal(pickBuiltInSketch('Miếng trầu là đầu câu chuyện', 'van-hoa').id, 'coi-trau');
+  assert.equal(pickBuiltInSketch('Trận Bạch Đằng chiến thuyền', 'su-viet').id, 'chien-thuyen');
+  assert.equal(pickBuiltInSketch('Bát phở Hà Nội bốc khói', 'van-hoa').id, 'bat-pho');
+  assert.equal(pickBuiltInSketch('Quote chốt', 'van-hoa', 'quote').id, 'dau-trien');
+  assert.equal(pickBuiltInSketch('Lưu lại nhé', 'van-hoa', 'cta').id, 'bong-den');
+
+  const svg = renderBuiltInSketchSvg('coi-trau');
+  assert.ok(svg.includes('<svg') && svg.includes('class="sketch-path"'));
+  assert.equal(roughRectPaths(10, 10, 200, 100, 5).length, 2);
+  assert.equal(translateQueryForCoco('miếng trầu cau'), 'betel');
+
+  // Mock fetch kiểm tra Wikimedia, CocoMaterial, AI Sketch & autoFillEpisodeVisuals (6 combo)
+  const fakeJpg = Buffer.concat([Buffer.from('ffd8ffe000104a464946', 'hex'), Buffer.alloc(600, 0xab)]);
+  const fakeSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M10 10 L90 90"/></svg>';
+  const mockFetch = async (url) => {
+    if (String(url).includes('commons.wikimedia.org')) {
+      return {
+        ok: true, status: 200,
+        json: async () => ({
+          query: {
+            pages: {
+              101: {
+                pageid: 101,
+                title: 'File:Dong Ho painting - Test.jpg',
+                imageinfo: [{ thumburl: 'https://upload.example/test.jpg', extmetadata: { LicenseShortName: { value: 'Public domain' } } }],
+              },
+            },
+          },
+        }),
+      };
+    }
+    if (String(url).includes('cocomaterial.com')) {
+      return {
+        ok: true, status: 200,
+        json: async () => ({ results: [{ id: 9, name: 'Book Sketch', tags: 'book', svgContent: fakeSvg }] }),
+      };
+    }
+    if (String(url).includes('pollinations.ai') || String(url).includes('upload.example')) {
+      return {
+        ok: true, status: 200,
+        headers: new Map([['content-type', 'image/jpeg']]),
+        arrayBuffer: async () => fakeJpg,
+      };
+    }
+    return { ok: false, status: 404 };
+  };
+
+  const wm = await searchWikimedia({ query: 'Dong Ho', fetchImpl: mockFetch });
+  assert.equal(wm.length, 1);
+  assert.equal(wm[0].license, 'Public domain');
+
+  const coco = await searchCocoMaterial({ query: 'sách', fetchImpl: mockFetch });
+  assert.equal(coco.length, 1);
+  assert.ok(coco[0].svgContent.includes('<svg'));
+
+  // Lưu ảnh upload base64 cục bộ
+  const up = await saveSceneVisualAsset({
+    baseDir: tmpDir, bookId: 'viet-nam-phong-tuc', epId: 'ep-test', slot: 'hook',
+    asset: { dataUrl: `data:image/jpeg;base64,${fakeJpg.toString('base64')}`, title: 'Ảnh mẫu' },
+  });
+  assert.equal(up.localPath, './media/scene-hook.jpg');
+  assert.ok(fs.existsSync(path.join(tmpDir, 'renders', 'viet-nam-phong-tuc', 'ep-test', 'scene', 'media', 'scene-hook.jpg')));
+
+  // Sinh AI sketch (Pollinations mock)
+  const ai = await generateAiSketchAsset({
+    baseDir: tmpDir, bookId: 'viet-nam-phong-tuc', epId: 'ep-test', slot: 'card-1',
+    prompt: 'Vietnamese sketch', style: 'ink-watercolor', fetchImpl: mockFetch,
+  });
+  assert.equal(ai.source, 'ai-pollinations');
+  assert.equal(ai.localPath, './media/scene-card-1.jpg');
+
+  // Kiểm thử autoFill cho các combo
+  const timeline = {
+    durationS: 35,
+    hook: { text: 'Miếng trầu mở đầu câu chuyện', t0: 0, t1: 5 },
+    cards: [{ index: 1, text: 'Đình làng xưa', t0: 5, t1: 20 }],
+    quote: { text: 'Hiểu nếp xưa', t0: 20, t1: 28 },
+    cta: { text: 'Lưu lại nhé', t0: 28, t1: 35 },
+  };
+  const book = { id: 'viet-nam-phong-tuc', title: 'Việt Nam Phong Tục', pillarId: 'van-hoa' };
+  const ep = { id: 'ep-test', visuals: {} };
+
+  for (const combo of ['auto-smart', 'whiteboard-sketch', 'wikimedia-heritage', 'ai-watercolor', 'hybrid-woodblock']) {
+    const v = await autoFillEpisodeVisuals({ baseDir: tmpDir, book, episode: ep, timeline, combo, fetchImpl: mockFetch });
+    assert.ok(v.hook && v['card-1'] && v.quote && v.cta, `Combo ${combo} phải điền đủ mọi slot`);
   }
 });
