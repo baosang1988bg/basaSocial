@@ -229,4 +229,20 @@ test('5. Studio API: options, sinh live scene 9:16, runtime LumReels, render MP4
   const wavRange = await fetch(base + ap.body.audioUrl, { headers: { range: 'bytes=0-15' } });
   assert.equal(wavRange.status, 206);
   assert.equal((await wavRange.arrayBuffer()).byteLength, 16);
+
+  // Kiểm tra API cấu hình giọng đọc (không bao giờ trả raw API key về client)
+  const vsSave = await api('PUT', '/api/voice-settings', {
+    elevenlabsApiKey: 'sk_test_fake_123',
+    elevenlabsVoiceId: 'voice_abc',
+    geminiStylePrompt: 'Đọc trầm ấm kể chuyện:',
+  });
+  assert.equal(vsSave.status, 200);
+  assert.equal(vsSave.body.hasElevenlabsKey, true);
+  assert.equal(vsSave.body.elevenlabsVoiceId, 'voice_abc');
+  assert.equal(vsSave.body.elevenlabsApiKey, undefined);
+
+  const vsGet = await api('GET', '/api/voice-settings');
+  assert.equal(vsGet.status, 200);
+  assert.equal(vsGet.body.hasElevenlabsKey, true);
+  assert.equal(vsGet.body.elevenlabsApiKey, undefined);
 });

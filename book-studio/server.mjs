@@ -28,11 +28,13 @@ import {
   STUDIO_TEMPLATES,
   STUDIO_MUSIC,
   STUDIO_VOICES,
+  hasLocalVieNeu,
   episodeSceneDir,
   generateEpisodeSceneFiles,
   generateAudioPreview,
   renderWithLumReels,
 } from './video-gen.mjs';
+import { getPublicVoiceSettings, saveVoiceSettings } from './voice-config.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, 'web');
@@ -149,8 +151,23 @@ export function createBookStudioServer({
       music: STUDIO_MUSIC,
       voices: STUDIO_VOICES,
       lumreelsInstalled: fs.existsSync(path.join(LUMREELS_DIR, 'cli.mjs')),
+      vieneuInstalled: hasLocalVieNeu(),
+      voiceSettings: getPublicVoiceSettings(dir()),
     }),
   );
+
+  route('GET', '/api/voice-settings', (req, res) =>
+    send(res, 200, {
+      vieneuInstalled: hasLocalVieNeu(),
+      ...getPublicVoiceSettings(dir()),
+    }),
+  );
+
+  route('PUT', '/api/voice-settings', async (req, res) => {
+    const body = await readBody(req);
+    const saved = saveVoiceSettings(body, dir());
+    send(res, 200, { vieneuInstalled: hasLocalVieNeu(), ...saved });
+  });
 
   route('GET', '/api/overview', (req, res) => send(res, 200, getOverview(dir())));
   route('GET', '/api/plan', (req, res) => send(res, 200, getPlan(dir())));

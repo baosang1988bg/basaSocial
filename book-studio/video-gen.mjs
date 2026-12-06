@@ -5,14 +5,30 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { loadVoiceSettings } from './voice-config.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(HERE, '..');
 export const LUMREELS_DIR = path.join(REPO_ROOT, 'lumreels');
+export const VIENEU_BATCH_SCRIPT = path.join(HERE, 'vieneu-batch.py');
 
-// Trên macOS/Linux, python thường tên là python3; tự đặt LUMREELS_PYTHON nếu chưa có để edge-tts / VieNeu chạy ngay.
-if (!process.env.LUMREELS_PYTHON && process.platform !== 'win32') {
-  process.env.LUMREELS_PYTHON = 'python3';
+export function getTtsPython() {
+  const venvPy = process.platform === 'win32'
+    ? path.join(REPO_ROOT, '.venv-tts', 'Scripts', 'python.exe')
+    : path.join(REPO_ROOT, '.venv-tts', 'bin', 'python');
+  if (fs.existsSync(venvPy)) return venvPy;
+  return process.env.LUMREELS_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+}
+
+export function hasLocalVieNeu() {
+  const venvDir = path.join(REPO_ROOT, '.venv-tts');
+  return fs.existsSync(venvDir) && fs.existsSync(getTtsPython());
+}
+
+// Đảm bảo LumReels và VieNeu dùng đúng Python có cài vieneu + tải HTTPS không vướng hf_xet
+process.env.HF_HUB_DISABLE_XET = '1';
+if (!process.env.LUMREELS_PYTHON) {
+  process.env.LUMREELS_PYTHON = getTtsPython();
 }
 
 export const STUDIO_TEMPLATES = [
@@ -101,27 +117,35 @@ export const STUDIO_MUSIC = [
 ];
 
 export const STUDIO_VOICES = [
-  ...(process.platform === 'darwin'
-    ? [{ id: 'mac:Linh', name: 'Linh — Nữ VN (Mac offline · 2s có tiếng ngay!)' }]
-    : []),
-  { id: 'edge:vi-VN-HoaiMyNeural', name: 'Hoài My — Nữ Bắc (Edge TTS tự nhiên)' },
-  { id: 'edge:vi-VN-NamMinhNeural', name: 'Nam Minh — Nam Bắc (Edge TTS tự nhiên)' },
-  { id: 'Trúc Ly', name: 'Trúc Ly (VieNeu — máy Windows)' },
-  { id: 'Thiện Minh', name: 'Thiện Minh (VieNeu — máy Windows)' },
-  { id: 'Hải Đăng', name: 'Hải Đăng (VieNeu — máy Windows)' },
+  { id: 'Thiện Minh', name: '⭐ Thiện Minh — Nam Bắc · Kể chuyện (VieNeu Local)' },
+  { id: 'Trúc Ly', name: '⭐ Trúc Ly — Nữ Bắc · Tự nhiên (VieNeu Local)' },
+  { id: 'Hải Đăng', name: '⭐ Hải Đăng — Nam Bắc · Tự nhiên (VieNeu Local)' },
+  { id: 'Ngọc Linh', name: '⭐ Ngọc Linh — Nữ Bắc · Kể chuyện (VieNeu Local)' },
+  { id: 'Mỹ Duyên', name: '⭐ Mỹ Duyên — Nữ Nam · Đọc truyện (VieNeu Local)' },
+  { id: 'Thái Sơn', name: '⭐ Thái Sơn — Nam Nam · Kể chuyện (VieNeu Local)' },
+  { id: 'Thiền Tâm Đức', name: '⭐ Thiền Tâm Đức — Nam Bắc · Trầm ấm (VieNeu Local)' },
+  { id: 'Quỳnh Anh', name: 'Quỳnh Anh — Nữ Bắc · Đọc truyện (VieNeu Local)' },
+  { id: 'Thục Đoan', name: 'Thục Đoan — Nữ Nam · Kể chuyện (VieNeu Local)' },
+  { id: 'Đức Trí', name: 'Đức Trí — Nam Nam · Đọc truyện (VieNeu Local)' },
+  { id: 'Quang Sơn', name: 'Quang Sơn — Nam Trung · Tự nhiên (VieNeu Local)' },
+  { id: 'Ngọc Trân', name: 'Ngọc Trân — Nữ Trung · Tự nhiên (VieNeu Local)' },
+  { id: 'Adam bựa', name: 'Adam bựa — Nam Bắc · Vui nhộn (VieNeu Local)' },
+  { id: 'eleven:default', name: '🎙️ ElevenLabs Multilingual v2 (cần API Key)' },
+  { id: 'gemini:Kore', name: '✨ Gemini TTS — Kore Nữ (cần API Key)' },
+  { id: 'gemini:Puck', name: '✨ Gemini TTS — Puck Nam (cần API Key)' },
+  { id: 'edge:vi-VN-HoaiMyNeural', name: 'Hoài My — Edge TTS (dự phòng online)' },
+  { id: 'edge:vi-VN-NamMinhNeural', name: 'Nam Minh — Edge TTS (dự phòng online)' },
   { id: 'none', name: 'Không lời đọc (chỉ nhạc + chữ)' },
 ];
 
 export function resolveVoiceForHost(voice) {
   const v = String(voice || '').trim();
-  if (!v || v === 'auto') return process.platform === 'darwin' ? 'mac:Linh' : 'edge:vi-VN-HoaiMyNeural';
+  if (!v || v === 'auto') return hasLocalVieNeu() ? 'Thiện Minh' : 'edge:vi-VN-HoaiMyNeural';
   if (v === 'none') return 'none';
-  if (v.startsWith('mac:') || v.startsWith('edge:') || v.startsWith('vc-')) return v;
-  if (process.platform === 'darwin') {
-    if (/trúc ly|nữ|my|linh/i.test(v)) return 'mac:Linh';
-    return 'edge:vi-VN-NamMinhNeural';
-  }
-  return v;
+  if (v.startsWith('eleven:') || v.startsWith('gemini:') || v.startsWith('edge:') || v.startsWith('vc-')) return v;
+  // Nếu là tên giọng VieNeu (Thiện Minh, Trúc Ly, Hải Đăng...) và đã cài VieNeu local -> dùng thẳng VieNeu!
+  if (hasLocalVieNeu()) return v;
+  return /trúc ly|nữ|my|linh|duyên|anh|đoan|trân|huyền/i.test(v) ? 'edge:vi-VN-HoaiMyNeural' : 'edge:vi-VN-NamMinhNeural';
 }
 
 export function splitSentences(text, maxChars = 95) {
@@ -619,39 +643,107 @@ export function generateEpisodeSceneFiles({ baseDir, book, episode, music, voice
   return { dir, sceneDir, timeline, audioJson };
 }
 
-async function synthSingleLineWav(text, speaker, outWav) {
-  const clean = sanitizeForTts(text) || String(text || '').trim();
-  const isMac = process.platform === 'darwin';
+async function toMono48kNormalized(srcFile, dstWav, dspMod) {
+  await runCmd('ffmpeg', ['-y', '-v', 'error', '-i', srcFile, '-ac', '1', '-ar', '48000', '-c:a', 'pcm_s16le', dstWav], { cwd: REPO_ROOT });
+  const { chans } = dspMod.readWav(dstWav);
+  const x = chans[0];
+  const th = 0.01;
+  const pad = Math.round(0.03 * dspMod.SR);
+  let a = 0;
+  let b = x.length - 1;
+  while (a < x.length && Math.abs(x[a]) < th) a++;
+  while (b > a && Math.abs(x[b]) < th) b--;
+  const trimmed = x.slice(Math.max(0, a - pad), Math.min(x.length, b + pad));
+  dspMod.normalizeRms([trimmed], -16, -1);
+  dspMod.writeWav(dstWav, [trimmed]);
+  return Number((trimmed.length / dspMod.SR).toFixed(2));
+}
 
-  const synthMac = async (macVoice = 'Linh') => {
-    const aiff = outWav.replace(/\.wav$/, '.aiff');
-    await runCmd('say', ['-v', macVoice, '-o', aiff, clean], { cwd: REPO_ROOT });
-    await runCmd('ffmpeg', ['-y', '-v', 'error', '-i', aiff, '-ac', '1', '-ar', '48000', '-c:a', 'pcm_s16le', outWav], { cwd: REPO_ROOT });
-    fs.rmSync(aiff, { force: true });
-  };
-
-  if (speaker.startsWith('mac:') && isMac) {
-    await synthMac(speaker.slice(4) || 'Linh');
-    return { engine: 'mac', fallbackUsed: false };
+async function synthElevenLabsLine(text, speaker, outWav, settings, dspMod) {
+  if (!settings.elevenlabsApiKey) {
+    throw new Error('Chưa nhập ELEVENLABS_API_KEY — hãy bấm nút "⚙️ Giọng đọc" trên thanh công cụ để dán API key.');
   }
+  const voiceId = speaker === 'eleven:default' ? settings.elevenlabsVoiceId : speaker.slice(7);
+  const mp3 = outWav.replace(/\.wav$/, '.mp3');
+  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
+    method: 'POST',
+    headers: {
+      'xi-api-key': settings.elevenlabsApiKey,
+      'content-type': 'application/json',
+      accept: 'audio/mpeg',
+    },
+    body: JSON.stringify({
+      text: sanitizeForTts(text) || text,
+      model_id: settings.elevenlabsModelId || 'eleven_multilingual_v2',
+      voice_settings: { stability: 0.45, similarity_boost: 0.78, style: 0.25 },
+    }),
+  });
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error(`ElevenLabs HTTP ${res.status}: ${errText.slice(0, 220)}`);
+  }
+  fs.writeFileSync(mp3, Buffer.from(await res.arrayBuffer()));
+  const dur = await toMono48kNormalized(mp3, outWav, dspMod);
+  fs.rmSync(mp3, { force: true });
+  return dur;
+}
 
-  // Edge TTS (với 1 lần thử lại; nếu rớt trên Mac thì tự dự phòng sang macOS Linh để không bao giờ mất tiếng)
+async function synthGeminiTtsLine(text, speaker, outWav, settings, dspMod) {
+  if (!settings.geminiApiKey) {
+    throw new Error('Chưa nhập GEMINI_API_KEY — hãy bấm nút "⚙️ Giọng đọc" trên thanh công cụ để dán API key.');
+  }
+  const voiceName = speaker.slice(7) || settings.geminiVoiceName || 'Kore';
+  const prompt = `${settings.geminiStylePrompt || 'Đọc tiếng Việt tự nhiên:'} ${sanitizeForTts(text) || text}`;
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(settings.geminiApiKey)}`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } },
+        },
+      }),
+    },
+  );
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error(`Gemini TTS HTTP ${res.status}: ${errText.slice(0, 220)}`);
+  }
+  const data = await res.json();
+  const b64 = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+  if (!b64) throw new Error('Gemini TTS không trả dữ liệu âm thanh');
+  const pcm = Buffer.from(b64, 'base64');
+  const rawPcm = outWav.replace(/\.wav$/, '.pcm');
+  fs.writeFileSync(rawPcm, pcm);
+  const rawWav = outWav.replace(/\.wav$/, '.raw.wav');
+  await runCmd('ffmpeg', ['-y', '-v', 'error', '-f', 's16le', '-ar', '24000', '-ac', '1', '-i', rawPcm, rawWav], { cwd: REPO_ROOT });
+  const dur = await toMono48kNormalized(rawWav, outWav, dspMod);
+  fs.rmSync(rawPcm, { force: true });
+  fs.rmSync(rawWav, { force: true });
+  return dur;
+}
+
+async function synthEdgeLine(text, speaker, outWav, dspMod) {
+  const clean = sanitizeForTts(text) || String(text || '').trim();
   const edgeVoice = speaker.startsWith('edge:')
     ? speaker.slice(5)
     : /trúc ly|nữ|my|linh/i.test(speaker)
       ? 'vi-VN-HoaiMyNeural'
       : 'vi-VN-NamMinhNeural';
   const mp3 = outWav.replace(/\.wav$/, '.mp3');
-  const py = process.env.LUMREELS_PYTHON || (isMac ? 'python3' : 'python');
+  const py = getTtsPython();
 
   let lastErr = null;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       await runCmd(py, ['-m', 'edge_tts', '--voice', edgeVoice, '--text', clean, '--write-media', mp3], { cwd: REPO_ROOT });
       if (fs.existsSync(mp3) && fs.statSync(mp3).size > 200) {
-        await runCmd('ffmpeg', ['-y', '-v', 'error', '-i', mp3, '-ac', '1', '-ar', '48000', '-c:a', 'pcm_s16le', outWav], { cwd: REPO_ROOT });
+        const dur = await toMono48kNormalized(mp3, outWav, dspMod);
         fs.rmSync(mp3, { force: true });
-        return { engine: 'edge', fallbackUsed: false };
+        return dur;
       }
       lastErr = new Error('edge-tts trả file rỗng');
     } catch (err) {
@@ -660,21 +752,38 @@ async function synthSingleLineWav(text, speaker, outWav) {
       fs.rmSync(mp3, { force: true });
     }
   }
-
-  if (isMac) {
-    await synthMac('Linh');
-    return { engine: 'mac', fallbackUsed: true };
-  }
-  throw lastErr || new Error('Không tạo được giọng đọc');
+  throw lastErr || new Error('Edge TTS thất bại');
 }
 
-// Tạo file WAV trộn sẵn (giọng đọc + nhạc nền + SFX) để nghe trực tiếp ngay trong Live Preview.
-// Có cache theo hash của audio.json + duration nên preview lại tốn 0 giây.
+async function synthVieNeuBatch(todoItems, speaker, workDir, dspMod) {
+  if (!todoItems.length) return;
+  const jobsFile = path.join(workDir, `vieneu-jobs-${Date.now()}.json`);
+  const jobs = todoItems.map((it) => ({
+    text: sanitizeForTts(it.spoken) || it.spoken,
+    voice: speaker,
+    out: it.wavFile.replace(/\.wav$/, '.raw.wav'),
+  }));
+  fs.writeFileSync(jobsFile, JSON.stringify(jobs, null, 2), 'utf8');
+  try {
+    await runCmd(getTtsPython(), [VIENEU_BATCH_SCRIPT, jobsFile], { cwd: REPO_ROOT });
+    for (let i = 0; i < todoItems.length; i++) {
+      const raw = jobs[i].out;
+      if (!fs.existsSync(raw)) throw new Error(`VieNeu không xuất được file cho câu ${i + 1}`);
+      await toMono48kNormalized(raw, todoItems[i].wavFile, dspMod);
+      fs.rmSync(raw, { force: true });
+    }
+  } finally {
+    fs.rmSync(jobsFile, { force: true });
+  }
+}
+
+// Tạo file WAV trộn sẵn (giọng đọc VieNeu / ElevenLabs / Gemini / Edge + nhạc nền + SFX) để nghe trực tiếp trong Live Preview.
 export async function generateAudioPreview({ baseDir, book, episode, music, voice, force = false }) {
   const { dir, timeline, audioJson } = generateEpisodeSceneFiles({ baseDir, book, episode, music, voice });
+  const settings = loadVoiceSettings(baseDir);
   const hash = crypto
     .createHash('sha1')
-    .update(JSON.stringify({ durationS: timeline.durationS, audioJson }))
+    .update(JSON.stringify({ durationS: timeline.durationS, audioJson, elV: settings.elevenlabsVoiceId, gmP: settings.geminiStylePrompt }))
     .digest('hex')
     .slice(0, 12);
 
@@ -708,39 +817,43 @@ export async function generateAudioPreview({ baseDir, book, episode, music, voic
   };
   const fmt = 'aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo';
 
-  // 1. Giọng đọc từng câu (chạy song song để trộn tiếng preview cực nhanh, có cache theo nội dung + giọng)
+  // 1. Giọng đọc từng câu (cache theo speaker + nội dung)
   const voiceItems = [];
   const speaker = audioJson.voice?.speaker || 'none';
-  let usedFallback = false;
   if (speaker !== 'none' && Array.isArray(audioJson.voice?.lines)) {
-    const lineList = audioJson.voice.lines;
-    const synthOne = async (line) => {
+    const prepared = audioJson.voice.lines.map((line) => {
       const spoken = line.say || line.text;
-      const lh = crypto.createHash('sha1').update(`${speaker}|${spoken}`).digest('hex').slice(0, 12);
-      const wavFile = path.join(workDir, `v-${lh}.wav`);
-      let fb = false;
-      if (!fs.existsSync(wavFile)) {
-        const sr = await synthSingleLineWav(spoken, speaker, wavFile);
-        fb = sr.fallbackUsed;
+      const cacheKey = speaker.startsWith('eleven:')
+        ? `${speaker}|${settings.elevenlabsVoiceId}|${spoken}`
+        : speaker.startsWith('gemini:')
+          ? `${speaker}|${settings.geminiStylePrompt}|${spoken}`
+          : `${speaker}|${spoken}`;
+      const lh = crypto.createHash('sha1').update(cacheKey).digest('hex').slice(0, 12);
+      return { ...line, spoken, wavFile: path.join(workDir, `v-${lh}.wav`) };
+    });
+
+    const todo = prepared.filter((it) => !fs.existsSync(it.wavFile));
+    if (todo.length) {
+      if (speaker.startsWith('eleven:')) {
+        for (const it of todo) await synthElevenLabsLine(it.spoken, speaker, it.wavFile, settings, dspMod);
+      } else if (speaker.startsWith('gemini:')) {
+        for (const it of todo) await synthGeminiTtsLine(it.spoken, speaker, it.wavFile, settings, dspMod);
+      } else if (speaker.startsWith('edge:')) {
+        for (const it of todo) await synthEdgeLine(it.spoken, speaker, it.wavFile, dspMod);
+      } else if (hasLocalVieNeu()) {
+        // VieNeu-TTS v3 Turbo local — nạp model 1 lần cho toàn bộ câu cần tạo!
+        await synthVieNeuBatch(todo, speaker, workDir, dspMod);
+      } else {
+        for (const it of todo) await synthEdgeLine(it.spoken, speaker, it.wavFile, dspMod);
       }
-      const { chans } = dspMod.readWav(wavFile);
+    }
+
+    for (const it of prepared) {
+      const { chans } = dspMod.readWav(it.wavFile);
       const dur = Number((chans[0].length / dspMod.SR).toFixed(2));
-      return { t: line.t, text: line.text, file: wavFile, dur, fb };
-    };
-    const results = speaker.startsWith('mac:')
-      ? await Promise.all(lineList.map(synthOne))
-      : await (async () => {
-          const acc = [];
-          for (const l of lineList) acc.push(await synthOne(l));
-          return acc;
-        })();
-    for (const r of results) {
-      if (r.fb) usedFallback = true;
-      voiceItems.push({ t: r.t, text: r.text, file: r.file, dur: r.dur });
+      voiceItems.push({ t: it.t, text: it.text, file: it.wavFile, dur });
     }
-    if (usedFallback) {
-      warnings.push('Edge TTS tạm chậm/rớt mạng ở một số câu — đã tự dự phòng sang giọng Linh (macOS) để bạn nghe preview ngay.');
-    }
+
     voiceItems.forEach((v, i) => {
       const end = v.t + v.dur;
       const next = i + 1 < voiceItems.length ? voiceItems[i + 1].t : duration;
@@ -807,7 +920,7 @@ export async function generateAudioPreview({ baseDir, book, episode, music, voic
     durationS: duration,
     warnings,
     voice: voiceItems.map(({ t, text, dur }) => ({ t, text, dur })),
-    speaker: usedFallback ? 'mac:Linh (fallback)' : speaker,
+    speaker,
     music: audioJson.music?.style || 'none',
     generatedAt: new Date().toISOString(),
   };

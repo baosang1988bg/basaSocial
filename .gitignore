@@ -1,4 +1,5 @@
 node_modules/
+.venv-tts/
 *.log
 .DS_Store
 # lumreels/ la repo git rieng -> khong theo doi. Nguon clip dong bo qua clips/ (scripts/sync-clips.mjs).
@@ -6,6 +7,7 @@ lumreels/
 _to_delete/
 videos/
 books/renders/
+books/voice-settings.local.json
 logs/
 _claude_tmp/
 *.tgz

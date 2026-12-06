@@ -312,7 +312,7 @@ async function loadSelectedEpisodeIntoEditor() {
   $('#stDuration').value = ep.durationS || 40;
 
   ensureSelectValue('#stTemplate', ep.template || book.template || '011');
-  ensureSelectValue('#stVoice', ep.voice || 'edge:vi-VN-HoaiMyNeural');
+  ensureSelectValue('#stVoice', ep.voice || 'Thiện Minh');
   ensureSelectValue('#stMusic', ep.music || 'chill');
   ensureSelectValue('#stStatus', ep.status || 'scripted');
 
@@ -1040,6 +1040,52 @@ function bindEvents() {
     });
     chk.closest('.check-item')?.classList.toggle('done', chk.checked);
     await refreshBackground();
+  });
+
+  // Modal Cài đặt Giọng đọc (VieNeu / ElevenLabs / Gemini TTS)
+  const openVoiceModal = async () => {
+    try {
+      const vs = await api('GET', '/api/voice-settings');
+      $('#vieneuStatusBanner').innerHTML = vs.vieneuInstalled
+        ? '<span class="badge badge-pd">✅ Đã sẵn sàng</span> &nbsp; <strong>VieNeu-TTS v3 Turbo (Local · 0 đồng)</strong> đã cài xong trên máy — chọn trực tiếp 13 giọng Bắc/Trung/Nam trong menu Giọng đọc!'
+        : '<span class="badge badge-verify">Chưa cài</span> &nbsp; Chưa tìm thấy <code>.venv-tts</code> (VieNeu Local).';
+      $('#elKeyBadge').textContent = vs.hasElevenlabsKey ? '✅ Đã lưu' : 'Chưa đặt';
+      $('#elKeyBadge').className = `badge ${vs.hasElevenlabsKey ? 'badge-pd' : 'badge-neutral'}`;
+      $('#gmKeyBadge').textContent = vs.hasGeminiKey ? '✅ Đã lưu' : 'Chưa đặt';
+      $('#gmKeyBadge').className = `badge ${vs.hasGeminiKey ? 'badge-pd' : 'badge-neutral'}`;
+      $('#vsElKey').value = '';
+      $('#vsGmKey').value = '';
+      $('#vsElVoice').value = vs.elevenlabsVoiceId || '';
+      $('#vsGmPrompt').value = vs.geminiStylePrompt || '';
+      $('#voiceModalBackdrop').classList.remove('hidden');
+      $('#voiceModal').classList.remove('hidden');
+    } catch (err) {
+      showToast(`❌ ${err.message}`);
+    }
+  };
+  const closeVoiceModal = () => {
+    $('#voiceModalBackdrop').classList.add('hidden');
+    $('#voiceModal').classList.add('hidden');
+  };
+  $('#btnVoiceSettings').addEventListener('click', openVoiceModal);
+  $('#btnCloseVoiceModal').addEventListener('click', closeVoiceModal);
+  $('#btnCloseVoiceModal2').addEventListener('click', closeVoiceModal);
+  $('#voiceModalBackdrop').addEventListener('click', closeVoiceModal);
+  $('#voiceSettingsForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await api('PUT', '/api/voice-settings', {
+        elevenlabsApiKey: $('#vsElKey').value,
+        elevenlabsVoiceId: $('#vsElVoice').value,
+        geminiApiKey: $('#vsGmKey').value,
+        geminiStylePrompt: $('#vsGmPrompt').value,
+      });
+      state.audioDirty = true;
+      showToast('💾 Đã lưu cấu hình Engine Giọng đọc!');
+      closeVoiceModal();
+    } catch (err) {
+      showToast(`❌ ${err.message}`);
+    }
   });
 
   // Sync catalog

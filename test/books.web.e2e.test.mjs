@@ -185,6 +185,13 @@ test('5. Tab Kế hoạch & Tiến độ + Tab Kho 150 Sách (mở Drawer lưu d
   await browser.waitFor(() => document.querySelector('#dossierMeta').textContent.includes('Đã lưu'), { label: 'đã lưu dossier Số Đỏ' });
   assert.ok(fs.existsSync(path.join(tmpDir, 'dossiers', 'so-do.md')));
 
+  // Kiểm tra Modal Cài đặt Giọng đọc (VieNeu / ElevenLabs / Gemini TTS)
+  await browser.click('#btnVoiceSettings');
+  await browser.waitFor(() => !document.querySelector('#voiceModal').classList.contains('hidden'), { label: 'mở modal Giọng đọc' });
+  await browser.fill('#vsGmPrompt', 'Đọc truyền cảm kiểu sách nói:');
+  await browser.click('#voiceSettingsForm button[type="submit"]');
+  await browser.waitFor(() => document.querySelector('#voiceModal').classList.contains('hidden'), { label: 'đóng modal sau khi lưu' });
+
   assert.deepEqual(browser.pageErrors, []);
   assert.deepEqual(browser.consoleErrors, []);
 });

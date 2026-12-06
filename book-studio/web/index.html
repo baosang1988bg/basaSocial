@@ -24,6 +24,7 @@
 
     <div class="topbar-actions">
       <span id="conn" class="conn" title="Kết nối realtime">● Live</span>
+      <button id="btnVoiceSettings" class="btn btn-ghost" title="Cài đặt Engine Giọng đọc (VieNeu / ElevenLabs / Gemini)">🎙️ Giọng đọc</button>
       <button id="btnSync" class="btn btn-ghost" title="Đồng bộ danh mục 150 sách">↻ Đồng bộ</button>
       <button id="btnTheme" class="btn btn-ghost" title="Đổi Sáng / Tối">🌓</button>
     </div>
@@ -350,6 +351,45 @@
       <div id="drawerChecklist" class="checklist"></div>
     </div>
   </aside>
+
+  <!-- MODAL CÀI ĐẶT ENGINE GIỌNG ĐỌC (VIENEU / ELEVENLABS / GEMINI TTS) -->
+  <div id="voiceModalBackdrop" class="backdrop hidden"></div>
+  <div id="voiceModal" class="modal hidden" role="dialog" aria-label="Cài đặt Engine Giọng đọc">
+    <div class="drawer-head">
+      <div>
+        <div class="kicker">Multi-Engine TTS</div>
+        <h2 style="margin:2px 0">🎙️ Cài đặt Engine Giọng đọc</h2>
+      </div>
+      <button id="btnCloseVoiceModal" class="btn btn-ghost" type="button">✕</button>
+    </div>
+    <form id="voiceSettingsForm" class="modal-body studio-form">
+      <div id="vieneuStatusBanner" class="alert-box"></div>
+
+      <div class="divider" style="margin:4px 0"></div>
+      <h3 class="subhead" style="margin:0">ElevenLabs (Cloud · tuỳ chọn)</h3>
+      <label>ELEVENLABS_API_KEY <span id="elKeyBadge" class="badge badge-neutral">Chưa đặt</span>
+        <input id="vsElKey" type="password" autocomplete="off" placeholder="Dán sk_... (để trống nếu giữ key cũ)" />
+      </label>
+      <label>ElevenLabs Voice ID
+        <input id="vsElVoice" type="text" placeholder="21m00Tcm4TlvDq8ikWAM" />
+      </label>
+
+      <div class="divider" style="margin:4px 0"></div>
+      <h3 class="subhead" style="margin:0">Gemini 2.5 Flash TTS (Cloud · tuỳ chọn)</h3>
+      <label>GEMINI_API_KEY <span id="gmKeyBadge" class="badge badge-neutral">Chưa đặt</span>
+        <input id="vsGmKey" type="password" autocomplete="off" placeholder="Dán AIza... (để trống nếu giữ key cũ)" />
+      </label>
+      <label>Prompt chỉ đạo phong cách đọc (Gemini TTS)
+        <input id="vsGmPrompt" type="text" placeholder="Đọc tiếng Việt trầm ấm, tự nhiên như người kể chuyện sách hay:" />
+      </label>
+
+      <p class="muted" style="margin:0">🔒 API key chỉ lưu cục bộ trong <code>books/voice-settings.local.json</code> (đã bị gitignore, không bao giờ push lên GitHub).</p>
+      <div class="form-footer-bar">
+        <button id="btnCloseVoiceModal2" class="btn btn-ghost" type="button">Đóng</button>
+        <button type="submit" class="btn btn-primary">💾 Lưu cấu hình giọng</button>
+      </div>
+    </form>
+  </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
