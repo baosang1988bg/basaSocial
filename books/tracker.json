@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-06T14:47:58.359Z",
+  "projectGoal": {
+    "name": "Trích Lục 150 Sách Hay → Video Ngắn",
+    "channelId": "sach-hay",
+    "channelName": "Mỗi Ngày 1 Trang Sách",
+    "targetDurationS": 40,
+    "platforms": [
+      "TikTok VN",
+      "Facebook Reels",
+      "YouTube Shorts"
+    ]
+  },
+  "books": {},
+  "updates": [
+    {
+      "id": "upd-mxbyhhuf-7018",
+      "at": "2026-12-06T14:47:58.359Z",
+      "type": "sync",
+      "message": "Đồng bộ danh mục công khai: 150 đầu sách (+0 so với lần trước).",
+      "bookId": null,
+      "bookTitle": null,
+      "episodeId": null
+    }
+  ]
+}
