@@ -17,6 +17,10 @@ const state = {
   selectedBook: null,
   selectedEpId: null,
   timeline: null,
+  slots: [],
+  activeVisualSlot: null,
+  vpTab: 'sketch',
+  vpLastItems: [],
   drawerBook: null,
   catalogFilters: { q: '', pillar: 'all', phase: 'all', status: 'all', sort: 'priority' },
   // Live player state
@@ -189,6 +193,29 @@ function fillSelectOptionsOnce() {
     .map((s) => `<option value="${esc(s.id)}">${esc(s.label)}</option>`)
     .join('');
 
+  if (state.options.visualCombos) {
+    $('#stVisualCombo').innerHTML = state.options.visualCombos
+      .map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`)
+      .join('');
+  }
+  if (state.options.layoutModes) {
+    $('#stLayoutMode').innerHTML = state.options.layoutModes
+      .map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`)
+      .join('');
+  }
+  if (state.options.visualStyles) {
+    const optsHtml = state.options.visualStyles
+      .map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`)
+      .join('');
+    $('#stVisualStyle').innerHTML = optsHtml;
+    $('#vpAiStyle').innerHTML = optsHtml;
+  }
+  if (state.options.wikimediaPresets) {
+    $('#vpWmPresets').innerHTML = state.options.wikimediaPresets
+      .map((pr) => `<button class="btn btn-sm" data-wm-cat="${esc(pr.category)}" type="button">${esc(pr.label)}</button>`)
+      .join('');
+  }
+
   for (const p of state.overview.meta.pillars) {
     $('#filterPillar').insertAdjacentHTML('beforeend', `<option value="${esc(p.id)}">${esc(p.name)}</option>`);
   }
@@ -315,6 +342,9 @@ async function loadSelectedEpisodeIntoEditor() {
   ensureSelectValue('#stVoice', ep.voice || 'Thiện Minh');
   ensureSelectValue('#stMusic', ep.music || 'chill');
   ensureSelectValue('#stStatus', ep.status || 'scripted');
+  ensureSelectValue('#stVisualCombo', ep.visualCombo || 'auto-smart');
+  ensureSelectValue('#stLayoutMode', ep.layoutMode || 'visual-focus');
+  ensureSelectValue('#stVisualStyle', ep.visualStyle || 'ink-watercolor');
 
   // Nạp trạng thái render hiện tại (nếu đang chạy hoặc vừa xong)
   const rJob = await api('GET', `/api/render-jobs/${encodeURIComponent(ep.id)}`);
@@ -409,9 +439,57 @@ function readEditorPayload() {
     template: $('#stTemplate').value,
     voice: $('#stVoice').value,
     music: $('#stMusic').value,
+    visualCombo: $('#stVisualCombo')?.value || 'auto-smart',
+    layoutMode: $('#stLayoutMode')?.value || 'visual-focus',
+    visualStyle: $('#stVisualStyle')?.value || 'ink-watercolor',
     durationS: Math.max(15, Math.min(90, Number($('#stDuration').value) || 40)),
     status: $('#stStatus').value,
   };
+}
+
+function renderStoryboard() {
+  const grid = $('#storyboardGrid');
+  if (!grid) return;
+  const book = state.selectedBook;
+  if (!book || !state.selectedEpId || !state.slots.length) {
+    grid.innerHTML = '<p class="muted">Chọn 1 tập video để xem các cảnh Storyboard.</p>';
+    return;
+  }
+  const sourceLabels = {
+    wikimedia: '🏛️ Wikimedia',
+    cocomaterial: '✏️ Coco SVG',
+    'ai-pollinations': '✨ AI Sketch',
+    'ai-gemini': '✨ Gemini AI',
+    upload: '📁 Tải lên',
+    builtin: '✏️ Phác thảo',
+  };
+  grid.innerHTML = state.slots
+    .map((s) => {
+      const v = s.visual;
+      let thumb = `<div class="sb-thumb-badge">✏️ Phác thảo tự động</div>`;
+      if (v && v.kind === 'image' && v.localPath) {
+        const file = v.localPath.replace(/^\.\/media\//, '');
+        const imgSrc = `/api/books/${encodeURIComponent(book.id)}/episodes/${encodeURIComponent(state.selectedEpId)}/scene/media/${encodeURIComponent(file)}?v=${Date.now()}`;
+        thumb = `<img src="${imgSrc}" alt="${esc(v.caption || s.label)}" />`;
+      } else if (v && (v.kind === 'svg-sketch' || v.kind === 'builtin-sketch')) {
+        thumb = `<div class="sb-thumb-badge">✏️ ${esc(v.caption || v.svgId || 'Nét vẽ tay')}</div>`;
+      }
+      const srcTag = v ? (sourceLabels[v.source] || v.source) : '✏️ Mặc định';
+      return `
+      <div class="sb-card" data-sb-slot="${esc(s.slot)}" data-sb-time="${s.t0}">
+        <div class="sb-head">
+          <span>${esc(s.label)}</span>
+          <span class="muted">${s.t0.toFixed(1)}s</span>
+        </div>
+        <div class="sb-thumb">${thumb}</div>
+        <div class="sb-text" title="${esc(s.text)}">${esc(s.text)}</div>
+        <div class="sb-footer">
+          <span class="muted" style="font-size:11px">${esc(srcTag)}</span>
+          <button class="btn btn-sm btn-pick-visual" data-pick-slot="${esc(s.slot)}" type="button">🎨 Đổi hình</button>
+        </div>
+      </div>`;
+    })
+    .join('');
 }
 
 async function generateAndLoadLivePreview({ saveFirst = true } = {}) {
@@ -424,17 +502,19 @@ async function generateAndLoadLivePreview({ saveFirst = true } = {}) {
     payload,
   );
   state.timeline = res.timeline;
+  state.slots = res.slots || [];
   state.duration = res.timeline.durationS;
   state.currentTime = 0;
 
   $('#liveScrubber').max = String(state.duration);
   $('#liveScrubber').value = '0';
   $('#liveTimeText').textContent = '0.0s';
+  renderStoryboard();
 
   const frame = $('#livePreviewFrame');
   await new Promise((resolve) => {
     frame.onload = () => {
-      seekLiveFrame(0.6);
+      seekLiveFrame(0.9);
       resolve();
     };
     frame.src = res.sceneUrl;
@@ -1040,6 +1120,234 @@ function bindEvents() {
     });
     chk.closest('.check-item')?.classList.toggle('done', chk.checked);
     await refreshBackground();
+  });
+
+  // Đổi nhanh Combo / Bố cục / Phong cách nét -> cập nhật Live Preview ngay lập tức (0.1s)
+  for (const selId of ['#stVisualCombo', '#stLayoutMode', '#stVisualStyle']) {
+    $(selId).addEventListener('change', async () => {
+      if (!state.selectedBook || !state.selectedEpId) return;
+      try {
+        await generateAndLoadLivePreview({ saveFirst: true });
+      } catch (err) {
+        showToast(`❌ ${err.message}`);
+      }
+    });
+  }
+
+  // Nút 1 chạm: Tự ghép minh hoạ cho toàn bộ các cảnh theo Combo đang chọn
+  $('#btnAutoFillVisuals').addEventListener('click', async () => {
+    if (!state.selectedBook || !state.selectedEpId) return;
+    const btn = $('#btnAutoFillVisuals');
+    btn.disabled = true;
+    const orig = btn.textContent;
+    btn.textContent = '⏳ Đang ghép hình...';
+    try {
+      const res = await api(
+        'POST',
+        `/api/books/${encodeURIComponent(state.selectedBook.id)}/episodes/${encodeURIComponent(state.selectedEpId)}/visuals/auto-fill`,
+        {
+          visualCombo: $('#stVisualCombo').value,
+          layoutMode: $('#stLayoutMode').value,
+          visualStyle: $('#stVisualStyle').value,
+        },
+      );
+      state.slots = res.slots || [];
+      renderStoryboard();
+      const frame = $('#livePreviewFrame');
+      await new Promise((resolve) => {
+        frame.onload = () => { seekLiveFrame(0.9); resolve(); };
+        frame.src = res.sceneUrl;
+      });
+      showToast(`✨ Đã tự ghép minh hoạ cho ${state.slots.length} cảnh theo combo đã chọn!`);
+      await refreshBackground();
+    } catch (err) {
+      showToast(`❌ ${err.message}`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = orig;
+    }
+  });
+
+  // Bấm thẻ Storyboard (tua preview) hoặc bấm nút "🎨 Đổi hình" (mở Modal 4 tab)
+  const switchVpTab = (tab) => {
+    state.vpTab = tab;
+    $$('#vpTabs .vp-tab').forEach((b) => b.classList.toggle('active', b.dataset.vptab === tab));
+    $$('#visualModal .vpanel').forEach((p) => p.classList.toggle('active', p.id === `vpanel-${tab}`));
+    if (tab === 'sketch') loadSketchResults();
+    if (tab === 'wikimedia' && !$('#vpWmGrid').children.length) loadWmResults({ category: state.options?.wikimediaPresets?.[0]?.category || '' });
+  };
+
+  const renderVpItems = (containerSel, items) => {
+    state.vpLastItems = items;
+    const el = $(containerSel);
+    if (!items.length) {
+      el.innerHTML = '<p class="muted">Không tìm thấy hình phù hợp — thử từ khoá khác nhé!</p>';
+      return;
+    }
+    el.innerHTML = items
+      .map(
+        (it, idx) => `
+        <div class="vp-item" data-vp-pick="${idx}">
+          <div class="vp-item-preview">
+            ${it.svgContent ? it.svgContent : `<img src="${esc(it.thumbUrl || it.fullUrl)}" alt="${esc(it.title)}" loading="lazy" />`}
+          </div>
+          <div class="vp-item-title">${esc(it.title)}</div>
+          <div class="muted" style="font-size:11px">${esc(it.license || it.source)}</div>
+        </div>`,
+      )
+      .join('');
+  };
+
+  const loadSketchResults = async () => {
+    const source = $('#vpSketchSource').value;
+    const q = $('#vpSketchQuery').value.trim();
+    $('#vpSketchGrid').innerHTML = '<p class="muted">Đang tải phác thảo vẽ tay...</p>';
+    try {
+      const params = new URLSearchParams({ source, q, pillar: state.selectedBook?.pillarId || '', limit: '14' });
+      const res = await api('GET', `/api/visuals/search?${params.toString()}`);
+      renderVpItems('#vpSketchGrid', res.items || []);
+    } catch (err) {
+      $('#vpSketchGrid').innerHTML = `<p class="muted">❌ ${esc(err.message)}</p>`;
+    }
+  };
+
+  const loadWmResults = async ({ query = '', category = '' } = {}) => {
+    $('#vpWmGrid').innerHTML = '<p class="muted">Đang tìm tranh cổ trên Wikimedia Commons...</p>';
+    try {
+      const params = new URLSearchParams({ source: 'wikimedia', q: query, category, limit: '12' });
+      const res = await api('GET', `/api/visuals/search?${params.toString()}`);
+      renderVpItems('#vpWmGrid', res.items || []);
+    } catch (err) {
+      $('#vpWmGrid').innerHTML = `<p class="muted">❌ ${esc(err.message)}</p>`;
+    }
+  };
+
+  const applyVisualFromModal = async (asset) => {
+    if (!state.selectedBook || !state.selectedEpId || !state.activeVisualSlot) return;
+    try {
+      const res = await api(
+        'POST',
+        `/api/books/${encodeURIComponent(state.selectedBook.id)}/episodes/${encodeURIComponent(state.selectedEpId)}/visuals/select`,
+        { slot: state.activeVisualSlot.slot, asset },
+      );
+      state.slots = res.slots || [];
+      renderStoryboard();
+      const targetTime = (state.activeVisualSlot.t0 || 0) + 0.9;
+      closeVisualModal();
+      const frame = $('#livePreviewFrame');
+      await new Promise((resolve) => {
+        frame.onload = () => { seekLiveFrame(targetTime); resolve(); };
+        frame.src = res.sceneUrl;
+      });
+      showToast(`✅ Đã gắn minh hoạ cho cảnh "${state.activeVisualSlot.label}"!`);
+    } catch (err) {
+      showToast(`❌ ${err.message}`);
+    }
+  };
+
+  const openVisualModal = (slotId) => {
+    const slotObj = state.slots.find((s) => s.slot === slotId);
+    if (!slotObj) return;
+    state.activeVisualSlot = slotObj;
+    $('#vpSlotKicker').textContent = `Cảnh ${slotObj.label} (${slotObj.t0.toFixed(1)}s – ${slotObj.t1.toFixed(1)}s)`;
+    $('#vpSlotTitle').textContent = `Chọn hình minh hoạ cho: ${slotObj.label}`;
+    $('#vpSlotText').textContent = slotObj.text;
+    $('#vpAiPrompt').value = slotObj.suggestedPrompt || '';
+    $('#vpAiStyle').value = $('#stVisualStyle').value || 'ink-watercolor';
+    $('#vpSketchQuery').value = '';
+    $('#vpWmQuery').value = '';
+    $('#visualModalBackdrop').classList.remove('hidden');
+    $('#visualModal').classList.remove('hidden');
+    switchVpTab('sketch');
+  };
+
+  const closeVisualModal = () => {
+    $('#visualModalBackdrop').classList.add('hidden');
+    $('#visualModal').classList.add('hidden');
+  };
+
+  $('#storyboardGrid').addEventListener('click', (e) => {
+    const pickBtn = e.target.closest('.btn-pick-visual');
+    if (pickBtn) {
+      e.stopPropagation();
+      openVisualModal(pickBtn.dataset.pickSlot);
+      return;
+    }
+    const card = e.target.closest('.sb-card');
+    if (card) {
+      stopLivePlayback();
+      switchPreviewMode('live');
+      seekLiveFrame(Number(card.dataset.sbTime) + 0.9);
+    }
+  });
+
+  $('#btnCloseVisualModal').addEventListener('click', closeVisualModal);
+  $('#visualModalBackdrop').addEventListener('click', closeVisualModal);
+  $('#vpTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.vp-tab');
+    if (btn) switchVpTab(btn.dataset.vptab);
+  });
+  $('#vpSketchSource').addEventListener('change', loadSketchResults);
+  $('#btnSearchSketch').addEventListener('click', loadSketchResults);
+  $('#vpSketchQuery').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); loadSketchResults(); } });
+  $('#btnSearchWm').addEventListener('click', () => loadWmResults({ query: $('#vpWmQuery').value.trim() }));
+  $('#vpWmQuery').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); loadWmResults({ query: $('#vpWmQuery').value.trim() }); } });
+  $('#vpWmPresets').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-wm-cat]');
+    if (btn) loadWmResults({ category: btn.dataset.wmCat });
+  });
+  $('#visualModal').addEventListener('click', (e) => {
+    const item = e.target.closest('[data-vp-pick]');
+    if (!item) return;
+    const picked = state.vpLastItems[Number(item.dataset.vpPick)];
+    if (picked) applyVisualFromModal(picked);
+  });
+
+  // Tab AI Sketch trong Modal
+  $('#btnRunAiSketch').addEventListener('click', async () => {
+    if (!state.selectedBook || !state.selectedEpId || !state.activeVisualSlot) return;
+    const btn = $('#btnRunAiSketch');
+    btn.disabled = true;
+    $('#vpAiStatus').textContent = '⏳ Đang vẽ tranh phác thảo AI và lưu cục bộ...';
+    try {
+      const res = await api(
+        'POST',
+        `/api/books/${encodeURIComponent(state.selectedBook.id)}/episodes/${encodeURIComponent(state.selectedEpId)}/visuals/generate-ai`,
+        {
+          slot: state.activeVisualSlot.slot,
+          prompt: $('#vpAiPrompt').value.trim(),
+          provider: $('#vpAiProvider').value,
+          style: $('#vpAiStyle').value,
+        },
+      );
+      state.slots = res.slots || [];
+      renderStoryboard();
+      const targetTime = (state.activeVisualSlot.t0 || 0) + 0.9;
+      closeVisualModal();
+      const frame = $('#livePreviewFrame');
+      await new Promise((resolve) => {
+        frame.onload = () => { seekLiveFrame(targetTime); resolve(); };
+        frame.src = res.sceneUrl;
+      });
+      showToast('✨ Đã vẽ & áp dụng tranh phác thảo AI!');
+    } catch (err) {
+      $('#vpAiStatus').textContent = `❌ ${err.message}`;
+      showToast(`❌ ${err.message}`);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // Tab Upload ảnh từ máy
+  $('#vpUploadInput').addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      applyVisualFromModal({ dataUrl: reader.result, title: file.name });
+      e.target.value = '';
+    };
+    reader.readAsDataURL(file);
   });
 
   // Modal Cài đặt Giọng đọc (VieNeu / ElevenLabs / Gemini TTS)

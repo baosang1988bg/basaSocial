@@ -136,6 +136,32 @@
               </div>
             </div>
           </form>
+
+          <!-- KHỐI CHỌN COMBO MINH HOẠ & STORYBOARD TỪNG CẢNH -->
+          <div class="divider"></div>
+          <div class="storyboard-section">
+            <div class="col-head" style="margin-bottom:8px">
+              <div>
+                <h3 class="subhead" style="margin:0">🎞️ Minh hoạ &amp; Phác thảo từng cảnh (Storyboard)</h3>
+                <div class="muted">Chọn Combo &amp; Bố cục rồi bấm "Tự ghép" — hoặc bấm <strong>🎨 Đổi hình</strong> từng cảnh</div>
+              </div>
+              <button id="btnAutoFillVisuals" class="btn btn-primary" type="button">✨ Tự ghép minh hoạ cả tập</button>
+            </div>
+
+            <div class="combo-select-row">
+              <label>Combo minh hoạ
+                <select id="stVisualCombo"></select>
+              </label>
+              <label>Bố cục 9:16
+                <select id="stLayoutMode"></select>
+              </label>
+              <label>Phong cách nét vẽ
+                <select id="stVisualStyle"></select>
+              </label>
+            </div>
+
+            <div id="storyboardGrid" class="storyboard-grid"></div>
+          </div>
         </section>
 
         <!-- CỘT 3: KHUNG PREVIEW VIDEO 9:16 TRỰC TIẾP -->
@@ -351,6 +377,85 @@
       <div id="drawerChecklist" class="checklist"></div>
     </div>
   </aside>
+
+  <!-- MODAL CHỌN MINH HOẠ 4 TAB (PHÁC THẢO / TRANH CỔ WIKIMEDIA / AI SKETCH / UPLOAD) -->
+  <div id="visualModalBackdrop" class="backdrop hidden"></div>
+  <div id="visualModal" class="modal modal-wide hidden" role="dialog" aria-label="Chọn hình minh hoạ cho cảnh">
+    <div class="drawer-head">
+      <div>
+        <div class="kicker" id="vpSlotKicker">Đổi hình minh hoạ</div>
+        <h2 id="vpSlotTitle" style="margin:2px 0">Chọn ảnh hoặc phác thảo vẽ tay</h2>
+        <div class="muted" id="vpSlotText"></div>
+      </div>
+      <button id="btnCloseVisualModal" class="btn btn-ghost" type="button">✕</button>
+    </div>
+
+    <div class="vp-tabs" id="vpTabs">
+      <button class="vp-tab active" data-vptab="sketch" type="button">✏️ Phác thảo vẽ tay</button>
+      <button class="vp-tab" data-vptab="wikimedia" type="button">🏛️ Tranh cổ VN (Wikimedia)</button>
+      <button class="vp-tab" data-vptab="ai" type="button">✨ AI Vẽ phác thảo</button>
+      <button class="vp-tab" data-vptab="upload" type="button">📁 Tải ảnh từ máy</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Tab 1: Phác thảo vẽ tay (Built-in + CocoMaterial) -->
+      <div id="vpanel-sketch" class="vpanel active">
+        <div class="vp-toolbar">
+          <select id="vpSketchSource" aria-label="Nguồn phác thảo">
+            <option value="builtin">14 mẫu Việt hoá (Offline · 0s)</option>
+            <option value="cocomaterial">CocoMaterial (3.386 SVG vẽ tay CC0)</option>
+          </select>
+          <input id="vpSketchQuery" type="search" placeholder="Tìm theo từ khoá (vd: trầu, đình, sách, trà, kiếm...)" />
+          <button id="btnSearchSketch" class="btn btn-primary" type="button">Tìm</button>
+        </div>
+        <div id="vpSketchGrid" class="vp-grid"></div>
+      </div>
+
+      <!-- Tab 2: Tranh cổ Wikimedia -->
+      <div id="vpanel-wikimedia" class="vpanel">
+        <div class="vp-presets" id="vpWmPresets"></div>
+        <div class="vp-toolbar">
+          <input id="vpWmQuery" type="search" placeholder="Tìm tranh cổ trên Wikimedia (vd: Dong Ho, Vietnam temple, Hanoi...)" />
+          <button id="btnSearchWm" class="btn btn-primary" type="button">Tìm Wikimedia</button>
+        </div>
+        <div id="vpWmGrid" class="vp-grid"></div>
+      </div>
+
+      <!-- Tab 3: AI Vẽ phác thảo -->
+      <div id="vpanel-ai" class="vpanel">
+        <div class="studio-form">
+          <label>Mô tả cảnh cần AI vẽ (Prompt — có thể sửa trực tiếp)
+            <textarea id="vpAiPrompt" rows="4"></textarea>
+          </label>
+          <div class="form-row-2">
+            <label>Engine sinh tranh AI
+              <select id="vpAiProvider">
+                <option value="pollinations">Pollinations FLUX (Miễn phí · 0 API key)</option>
+                <option value="gemini">Gemini 2.5 Flash Image (dùng GEMINI_API_KEY)</option>
+              </select>
+            </label>
+            <label>Phong cách nét vẽ
+              <select id="vpAiStyle"></select>
+            </label>
+          </div>
+          <div class="form-footer-bar">
+            <span id="vpAiStatus" class="muted">Ảnh AI sẽ được tải &amp; lưu cục bộ để render MP4 offline.</span>
+            <button id="btnRunAiSketch" class="btn btn-primary" type="button">✨ Vẽ &amp; Áp dụng ngay</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Upload ảnh từ máy -->
+      <div id="vpanel-upload" class="vpanel">
+        <div class="upload-drop">
+          <div class="empty-icon">🖼️</div>
+          <p><strong>Chọn ảnh PNG, JPG, WebP hoặc SVG vẽ tay từ máy tính</strong></p>
+          <input id="vpUploadInput" type="file" accept="image/*,.svg" />
+          <p class="muted">Ảnh sẽ được lưu cục bộ vào thư mục cảnh để Preview &amp; Render MP4 mượt.</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL CÀI ĐẶT ENGINE GIỌNG ĐỌC (VIENEU / ELEVENLABS / GEMINI TTS) -->
   <div id="voiceModalBackdrop" class="backdrop hidden"></div>

@@ -63,6 +63,37 @@ before(async () => {
         voice: [],
       };
     },
+    visualFetchImpl: async (url) => {
+      const tinyJpg = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==', 'base64');
+      const paddedJpg = Buffer.concat([tinyJpg, Buffer.alloc(600, 0x00)]);
+      const fakeSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M10 10 L90 90 L90 10 Z" stroke="#222" fill="none" stroke-width="4"/></svg>';
+      if (String(url).includes('commons.wikimedia.org')) {
+        return {
+          ok: true, status: 200,
+          json: async () => ({
+            query: {
+              pages: {
+                301: {
+                  pageid: 301,
+                  title: 'File:Dong Ho - Muc dong.jpg',
+                  imageinfo: [{ thumburl: 'https://upload.example/dongho.jpg', extmetadata: { LicenseShortName: { value: 'Public domain' } } }],
+                },
+              },
+            },
+          }),
+        };
+      }
+      if (String(url).includes('cocomaterial.com')) {
+        return {
+          ok: true, status: 200,
+          json: async () => ({ results: [{ id: 55, name: 'Hand Book', tags: 'book', svgContent: fakeSvg }] }),
+        };
+      }
+      if (String(url).includes('pollinations.ai') || String(url).includes('upload.example')) {
+        return { ok: true, status: 200, headers: new Map([['content-type', 'image/jpeg']]), arrayBuffer: async () => paddedJpg };
+      }
+      return { ok: false, status: 404 };
+    },
   });
   await new Promise((r) => server.listen(port, '127.0.0.1', r));
   browser = await launchBrowser();
@@ -191,6 +222,65 @@ test('5. Tab Kế hoạch & Tiến độ + Tab Kho 150 Sách (mở Drawer lưu d
   await browser.fill('#vsGmPrompt', 'Đọc truyền cảm kiểu sách nói:');
   await browser.click('#voiceSettingsForm button[type="submit"]');
   await browser.waitFor(() => document.querySelector('#voiceModal').classList.contains('hidden'), { label: 'đóng modal sau khi lưu' });
+
+  assert.deepEqual(browser.pageErrors, []);
+  assert.deepEqual(browser.consoleErrors, []);
+});
+
+test('6. Multi-Combo Option Select, Storyboard, hiệu ứng tự vẽ nét SVG, Auto-Fill & Modal 4 tab Chọn hình', async () => {
+  await browser.click('.nav-tab[data-tab="studio"]');
+  await browser.waitFor(() => document.querySelectorAll('#storyboardGrid .sb-card').length >= 4, { label: 'thẻ Storyboard' });
+
+  // Kiểm tra 3 option select mặc định đúng khuyến nghị
+  const defaults = await browser.evaluate(() => ({
+    combo: document.querySelector('#stVisualCombo').value,
+    layout: document.querySelector('#stLayoutMode').value,
+    style: document.querySelector('#stVisualStyle').value,
+  }));
+  assert.deepEqual(defaults, { combo: 'auto-smart', layout: 'visual-focus', style: 'ink-watercolor' });
+
+  // Kiểm tra hiệu ứng tự vẽ nét SVG (stroke-dashoffset thay đổi khi seek t từ 0.05 -> 2.0)
+  const strokeAnim = await browser.evaluate(() => {
+    const win = document.querySelector('#livePreviewFrame').contentWindow;
+    win.__scene.seek(0.05);
+    const p = win.document.querySelector('.scene-layer[data-slot="hook"] .sketch-svg path');
+    if (!p) return { hasSvg: false };
+    const d0 = Number(p.getAttribute('stroke-dashoffset'));
+    win.__scene.seek(2.2);
+    const d1 = Number(p.getAttribute('stroke-dashoffset'));
+    return { hasSvg: true, d0, d1 };
+  });
+  assert.equal(strokeAnim.hasSvg, true);
+  assert.ok(strokeAnim.d1 < strokeAnim.d0, `Kỳ vọng stroke-dashoffset giảm khi vẽ nét (${strokeAnim.d0} -> ${strokeAnim.d1})`);
+
+  // Đổi Bố cục 9:16 -> fullscreen-cinematic và kiểm tra Live Preview cập nhật ngay
+  await browser.select('#stLayoutMode', 'fullscreen-cinematic');
+  await browser.waitFor(() => {
+    const win = document.querySelector('#livePreviewFrame')?.contentWindow;
+    return win?.document?.querySelector('#root')?.classList?.contains('mode-fullscreen-cinematic');
+  }, { label: 'Live Preview chuyển sang mode-fullscreen-cinematic' });
+
+  // Trở về visual-focus và bấm "✨ Tự ghép minh hoạ cả tập" với combo whiteboard-sketch
+  await browser.select('#stLayoutMode', 'visual-focus');
+  await browser.select('#stVisualCombo', 'whiteboard-sketch');
+  await browser.click('#btnAutoFillVisuals');
+  await browser.waitFor(
+    () => !document.querySelector('#btnAutoFillVisuals').disabled && document.querySelector('#storyboardGrid').textContent.includes('Coco SVG'),
+    { label: 'Auto-fill whiteboard-sketch hoàn tất' },
+  );
+
+  // Mở Modal 4 tab Đổi hình cho cảnh Hook -> sinh tranh AI Sketch
+  await browser.click('#storyboardGrid .btn-pick-visual[data-pick-slot="hook"]');
+  await browser.waitFor(() => !document.querySelector('#visualModal').classList.contains('hidden'), { label: 'mở Modal chọn hình' });
+  await browser.click('#vpTabs [data-vptab="ai"]');
+  await browser.click('#btnRunAiSketch');
+  await browser.waitFor(() => document.querySelector('#visualModal').classList.contains('hidden'), { label: 'đóng Modal sau khi sinh AI' });
+
+  await browser.waitFor(() => {
+    const win = document.querySelector('#livePreviewFrame')?.contentWindow;
+    const img = win?.document?.querySelector('.scene-layer[data-slot="hook"] img.art-img');
+    return !!(img && img.getAttribute('src')?.includes('./media/scene-hook.jpg'));
+  }, { label: 'Live Preview hiển thị ảnh AI cục bộ ./media/scene-hook.jpg' });
 
   assert.deepEqual(browser.pageErrors, []);
   assert.deepEqual(browser.consoleErrors, []);
