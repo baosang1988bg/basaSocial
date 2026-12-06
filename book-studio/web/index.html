@@ -3,37 +3,219 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Book Studio — Trích Lục 150 Sách Hay → Video Ngắn</title>
+  <title>Book Studio — Tạo &amp; Preview Video Sách Hay</title>
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="brand-icon" aria-hidden="true">📚</span>
+      <span class="brand-icon" aria-hidden="true">🎬</span>
       <div>
         <div class="brand-title">Book Studio</div>
-        <div class="brand-sub">Trích lục 150 sách → Series video ngắn · BaSaSocial</div>
+        <div class="brand-sub">Chọn sách → Sửa kịch bản → Preview &amp; Gen Video 9:16</div>
       </div>
     </div>
 
     <nav class="nav-tabs" id="mainNav" aria-label="Điều hướng chính">
-      <button class="nav-tab active" data-tab="overview">Tổng quan &amp; Phân tích</button>
-      <button class="nav-tab" data-tab="plan">Kế hoạch &amp; Kanban</button>
-      <button class="nav-tab" data-tab="catalog">Kho 150 Sách</button>
-      <button class="nav-tab" data-tab="episodes">Hàng đợi Video <span class="pill-count" id="navEpCount">0</span></button>
-      <button class="nav-tab" data-tab="updates">Nhật ký Cập nhật</button>
+      <button class="nav-tab active" data-tab="studio">🎬 Tạo &amp; Xem Video</button>
+      <button class="nav-tab" data-tab="progress">📊 Kế hoạch &amp; Tiến độ</button>
+      <button class="nav-tab" data-tab="catalog">📚 Kho 150 Sách <span class="pill-count" id="navBookCount">150</span></button>
     </nav>
 
     <div class="topbar-actions">
-      <span id="conn" class="conn" title="Trạng thái kết nối realtime SSE">● Live</span>
-      <button id="btnSync" class="btn btn-ghost" title="Đồng bộ metadata 150 sách từ LaziBook">↻ Đồng bộ</button>
-      <button id="btnTheme" class="btn btn-ghost" title="Đổi giao diện Sáng / Tối">🌓</button>
+      <span id="conn" class="conn" title="Kết nối realtime">● Live</span>
+      <button id="btnSync" class="btn btn-ghost" title="Đồng bộ danh mục 150 sách">↻ Đồng bộ</button>
+      <button id="btnTheme" class="btn btn-ghost" title="Đổi Sáng / Tối">🌓</button>
     </div>
   </header>
 
   <main class="container">
-    <!-- TAB 1: TỔNG QUAN & PHÂN TÍCH -->
-    <section id="view-overview" class="view active">
+    <!-- ==================== TAB 1: STUDIO TẠO & PREVIEW VIDEO (MÀN HÌNH CHÍNH) ==================== -->
+    <section id="view-studio" class="view active">
+      <div class="guide-strip">
+        <span><strong>Cách dùng 3 bước:</strong></span>
+        <span class="step-pill">① Chọn sách &amp; tập bên trái</span>
+        <span class="step-arrow">→</span>
+        <span class="step-pill">② Chỉnh nhanh kịch bản ở giữa</span>
+        <span class="step-arrow">→</span>
+        <span class="step-pill">③ Bấm <strong>⚡ Xem trước ngay</strong> hoặc <strong>🎬 Gen Video MP4</strong> để xem bên phải</span>
+      </div>
+
+      <div class="studio-grid">
+        <!-- CỘT 1: CHỌN SÁCH & TẬP -->
+        <aside class="studio-col studio-sidebar card">
+          <div class="col-head">
+            <h2>1. Chọn Sách &amp; Tập</h2>
+            <select id="studioBookScope" aria-label="Lọc nhanh danh sách sách">
+              <option value="phase-1">Pha 1 (10 cuốn)</option>
+              <option value="has-ep">Đã có kịch bản</option>
+              <option value="all">Tất cả 150 cuốn</option>
+            </select>
+          </div>
+          <input id="studioBookSearch" type="search" placeholder="Tìm nhanh tên sách..." />
+
+          <div id="studioBookList" class="mini-list"></div>
+
+          <div class="divider"></div>
+          <div class="col-head">
+            <h3 class="subhead" style="margin:0">Các tập của cuốn này</h3>
+            <button id="btnQuickNewEp" class="btn btn-sm btn-primary" type="button">+ Tập mới</button>
+          </div>
+          <div id="studioEpList" class="mini-list ep-mini-list"></div>
+        </aside>
+
+        <!-- CỘT 2: BIÊN TẬP KỊCH BẢN & NÚT GEN VIDEO -->
+        <section class="studio-col studio-editor card">
+          <div class="editor-top">
+            <div>
+              <div class="kicker" id="studioBookKicker">Đang tải...</div>
+              <h2 id="studioEpHeading" style="margin:2px 0 0">Chọn 1 tập video</h2>
+            </div>
+            <div class="editor-top-btns">
+              <button id="btnOpenBookDossier" class="btn btn-ghost btn-sm" type="button">📝 Hồ sơ sách</button>
+              <button id="btnDeleteCurrentEp" class="btn btn-danger btn-sm" type="button" title="Xoá tập này">Xoá tập</button>
+            </div>
+          </div>
+
+          <div class="gen-action-bar">
+            <button id="btnPreviewNow" class="btn btn-accent btn-lg" type="button">⚡ Xem trước ngay</button>
+            <div class="render-btn-group">
+              <select id="renderQuality" aria-label="Chất lượng render">
+                <option value="draft">Nháp nhanh (draft)</option>
+                <option value="looks">Đẹp vừa (looks)</option>
+                <option value="delivery">Bản đăng (delivery)</option>
+              </select>
+              <button id="btnGenMp4" class="btn btn-primary btn-lg" type="button">🎬 Gen Video MP4</button>
+            </div>
+          </div>
+
+          <form id="studioForm" class="studio-form">
+            <label>Tiêu đề tập video
+              <input id="stTitle" type="text" required placeholder="Ví dụ: Vì sao 'Miếng trầu là đầu câu chuyện'?" />
+            </label>
+
+            <label>Câu mở đầu — Hook (0–3 giây đầu, giữ chân người xem)
+              <input id="stHook" type="text" placeholder="Câu hỏi hoặc sự thật gây bất ngờ..." />
+            </label>
+
+            <label>Lời đọc chính (cái hay trong sách — tự tách thành các thẻ hình &amp; giọng đọc)
+              <textarea id="stScript" rows="5" placeholder="Viết 3–5 câu ngắn gọn, súc tích về cái hay trong cuốn sách..."></textarea>
+            </label>
+
+            <div class="form-row-2">
+              <label>Quote Card (câu đắt giá hiện to trên màn hình)
+                <input id="stQuote" type="text" placeholder="1 câu chốt ngắn dễ chụp/lưu..." />
+              </label>
+              <label>Câu chốt cuối (CTA kích bình luận / lưu)
+                <input id="stCta" type="text" placeholder="Lưu lại để đọc! Bạn nghĩ sao?" />
+              </label>
+            </div>
+
+            <div class="form-row-4">
+              <label>Phong cách video
+                <select id="stTemplate"></select>
+              </label>
+              <label>Giọng đọc
+                <select id="stVoice"></select>
+              </label>
+              <label>Nhạc nền
+                <select id="stMusic"></select>
+              </label>
+              <label>Thời lượng (giây)
+                <input id="stDuration" type="number" min="15" max="90" value="40" />
+              </label>
+            </div>
+
+            <div class="form-footer-bar">
+              <label class="inline-field">Trạng thái tập:
+                <select id="stStatus"></select>
+              </label>
+              <div class="footer-btns">
+                <button id="btnSaveScript" class="btn" type="submit">💾 Lưu kịch bản</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- CỘT 3: KHUNG PREVIEW VIDEO 9:16 TRỰC TIẾP -->
+        <aside class="studio-col studio-preview card">
+          <div class="col-head">
+            <h2>3. Preview Video 9:16</h2>
+            <span id="previewBadge" class="badge badge-accent">Live 0s chờ</span>
+          </div>
+
+          <div class="seg-group full-width" id="previewModeTabs">
+            <button class="seg-btn active" data-pmode="live" type="button">⚡ Live Preview</button>
+            <button class="seg-btn" data-pmode="mp4" type="button">🎬 Video MP4</button>
+            <button class="seg-btn" data-pmode="sheet" type="button">🖼️ 16 Khung</button>
+          </div>
+
+          <!-- Khung điện thoại 9:16 -->
+          <div class="phone-shell">
+            <!-- Mode 1: Live Scene Iframe -->
+            <div id="pmode-live" class="pmode-panel active">
+              <div class="iframe-viewport">
+                <iframe id="livePreviewFrame" title="Live Preview 9:16"></iframe>
+              </div>
+            </div>
+
+            <!-- Mode 2: MP4 Player -->
+            <div id="pmode-mp4" class="pmode-panel">
+              <video id="mp4Player" controls playsinline class="mp4-video hidden"></video>
+              <div id="mp4Empty" class="media-empty">
+                <div class="empty-icon">🎬</div>
+                <p><strong>Chưa render MP4 cho tập này</strong></p>
+                <p class="muted">Bấm nút <strong>🎬 Gen Video MP4</strong> ở cột giữa để LumReels dựng file MP4 có giọng đọc &amp; nhạc nền.</p>
+                <button id="btnGenMp4FromEmpty" class="btn btn-primary" type="button">🎬 Gen Video MP4 ngay</button>
+              </div>
+            </div>
+
+            <!-- Mode 3: 16-Frame Contact Sheet -->
+            <div id="pmode-sheet" class="pmode-panel">
+              <img id="previewSheetImg" alt="Lưới 16 khung hình QA" class="sheet-img hidden" />
+              <div id="sheetEmpty" class="media-empty">
+                <div class="empty-icon">🖼️</div>
+                <p><strong>Chưa có ảnh lưới 16 khung</strong></p>
+                <p class="muted">Ảnh lưới 16 khung QA sẽ tự sinh khi bạn bấm <strong>Gen Video MP4</strong>.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Điều khiển phát Live Preview -->
+          <div id="liveControls" class="live-controls">
+            <div class="player-bar">
+              <button id="btnPlayPause" class="btn btn-primary btn-sm" type="button">▶ Phát</button>
+              <input id="liveScrubber" type="range" min="0" max="40" step="0.1" value="0" aria-label="Tua thời gian preview" />
+              <span id="liveTimeText" class="time-text">0.0s</span>
+            </div>
+            <div class="jump-row" id="jumpBtns">
+              <button class="btn btn-sm btn-ghost" data-jump="hook" type="button">Hook</button>
+              <button class="btn btn-sm btn-ghost" data-jump="body" type="button">Ý hay</button>
+              <button class="btn btn-sm btn-ghost" data-jump="quote" type="button">Quote</button>
+              <button class="btn btn-sm btn-ghost" data-jump="cta" type="button">Kết</button>
+            </div>
+          </div>
+
+          <!-- Nút tải MP4 khi có file -->
+          <div id="mp4Actions" class="mp4-actions hidden">
+            <a id="btnDownloadMp4" class="btn btn-primary full-width" href="#" download>⬇ Tải file Video MP4</a>
+          </div>
+
+          <!-- Trạng thái render realtime -->
+          <div id="renderStatusBox" class="render-box">
+            <div class="render-box-head">
+              <strong id="renderStateText">Sẵn sàng gen video</strong>
+              <span id="renderPctText" class="muted">0%</span>
+            </div>
+            <div class="progress-bar"><div id="renderProgressFill" class="progress-fill" style="width:0%"></div></div>
+            <pre id="renderLogBox" class="render-log">Chọn tập rồi bấm "⚡ Xem trước ngay" hoặc "🎬 Gen Video MP4".</pre>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: KẾ HOẠCH & TIẾN ĐỘ ==================== -->
+    <section id="view-progress" class="view">
       <div class="kpi-grid" id="kpiGrid"></div>
 
       <div class="two-col">
@@ -48,7 +230,7 @@
         <div class="card">
           <div class="card-head">
             <h2>🎯 Chưa làm &amp; Việc cần làm tiếp</h2>
-            <span class="muted">Ưu tiên Pha 1</span>
+            <span class="muted">Bấm để mở ngay trong Studio</span>
           </div>
           <div id="nextActionsList" class="stack-list"></div>
         </div>
@@ -65,98 +247,50 @@
 
         <div class="card">
           <div class="card-head">
-            <h2>⚖️ Phân tầng Bản quyền &amp; Trạng thái</h2>
-            <span class="muted">An toàn khai thác</span>
+            <h2>⚖️ Phân tầng Bản quyền &amp; Nhật ký</h2>
           </div>
           <div id="rightsChart"></div>
           <div class="divider"></div>
-          <h3 class="subhead">Tiến độ theo trạng thái sách</h3>
-          <div id="statusChart" class="status-chips"></div>
+          <form id="updateForm" class="quick-update-form">
+            <input id="updMessage" type="text" required placeholder="Ghi nhanh cập nhật tiến độ (ví dụ: Đã đăng Tập 1 lên TikTok)..." />
+            <button type="submit" class="btn btn-primary">Lưu nhật ký</button>
+          </form>
+          <div id="updatesTimeline" class="timeline"></div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <h2>🏆 Top 10 sách điểm tiềm năng video cao nhất</h2>
-          <span class="muted">Chấm điểm theo độ quan tâm · cấu trúc · bản quyền · độ khớp kênh</span>
+          <h2>🗺️ Lộ trình 3 Pha</h2>
+          <span class="muted">Pha 1 (10 cuốn) → Pha 2 (20 cuốn) → Pha 3 (120 cuốn)</span>
         </div>
-        <div class="table-wrap">
-          <table class="data-table" id="topTable">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Quyển sách</th>
-                <th>Trụ cột</th>
-                <th>Bản quyền</th>
-                <th>Lượt tải</th>
-                <th>Điểm</th>
-                <th>Trạng thái</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
+        <div id="planPhasesView" class="phases-grid"></div>
       </div>
     </section>
 
-    <!-- TAB 2: KẾ HOẠCH & KANBAN -->
-    <section id="view-plan" class="view">
-      <div class="toolbar">
-        <div class="seg-group">
-          <button id="planModePhases" class="seg-btn active">Lộ trình 3 Pha</button>
-          <button id="planModeKanban" class="seg-btn">Bảng Kanban 6 Cột</button>
-        </div>
-        <div id="kanbanPhaseFilterWrap" class="hidden">
-          <label class="inline-label">Lọc pha trên Kanban:
-            <select id="kanbanPhaseFilter">
-              <option value="phase-1">Pha 1 (10 cuốn mở màn)</option>
-              <option value="phase-2">Pha 2 (20 cuốn mở rộng)</option>
-              <option value="all">Tất cả 150 cuốn</option>
-            </select>
-          </label>
-        </div>
-      </div>
-
-      <div id="planPhasesView" class="phases-grid"></div>
-      <div id="planKanbanView" class="kanban-board hidden"></div>
-    </section>
-
-    <!-- TAB 3: KHO 150 SÁCH -->
+    <!-- ==================== TAB 3: KHO 150 SÁCH & HỒ SƠ ==================== -->
     <section id="view-catalog" class="view">
       <div class="filter-bar card">
         <input id="searchBooks" type="search" placeholder="Tìm tên sách, tác giả, mô tả..." />
-        <select id="filterPillar">
-          <option value="all">Tất cả 5 trụ cột</option>
-        </select>
+        <select id="filterPillar"><option value="all">Tất cả 5 trụ cột</option></select>
         <select id="filterPhase">
           <option value="all">Tất cả các pha</option>
-          <option value="phase-1">Pha 1 (Ưu tiên)</option>
-          <option value="phase-2">Pha 2 (Mở rộng)</option>
-          <option value="phase-3">Pha 3 (Quy mô)</option>
+          <option value="phase-1">Pha 1 (10 cuốn)</option>
+          <option value="phase-2">Pha 2 (20 cuốn)</option>
+          <option value="phase-3">Pha 3 (120 cuốn)</option>
         </select>
-        <select id="filterStatus">
-          <option value="all">Mọi trạng thái</option>
-        </select>
-        <select id="filterRights">
-          <option value="all">Mọi mức bản quyền</option>
-          <option value="public-domain">Phạm vi công cộng</option>
-          <option value="verify-needed">Cần xác minh bản dịch</option>
-          <option value="review-only">Chỉ review / bình luận</option>
-        </select>
+        <select id="filterStatus"><option value="all">Mọi trạng thái</option></select>
         <select id="sortBooks">
           <option value="priority">Sắp xếp: Ưu tiên lộ trình</option>
           <option value="score">Điểm tiềm năng cao nhất</option>
           <option value="downloads">Lượt tải nhiều nhất</option>
           <option value="progress">Tiến độ hoàn thành</option>
-          <option value="chapters">Số chương nhiều nhất</option>
-          <option value="title">Tên sách A → Z</option>
         </select>
       </div>
 
       <div class="catalog-meta">
         <span>Hiển thị <strong id="catalogCount">0</strong> cuốn sách</span>
-        <span class="muted">Bấm vào từng cuốn để mở Hồ sơ trích lục, Checklist và Kịch bản video</span>
+        <span class="muted">Bấm <strong>🎬 Studio</strong> để gen video ngay, hoặc <strong>📝 Hồ sơ</strong> để xem/sửa bài trích lục</span>
       </div>
 
       <div class="table-wrap card">
@@ -169,182 +303,44 @@
               <th>Pha</th>
               <th>Bản quyền</th>
               <th>Điểm</th>
-              <th>Tải / Chương</th>
-              <th>Tiến độ</th>
-              <th>Trạng thái</th>
+              <th>Tập video</th>
+              <th>Hành động</th>
             </tr>
           </thead>
           <tbody></tbody>
         </table>
       </div>
     </section>
-
-    <!-- TAB 4: HÀNG ĐỢI VIDEO -->
-    <section id="view-episodes" class="view">
-      <div class="filter-bar card">
-        <input id="searchEpisodes" type="search" placeholder="Tìm tiêu đề tập, tên sách, câu hook..." />
-        <select id="filterEpStatus">
-          <option value="all">Mọi trạng thái tập</option>
-        </select>
-        <select id="filterEpPillar">
-          <option value="all">Tất cả trụ cột</option>
-        </select>
-      </div>
-      <div class="catalog-meta">
-        <span>Tổng cộng <strong id="episodesCount">0</strong> tập video</span>
-        <span class="muted">Đổi trạng thái trực tiếp hoặc bấm "Xuất LumReels" để sinh file brief sẵn sàng render</span>
-      </div>
-      <div id="episodesList" class="episodes-grid"></div>
-    </section>
-
-    <!-- TAB 5: NHẬT KÝ CẬP NHẬT -->
-    <section id="view-updates" class="view">
-      <div class="two-col updates-layout">
-        <div class="card">
-          <div class="card-head">
-            <h2>✍️ Ghi nhận cập nhật mới</h2>
-          </div>
-          <form id="updateForm" class="form-stack">
-            <label>Loại cập nhật
-              <select id="updType">
-                <option value="milestone">Mốc hoàn thành</option>
-                <option value="note">Ghi chú tiến độ</option>
-                <option value="book">Trích lục sách</option>
-                <option value="episode">Sản xuất video</option>
-              </select>
-            </label>
-            <label>Gắn với quyển sách (tuỳ chọn)
-              <select id="updBook">
-                <option value="">— Không gắn sách cụ thể —</option>
-              </select>
-            </label>
-            <label>Nội dung đã làm / cần lưu ý
-              <textarea id="updMessage" rows="4" required placeholder="Ví dụ: Đã render xong Tập 1 Việt Nam Phong Tục giọng Trúc Ly, kiểm 16 khung hình đạt..."></textarea>
-            </label>
-            <button type="submit" class="btn btn-primary">Lưu vào nhật ký</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <h2>🕒 Dòng thời gian đã thực hiện</h2>
-            <span class="muted" id="updatesCount"></span>
-          </div>
-          <div id="updatesTimeline" class="timeline"></div>
-        </div>
-      </div>
-    </section>
   </main>
 
-  <!-- DRAWER CHI TIẾT SÁCH -->
+  <!-- DRAWER HỒ SƠ TRÍCH LỤC SÁCH (GỌN NHẸ) -->
   <div id="drawerBackdrop" class="backdrop hidden"></div>
-  <aside id="bookDrawer" class="drawer hidden" aria-label="Chi tiết quyển sách">
+  <aside id="bookDrawer" class="drawer hidden" aria-label="Hồ sơ trích lục sách">
     <div class="drawer-head">
       <div>
-        <div class="drawer-kicker" id="drawerKicker"></div>
-        <h2 id="drawerTitle"></h2>
+        <div class="kicker" id="drawerKicker"></div>
+        <h2 id="drawerTitle" style="margin:2px 0"></h2>
         <div class="muted" id="drawerAuthor"></div>
       </div>
-      <button id="btnCloseDrawer" class="btn btn-ghost" title="Đóng">✕</button>
-    </div>
-
-    <div class="drawer-tabs" id="drawerTabs">
-      <button class="dtab active" data-dtab="info">Phân tích &amp; Checklist</button>
-      <button class="dtab" data-dtab="dossier">Hồ sơ trích lục</button>
-      <button class="dtab" data-dtab="episodes">Kịch bản Video (<span id="drawerEpCount">0</span>)</button>
+      <div class="drawer-head-actions">
+        <button id="btnDrawerToStudio" class="btn btn-primary btn-sm" type="button">🎬 Mở Studio</button>
+        <button id="btnCloseDrawer" class="btn btn-ghost" type="button" title="Đóng">✕</button>
+      </div>
     </div>
 
     <div class="drawer-body">
-      <!-- DTab 1: Info & Checklist -->
-      <div id="dtab-info" class="dpanel active">
-        <div id="drawerRightsBox" class="alert-box"></div>
-        <div id="drawerScoreBox" class="score-grid"></div>
+      <div id="drawerRightsBox" class="alert-box"></div>
 
-        <form id="bookSettingsForm" class="form-grid">
-          <label>Trạng thái
-            <select id="editStatus"></select>
-          </label>
-          <label>Pha triển khai
-            <select id="editPhase">
-              <option value="phase-1">Pha 1 (Mở màn)</option>
-              <option value="phase-2">Pha 2 (Mở rộng)</option>
-              <option value="phase-3">Pha 3 (Quy mô)</option>
-            </select>
-          </label>
-          <label>Mục tiêu số video
-            <input id="editTargetVideos" type="number" min="1" max="30" />
-          </label>
-          <label>Mẫu LumReels
-            <input id="editTemplate" type="text" placeholder="011 / 006 / 004 / 110" />
-          </label>
-          <label>Giọng VieNeu
-            <input id="editVoice" type="text" placeholder="Thiện Minh / Trúc Ly / Hải Đăng" />
-          </label>
-          <label class="full-span">Ghi chú biên tập
-            <textarea id="editNotes" rows="3" placeholder="Ghi chú nguồn đối chiếu, hướng dựng hình, lưu ý bản quyền..."></textarea>
-          </label>
-          <div class="full-span form-actions">
-            <button type="submit" id="btnSaveBook" class="btn btn-primary">Lưu thông tin sách</button>
-          </div>
-        </form>
-
-        <div class="divider"></div>
-        <h3 class="subhead">Checklist 7 bước hoàn thành cuốn sách</h3>
-        <div id="drawerChecklist" class="checklist"></div>
-
-        <div class="divider"></div>
-        <h3 class="subhead">Gợi ý góc khai thác video</h3>
-        <ul id="drawerAngles" class="angles-list"></ul>
+      <div class="toolbar">
+        <button id="btnGenDossier" class="btn btn-ghost" type="button">✨ Tạo khung mẫu tự động</button>
+        <button id="btnSaveDossier" class="btn btn-primary" type="button">💾 Lưu Hồ sơ (dossier.md)</button>
+        <span class="muted" id="dossierMeta"></span>
       </div>
+      <textarea id="dossierEditor" class="code-editor" rows="16" placeholder="Viết tóm tắt cái hay trong sách (Markdown) hoặc bấm Tạo khung mẫu..."></textarea>
 
-      <!-- DTab 2: Dossier Markdown -->
-      <div id="dtab-dossier" class="dpanel">
-        <div class="toolbar">
-          <button id="btnGenDossier" class="btn btn-ghost">✨ Tạo khung mẫu tự động</button>
-          <button id="btnSaveDossier" class="btn btn-primary">💾 Lưu dossier.md</button>
-          <span class="muted" id="dossierMeta"></span>
-        </div>
-        <textarea id="dossierEditor" class="code-editor" rows="22" placeholder="Viết Hồ sơ trích lục (Markdown) tại đây hoặc bấm 'Tạo khung mẫu tự động'..."></textarea>
-      </div>
-
-      <!-- DTab 3: Episodes -->
-      <div id="dtab-episodes" class="dpanel">
-        <div id="drawerEpisodesList" class="stack-list"></div>
-
-        <div class="divider"></div>
-        <h3 class="subhead">+ Thêm tập video mới cho cuốn này</h3>
-        <form id="newEpisodeForm" class="form-grid">
-          <label class="full-span">Tiêu đề tập video *
-            <input id="epTitle" type="text" required placeholder="Ví dụ: Vì sao 'Miếng trầu là đầu câu chuyện'?" />
-          </label>
-          <label>Công thức
-            <select id="epFormula">
-              <option value="A">A — 1 Chi tiết ít ai biết (35s)</option>
-              <option value="B">B — 1 Quy tắc / Bài học (40s)</option>
-              <option value="C">C — Giải mã ẩn ý / Nhân vật (45s)</option>
-              <option value="D">D — Tổng quan cuốn sách (45s)</option>
-            </select>
-          </label>
-          <label>Thời lượng (giây)
-            <input id="epDuration" type="number" min="15" max="180" value="40" />
-          </label>
-          <label class="full-span">Câu Hook (0–3s đầu)
-            <input id="epHook" type="text" placeholder="Câu mở đầu giữ chân người xem..." />
-          </label>
-          <label class="full-span">Nội dung kịch bản (lời đọc)
-            <textarea id="epScript" rows="4" placeholder="Lời bình chính phân tích cái hay trong sách..."></textarea>
-          </label>
-          <label class="full-span">Quote Card / Câu chốt màn hình
-            <input id="epQuote" type="text" placeholder="1 câu đắt giá để người xem chụp/lưu..." />
-          </label>
-          <label class="full-span">CTA cuối clip (kích bình luận / lưu)
-            <input id="epCta" type="text" placeholder="Lưu lại và comment góc nhìn của bạn nhé!" />
-          </label>
-          <div class="full-span form-actions">
-            <button type="submit" id="btnAddEpisode" class="btn btn-primary">+ Thêm tập video</button>
-          </div>
-        </form>
-      </div>
+      <div class="divider"></div>
+      <h3 class="subhead">Checklist tiến độ cuốn sách</h3>
+      <div id="drawerChecklist" class="checklist"></div>
     </div>
   </aside>
 

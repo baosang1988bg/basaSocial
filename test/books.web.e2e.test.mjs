@@ -1,4 +1,4 @@
-// Automation test E2E cho Book Studio Web UI trên Chrome thật qua CDP (0 dependency).
+// Automation test E2E cho Book Studio Web UI (Studio 3 cột + Preview 9:16 + Gen Video MP4) trên Chrome thật.
 // Chạy: npm run test:books:web
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,6 +26,21 @@ before(async () => {
   server = createBookStudioServer({
     baseDir: tmpDir,
     syncImpl: async () => ({ total: 150, prevCount: 150, delta: 0, syncedAt: new Date().toISOString() }),
+    renderImpl: async ({ baseDir, book, episode, onProgress }) => {
+      onProgress?.({ msg: 'Đang dựng scene + giọng đọc...', pct: 55 });
+      const outDir = path.join(baseDir, 'renders', book.id, episode.id);
+      fs.mkdirSync(outDir, { recursive: true });
+      const mp4Path = path.join(outDir, 'out.mp4');
+      const previewPath = path.join(outDir, 'preview.jpg');
+      // 1x1 JPEG hợp lệ + MP4 header nhỏ để kiểm tra UI phát & ảnh preview
+      fs.writeFileSync(mp4Path, Buffer.from('00000018667479706d703432000000006d70343269736f6d', 'hex'));
+      fs.writeFileSync(
+        previewPath,
+        Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==', 'base64'),
+      );
+      onProgress?.({ msg: '✅ Render xong MP4!', pct: 100 });
+      return { jobId: 'e2e-lum-01', mp4Path, previewPath, durationS: episode.durationS || 40 };
+    },
   });
   await new Promise((r) => server.listen(port, '127.0.0.1', r));
   browser = await launchBrowser();
@@ -37,111 +52,102 @@ after(async () => {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });
 
-test('1. Tải Book Studio Web UI: đủ 6 KPI, kết nối SSE, 5 trụ cột, Đã làm / Chưa làm và 0 lỗi JS', async () => {
+test('1. Mở Studio: tự nạp sách đầu tiên + Live Preview 9:16 chạy ngay với VideoScene, 0 lỗi JS', async () => {
   await browser.goto(base);
-  await browser.waitFor(() => document.querySelectorAll('#kpiGrid .kpi-card').length === 6, { label: '6 thẻ KPI' });
   await browser.waitFor(() => document.querySelector('#conn')?.classList.contains('on'), { label: 'SSE #conn.on' });
-  await browser.waitFor(() => document.querySelectorAll('#pillarChart .bar-row').length === 5, { label: '5 trụ cột' });
+  await browser.waitFor(() => document.querySelectorAll('#studioBookList .mini-item').length === 10, { label: '10 cuốn Pha 1' });
+  await browser.waitFor(() => {
+    const f = document.querySelector('#livePreviewFrame');
+    return !!(f && f.contentWindow && f.contentWindow.__scene && typeof f.contentWindow.__scene.seek === 'function');
+  }, { label: 'iframe Live Preview 9:16 sẵn sàng VideoScene' });
 
-  const info = await browser.evaluate(() => ({
-    title: document.title,
-    doneCount: document.querySelectorAll('#doneList .item-row').length,
-    nextCount: document.querySelectorAll('#nextActionsList .item-row').length,
-    topRows: document.querySelectorAll('#topTable tbody tr').length,
-    firstKpi: document.querySelector('#kpiGrid .kpi-value')?.textContent?.trim(),
-  }));
+  const info = await browser.evaluate(() => {
+    const win = document.querySelector('#livePreviewFrame').contentWindow;
+    return {
+      title: document.title,
+      epHeading: document.querySelector('#studioEpHeading').textContent,
+      sceneDuration: win.__scene.duration,
+      bookTitleInScene: win.document.querySelector('#bookTitle')?.textContent,
+    };
+  });
 
   assert.ok(info.title.includes('Book Studio'));
-  assert.equal(info.firstKpi, '150');
-  assert.ok(info.doneCount >= 3, 'Phải hiển thị ít nhất 3 cuốn Pha 1 đã triển khai');
-  assert.ok(info.nextCount >= 1, 'Phải hiển thị danh sách việc cần làm tiếp');
-  assert.equal(info.topRows, 10);
+  assert.ok(info.epHeading.includes('Tập #1'));
+  assert.ok(info.sceneDuration >= 15);
+  assert.equal(info.bookTitleInScene, 'Việt Nam Phong Tục');
   assert.deepEqual(browser.pageErrors, []);
   assert.deepEqual(browser.consoleErrors, []);
 });
 
-test('2. Đổi giao diện Sáng / Tối và giữ nguyên sau khi tải lại trang', async () => {
+test('2. Sửa kịch bản + bấm "⚡ Xem trước ngay" + nhảy nhanh sang Quote/Kết trên Preview 9:16', async () => {
+  await browser.fill('#stHook', 'Thử đổi câu Hook mới để kiểm tra Live Preview ngay!');
+  await browser.click('#btnPreviewNow');
+
+  await browser.waitFor(() => {
+    const win = document.querySelector('#livePreviewFrame')?.contentWindow;
+    return win?.document?.body?.textContent?.includes('Thử đổi câu Hook mới');
+  }, { label: 'Hook mới hiển thị trong iframe Live Preview' });
+
+  // Bấm nút nhảy tới đoạn Quote
+  await browser.click('#jumpBtns [data-jump="quote"]');
+  const jumpedTime = await browser.evaluate(() => Number(document.querySelector('#liveScrubber').value));
+  assert.ok(jumpedTime > 10, `Kỳ vọng nhảy qua giây 10 tới đoạn Quote, nhận được ${jumpedTime}`);
+});
+
+test('3. Bấm "🎬 Gen Video MP4" -> render xong tự mở trình phát MP4 & có lưới 16 khung', async () => {
+  await browser.click('#btnGenMp4');
+  await browser.waitFor(
+    () => document.querySelector('#renderPctText')?.textContent === '100%' && !document.querySelector('#mp4Player').classList.contains('hidden'),
+    { label: 'render xong 100% và bật player MP4' },
+  );
+
+  // Kiểm tra nút tải MP4 & chuyển qua tab Lưới 16 khung
+  const mp4Href = await browser.evaluate(() => document.querySelector('#btnDownloadMp4').getAttribute('href'));
+  assert.ok(mp4Href.includes('/media/mp4?download=1'));
+
+  await browser.click('#previewModeTabs [data-pmode="sheet"]');
+  await browser.waitFor(() => !document.querySelector('#previewSheetImg').classList.contains('hidden'), { label: 'ảnh lưới 16 khung hiện ra' });
+});
+
+test('4. Tạo nhanh "+ Tập mới" cho 1 cuốn chưa có tập (Miếng ngon Hà Nội) và đổi Sáng/Tối', async () => {
+  await browser.click('#studioBookList [data-studio-book="mieng-ngon-ha-noi"]');
+  await browser.waitFor(() => document.querySelector('#studioBookKicker').textContent.includes('Miếng ngon Hà Nội'), { label: 'chọn Miếng ngon Hà Nội' });
+
+  await browser.click('#btnQuickNewEp');
+  await browser.waitFor(() => document.querySelectorAll('#studioEpList .mini-item').length === 1, { label: 'tạo tập #1 mới' });
+  await browser.waitFor(() => {
+    const win = document.querySelector('#livePreviewFrame')?.contentWindow;
+    return win?.document?.querySelector('#bookTitle')?.textContent === 'Miếng ngon Hà Nội';
+  }, { label: 'Live Preview chuyển sang Miếng ngon Hà Nội' });
+
   const beforeTheme = await browser.evaluate(() => document.documentElement.dataset.theme);
   await browser.click('#btnTheme');
   const afterTheme = await browser.evaluate(() => document.documentElement.dataset.theme);
   assert.notEqual(afterTheme, beforeTheme);
-
-  await browser.goto(base);
-  await browser.waitFor(() => document.querySelectorAll('#kpiGrid .kpi-card').length === 6, { label: 'reload KPI' });
-  const persisted = await browser.evaluate(() => document.documentElement.dataset.theme);
-  assert.equal(persisted, afterTheme);
 });
 
-test('3. Tab Kế hoạch & Kanban: hiển thị 3 pha và chuyển đổi sang Kanban 6 cột', async () => {
-  await browser.click('.nav-tab[data-tab="plan"]');
-  await browser.waitFor(() => document.querySelectorAll('#planPhasesView .phase-card').length === 3, { label: '3 pha kế hoạch' });
-
-  await browser.click('#planModeKanban');
-  await browser.waitFor(() => !document.querySelector('#planKanbanView').classList.contains('hidden'), { label: 'Kanban hiện ra' });
-  const cols = await browser.evaluate(() => document.querySelectorAll('#planKanbanView .kanban-col').length);
-  assert.equal(cols, 6);
-});
-
-test('4. Tab Kho 150 Sách: tìm kiếm, lọc và mở Drawer chỉnh sửa Hồ sơ trích lục + thêm tập video + xuất LumReels', async () => {
-  await browser.click('.nav-tab[data-tab="catalog"]');
-  await browser.waitFor(() => document.querySelector('#catalogCount')?.textContent === '150', { label: 'đủ 150 sách' });
-
-  await browser.fill('#searchBooks', 'Miếng ngon Hà Nội');
-  await browser.waitFor(() => document.querySelectorAll('#catalogTable tbody tr').length === 1, { label: 'lọc ra Miếng ngon Hà Nội' });
-
-  // Mở drawer cuốn Miếng ngon Hà Nội
-  await browser.click('#catalogTable tbody tr[data-open-book="mieng-ngon-ha-noi"]');
-  await browser.waitFor(() => !document.querySelector('#bookDrawer').classList.contains('hidden'), { label: 'mở Drawer' });
-  const drawerTitle = await browser.evaluate(() => document.querySelector('#drawerTitle').textContent);
-  assert.equal(drawerTitle, 'Miếng ngon Hà Nội');
-
-  // Tạo khung mẫu dossier & lưu file thật ra đĩa
-  await browser.click('.dtab[data-dtab="dossier"]');
-  await browser.click('#btnGenDossier');
-  await browser.waitFor(() => document.querySelector('#dossierEditor').value.includes('Miếng ngon Hà Nội'), { label: 'khung mẫu dossier' });
-  await browser.click('#btnSaveDossier');
-  await browser.waitFor(() => document.querySelector('#dossierMeta')?.textContent?.includes('Đã lưu'), { label: 'UI báo đã lưu dossier' });
-  assert.ok(fs.existsSync(path.join(tmpDir, 'dossiers', 'mieng-ngon-ha-noi.md')), 'File dossier.md phải tồn tại trên đĩa');
-
-  // Thêm tập video mới & xuất brief LumReels
-  await browser.click('.dtab[data-dtab="episodes"]');
-  await browser.fill('#epTitle', 'Vũ Bằng tả phở Hà Nội khiến người xa quê rưng rưng');
-  await browser.select('#epFormula', 'A');
-  await browser.fill('#epHook', 'Đọc 1 trang sách này lúc nửa đêm đảm bảo bạn phải đi tìm bát phở!');
-  await browser.fill('#epScript', 'Miếng ngon Hà Nội không chỉ là sách ẩm thực mà là bức thư tình Vũ Bằng gửi về Hà Nội.');
-  await browser.fill('#epQuote', 'Ăn một miếng ngon là nhớ cả một vùng ký ức.');
-  await browser.fill('#epCta', 'Món ăn quê nhà nào khiến bạn nhớ nhất?');
-  await browser.click('#btnAddEpisode');
-
-  await browser.waitFor(
-    () => document.querySelector('#drawerEpCount')?.textContent === '1' && document.querySelectorAll('#drawerEpisodesList .ep-card').length === 1,
-    { label: 'tập video mới xuất hiện' },
-  );
-
-  // Xuất brief LumReels
-  await browser.click('#drawerEpisodesList .btn-export-ep');
-  await browser.waitFor(
-    () => document.querySelector('#drawerEpisodesList')?.textContent?.includes('mieng-ngon-ha-noi-ep01.txt'),
-    { label: 'UI hiển thị đường dẫn file brief LumReels' },
-  );
-  assert.ok(fs.existsSync(path.join(tmpDir, 'exports', 'mieng-ngon-ha-noi-ep01.txt')), 'File export LumReels phải tồn tại trên đĩa');
-
-  await browser.click('#btnCloseDrawer');
-  await browser.waitFor(() => document.querySelector('#bookDrawer').classList.contains('hidden'), { label: 'đóng Drawer' });
-});
-
-test('5. Tab Hàng đợi Video & Tab Nhật ký Cập nhật: ghi nhận tiến độ mới và hiển thị ngay', async () => {
-  await browser.click('.nav-tab[data-tab="episodes"]');
-  await browser.waitFor(() => document.querySelectorAll('#episodesList .ep-card').length >= 12, { label: '>= 12 tập video trong hàng đợi' });
-
-  await browser.click('.nav-tab[data-tab="updates"]');
-  await browser.fill('#updMessage', 'Đã chạy E2E thành công cho Miếng ngon Hà Nội!');
+test('5. Tab Kế hoạch & Tiến độ + Tab Kho 150 Sách (mở Drawer lưu dossier.md)', async () => {
+  await browser.click('.nav-tab[data-tab="progress"]');
+  await browser.waitFor(() => document.querySelectorAll('#kpiGrid .kpi-card').length === 4, { label: '4 thẻ KPI' });
+  await browser.fill('#updMessage', 'Đã test xong Studio Gen Video & Preview 9:16!');
   await browser.click('#updateForm button[type="submit"]');
-
   await browser.waitFor(
-    () => [...document.querySelectorAll('#updatesTimeline .tl-msg')].some((el) => el.textContent.includes('Miếng ngon Hà Nội!')),
-    { label: 'bản ghi mới trong timeline' },
+    () => [...document.querySelectorAll('#updatesTimeline .tl-item')].some((el) => el.textContent.includes('Preview 9:16!')),
+    { label: 'bản ghi nhật ký mới' },
   );
+
+  await browser.click('.nav-tab[data-tab="catalog"]');
+  await browser.waitFor(() => document.querySelector('#catalogCount').textContent === '150', { label: 'đủ 150 sách' });
+  await browser.fill('#searchBooks', 'Số Đỏ');
+  await browser.waitFor(() => document.querySelectorAll('#catalogTable tbody tr').length === 1, { label: 'lọc ra Số Đỏ' });
+
+  await browser.click('#catalogTable [data-open-dossier="so-do"]');
+  await browser.waitFor(() => !document.querySelector('#bookDrawer').classList.contains('hidden'), { label: 'mở Drawer hồ sơ Số Đỏ' });
+  await browser.click('#btnGenDossier');
+  await browser.waitFor(() => document.querySelector('#dossierEditor').value.includes('Số Đỏ'), { label: 'sinh mẫu dossier Số Đỏ' });
+  await browser.click('#btnSaveDossier');
+  await browser.waitFor(() => document.querySelector('#dossierMeta').textContent.includes('Đã lưu'), { label: 'đã lưu dossier Số Đỏ' });
+  assert.ok(fs.existsSync(path.join(tmpDir, 'dossiers', 'so-do.md')));
 
   assert.deepEqual(browser.pageErrors, []);
   assert.deepEqual(browser.consoleErrors, []);

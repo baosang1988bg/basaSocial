@@ -1,58 +1,47 @@
-// Book Studio Web UI — Quản lý trích lục 150 sách & sản xuất series video ngắn (0 dependency).
+// Book Studio Web UI — Màn hình Studio Tạo & Preview Video 9:16 trực tiếp (0 dependency).
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 const state = {
-  tab: 'overview',
-  planMode: 'phases',
+  tab: 'studio',
+  pmode: 'live',
+  options: null,
   overview: null,
   plan: null,
-  books: [],
-  episodes: [],
+  allBooks: [],
+  catalogBooks: [],
   updates: [],
-  activeBook: null,
-  activeDTab: 'info',
-  filters: {
-    q: '',
-    pillar: 'all',
-    phase: 'all',
-    status: 'all',
-    rightsTier: 'all',
-    sort: 'priority',
-  },
-  epFilters: {
-    q: '',
-    status: 'all',
-    pillar: 'all',
-  },
-  kanbanPhase: 'phase-1',
+  studioScope: 'phase-1',
+  studioSearch: '',
+  selectedBookId: null,
+  selectedBook: null,
+  selectedEpId: null,
+  timeline: null,
+  drawerBook: null,
+  catalogFilters: { q: '', pillar: 'all', phase: 'all', status: 'all', sort: 'priority' },
+  // Live player state
+  playing: false,
+  currentTime: 0,
+  duration: 40,
+  rafId: null,
+  lastTick: 0,
 };
 
-function esc(str) {
-  return String(str ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
+function esc(s) {
+  return String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+}
+
+function fmtNum(n) {
+  return Number(n || 0).toLocaleString('vi-VN');
 }
 
 function fmtDate(iso) {
   if (!iso) return '';
   try {
-    return new Date(iso).toLocaleString('vi-VN', {
-      hour12: false,
-      day: '2-digit',
-      month: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+    return new Date(iso).toLocaleString('vi-VN', { hour12: false, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   } catch {
     return iso;
   }
-}
-
-function fmtNum(n) {
-  return Number(n || 0).toLocaleString('vi-VN');
 }
 
 let toastTimer;
@@ -75,24 +64,21 @@ async function api(method, url, body) {
   return data;
 }
 
+function phaseLabel(p) {
+  return p === 'phase-1' ? 'Pha 1' : p === 'phase-2' ? 'Pha 2' : 'Pha 3';
+}
 function statusLabel(id) {
   return state.overview?.meta?.bookStatuses?.find((s) => s.id === id)?.label || id;
 }
-
 function epStatusLabel(id) {
   return state.overview?.meta?.episodeStatuses?.find((s) => s.id === id)?.label || id;
 }
-
 function rightsBadge(tier, label) {
   const cls = tier === 'public-domain' ? 'badge-pd' : tier === 'verify-needed' ? 'badge-verify' : 'badge-review';
   return `<span class="badge ${cls}">${esc(label)}</span>`;
 }
 
-function phaseLabel(p) {
-  return p === 'phase-1' ? 'Pha 1' : p === 'phase-2' ? 'Pha 2' : 'Pha 3';
-}
-
-// ---------- THEME ----------
+// ---------- THEME & SSE ----------
 function initTheme() {
   const saved = localStorage.getItem('book-studio-theme') || 'light';
   document.documentElement.dataset.theme = saved;
@@ -103,7 +89,6 @@ function initTheme() {
   });
 }
 
-// ---------- SSE ----------
 function initSSE() {
   const conn = $('#conn');
   const es = new EventSource('/api/events');
@@ -116,79 +101,425 @@ function initSSE() {
     conn.textContent = '○ Reconnecting';
   };
   es.addEventListener('change', () => {
-    refreshAll({ quiet: true });
+    refreshBackground().catch(() => {});
+  });
+  es.addEventListener('render', (ev) => {
+    try {
+      const job = JSON.parse(ev.data);
+      if (job.epId === state.selectedEpId) {
+        applyRenderJobUI(job);
+        if (job.state === 'done') {
+          showToast('🎬 Render xong MP4! Đã bật sẵn video để bạn xem.');
+          refreshStudioSelection({ autoSwitchToMp4: true }).catch(() => {});
+        } else if (job.state === 'error') {
+          showToast(`❌ Lỗi render: ${job.error}`);
+        }
+      }
+    } catch {}
   });
 }
 
 // ---------- DATA LOADING ----------
-async function refreshAll({ quiet = false } = {}) {
-  const q = new URLSearchParams(state.filters).toString();
-  const eq = new URLSearchParams(state.epFilters).toString();
-  const [overview, plan, booksRes, epsRes, updRes] = await Promise.all([
+async function bootstrap() {
+  const [options, overview, plan, allRes, updRes] = await Promise.all([
+    api('GET', '/api/studio/options'),
     api('GET', '/api/overview'),
     api('GET', '/api/plan'),
+    api('GET', '/api/books?sort=priority'),
+    api('GET', '/api/updates'),
+  ]);
+  state.options = options;
+  state.overview = overview;
+  state.plan = plan;
+  state.allBooks = allRes.books;
+  state.catalogBooks = allRes.books;
+  state.updates = updRes.updates;
+
+  fillSelectOptionsOnce();
+  renderProgressTab();
+  renderCatalogTab();
+  renderStudioBookList();
+
+  // Tự chọn sẵn cuốn đầu tiên có kịch bản (Việt Nam Phong Tục) để mở trang là thấy Live Preview ngay!
+  const firstWithEp = state.allBooks.find((b) => b.episodes.length > 0) || state.allBooks[0];
+  if (firstWithEp) {
+    await selectBookInStudio(firstWithEp.id);
+  }
+}
+
+async function refreshBackground() {
+  const q = new URLSearchParams(state.catalogFilters).toString();
+  const [overview, plan, allRes, catRes, updRes] = await Promise.all([
+    api('GET', '/api/overview'),
+    api('GET', '/api/plan'),
+    api('GET', '/api/books?sort=priority'),
     api('GET', `/api/books?${q}`),
-    api('GET', `/api/episodes?${eq}`),
     api('GET', '/api/updates'),
   ]);
   state.overview = overview;
   state.plan = plan;
-  state.books = booksRes.books;
-  state.episodes = epsRes.episodes;
+  state.allBooks = allRes.books;
+  state.catalogBooks = catRes.books;
   state.updates = updRes.updates;
 
-  populateSelectsOnce();
-  renderOverview();
-  renderPlan();
-  renderCatalog();
-  renderEpisodes();
-  renderUpdates();
-
-  if (state.activeBook && !quiet) {
-    await openBookDrawer(state.activeBook.id, { keepTab: true });
-  }
+  renderProgressTab();
+  renderCatalogTab();
+  renderStudioBookList();
 }
 
-let selectsFilled = false;
-function populateSelectsOnce() {
-  if (selectsFilled || !state.overview) return;
-  selectsFilled = true;
-  const { pillars, bookStatuses, episodeStatuses } = state.overview.meta;
+let optionsFilled = false;
+function fillSelectOptionsOnce() {
+  if (optionsFilled || !state.options || !state.overview) return;
+  optionsFilled = true;
 
-  for (const p of pillars) {
+  $('#stTemplate').innerHTML = state.options.templates
+    .map((t) => `<option value="${esc(t.id)}">${esc(t.name)}</option>`)
+    .join('');
+  $('#stVoice').innerHTML = state.options.voices
+    .map((v) => `<option value="${esc(v.id)}">${esc(v.name)}</option>`)
+    .join('');
+  $('#stMusic').innerHTML = state.options.music
+    .map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`)
+    .join('');
+  $('#stStatus').innerHTML = state.overview.meta.episodeStatuses
+    .map((s) => `<option value="${esc(s.id)}">${esc(s.label)}</option>`)
+    .join('');
+
+  for (const p of state.overview.meta.pillars) {
     $('#filterPillar').insertAdjacentHTML('beforeend', `<option value="${esc(p.id)}">${esc(p.name)}</option>`);
-    $('#filterEpPillar').insertAdjacentHTML('beforeend', `<option value="${esc(p.id)}">${esc(p.name)}</option>`);
   }
-  for (const s of bookStatuses) {
+  for (const s of state.overview.meta.bookStatuses) {
     $('#filterStatus').insertAdjacentHTML('beforeend', `<option value="${esc(s.id)}">${esc(s.label)}</option>`);
-    $('#editStatus').insertAdjacentHTML('beforeend', `<option value="${esc(s.id)}">${esc(s.label)}</option>`);
-  }
-  for (const s of episodeStatuses) {
-    $('#filterEpStatus').insertAdjacentHTML('beforeend', `<option value="${esc(s.id)}">${esc(s.label)}</option>`);
-  }
-  // Danh sách sách trong form nhật ký
-  const updBook = $('#updBook');
-  for (const b of state.books) {
-    updBook.insertAdjacentHTML('beforeend', `<option value="${esc(b.id)}">[${phaseLabel(b.phase)}] ${esc(b.title)}</option>`);
   }
 }
 
-// ---------- RENDER: OVERVIEW ----------
-function renderOverview() {
+// ---------- STUDIO: CỘT 1 (CHỌN SÁCH & TẬP) ----------
+function renderStudioBookList() {
+  $('#navBookCount').textContent = state.allBooks.length;
+  let list = state.allBooks;
+  if (state.studioScope === 'phase-1') list = list.filter((b) => b.phase === 'phase-1');
+  else if (state.studioScope === 'has-ep') list = list.filter((b) => b.episodes.length > 0);
+
+  const q = state.studioSearch.trim().toLowerCase();
+  if (q) {
+    list = list.filter((b) => b.title.toLowerCase().includes(q) || (b.author || '').toLowerCase().includes(q));
+  }
+
+  $('#studioBookList').innerHTML = list.length
+    ? list
+        .slice(0, 60)
+        .map(
+          (b) => `
+        <div class="mini-item ${b.id === state.selectedBookId ? 'active' : ''}" data-studio-book="${esc(b.id)}">
+          <div class="mini-title">${esc(b.title)}</div>
+          <div class="mini-meta">
+            <span>${esc(b.pillarShort)} · ${b.episodes.length} tập</span>
+            <span>${b.episodes.some((e) => e.hasMp4) ? '🎬 Có MP4' : b.episodes.length ? '📝 Sẵn sàng' : '⬜ Mới'}</span>
+          </div>
+        </div>`,
+        )
+        .join('')
+    : '<p class="muted" style="padding:8px">Không tìm thấy cuốn sách phù hợp.</p>';
+}
+
+function renderStudioEpList() {
+  const b = state.selectedBook;
+  if (!b) {
+    $('#studioEpList').innerHTML = '';
+    return;
+  }
+  if (!b.episodes.length) {
+    $('#studioEpList').innerHTML = '<p class="muted" style="padding:6px">Cuốn này chưa có tập nào — bấm <strong>+ Tập mới</strong> để tạo ngay!</p>';
+    return;
+  }
+  $('#studioEpList').innerHTML = b.episodes
+    .map(
+      (ep) => `
+      <div class="mini-item ${ep.id === state.selectedEpId ? 'active' : ''}" data-studio-ep="${esc(ep.id)}">
+        <div class="mini-title">Tập #${ep.number}: ${esc(ep.title)}</div>
+        <div class="mini-meta">
+          <span>${ep.durationS}s · Mẫu ${esc(ep.template)}</span>
+          <span>${ep.hasMp4 ? '✅ Có MP4' : esc(epStatusLabel(ep.status))}</span>
+        </div>
+      </div>`,
+    )
+    .join('');
+}
+
+async function selectBookInStudio(bookId, { preferredEpId = null } = {}) {
+  const detail = await api('GET', `/api/books/${encodeURIComponent(bookId)}`);
+  state.selectedBookId = detail.id;
+  state.selectedBook = detail;
+
+  // Nếu sách chưa có tập nào thì giữ selectedEpId = null (người dùng bấm + Tập mới là tạo tức thì)
+  const targetEp =
+    (preferredEpId && detail.episodes.find((e) => e.id === preferredEpId)) ||
+    detail.episodes[0] ||
+    null;
+  state.selectedEpId = targetEp ? targetEp.id : null;
+
+  renderStudioBookList();
+  renderStudioEpList();
+  await loadSelectedEpisodeIntoEditor();
+}
+
+async function refreshStudioSelection({ autoSwitchToMp4 = false } = {}) {
+  if (!state.selectedBookId) return;
+  const detail = await api('GET', `/api/books/${encodeURIComponent(state.selectedBookId)}`);
+  state.selectedBook = detail;
+  renderStudioEpList();
+  const ep = detail.episodes.find((e) => e.id === state.selectedEpId);
+  if (ep) {
+    updateMediaTabsForEpisode(detail.id, ep, { autoSwitchToMp4 });
+  }
+}
+
+// ---------- STUDIO: CỘT 2 (EDITOR) & CỘT 3 (9:16 PREVIEW) ----------
+function setEditorDisabled(disabled) {
+  for (const el of $$('#studioForm input, #studioForm textarea, #studioForm select, #studioForm button, #btnPreviewNow, #btnGenMp4, #btnDeleteCurrentEp')) {
+    el.disabled = disabled;
+  }
+}
+
+async function loadSelectedEpisodeIntoEditor() {
+  stopLivePlayback();
+  const book = state.selectedBook;
+  if (!book) return;
+
+  $('#studioBookKicker').textContent = `${book.title} · ${book.author || 'Khuyết danh'} · ${book.rightsLabel}`;
+  const ep = book.episodes.find((e) => e.id === state.selectedEpId);
+
+  if (!ep) {
+    $('#studioEpHeading').textContent = 'Chưa có tập video — bấm "+ Tập mới" bên trái để tạo!';
+    setEditorDisabled(true);
+    $('#studioForm').reset();
+    $('#livePreviewFrame').src = 'about:blank';
+    updateMediaTabsForEpisode(book.id, null);
+    return;
+  }
+
+  setEditorDisabled(false);
+  $('#studioEpHeading').textContent = `Tập #${ep.number}: ${ep.title}`;
+  $('#stTitle').value = ep.title || '';
+  $('#stHook').value = ep.hook || '';
+  $('#stScript').value = ep.script || '';
+  $('#stQuote').value = ep.quoteCard || '';
+  $('#stCta').value = ep.cta || '';
+  $('#stDuration').value = ep.durationS || 40;
+
+  ensureSelectValue('#stTemplate', ep.template || book.template || '011');
+  ensureSelectValue('#stVoice', ep.voice || 'edge:vi-VN-HoaiMyNeural');
+  ensureSelectValue('#stMusic', ep.music || 'chill');
+  ensureSelectValue('#stStatus', ep.status || 'scripted');
+
+  // Nạp trạng thái render hiện tại (nếu đang chạy hoặc vừa xong)
+  const rJob = await api('GET', `/api/render-jobs/${encodeURIComponent(ep.id)}`);
+  applyRenderJobUI(rJob);
+
+  // Tự động sinh & nạp Live Preview 9:16 ngay lập tức!
+  await generateAndLoadLivePreview({ saveFirst: false });
+  updateMediaTabsForEpisode(book.id, ep, { autoSwitchToMp4: false });
+}
+
+function ensureSelectValue(sel, val) {
+  const el = $(sel);
+  if (!el) return;
+  if ([...el.options].some((o) => o.value === val)) {
+    el.value = val;
+  } else if (val) {
+    el.insertAdjacentHTML('beforeend', `<option value="${esc(val)}">${esc(val)}</option>`);
+    el.value = val;
+  }
+}
+
+function readEditorPayload() {
+  return {
+    title: $('#stTitle').value.trim(),
+    hook: $('#stHook').value.trim(),
+    script: $('#stScript').value.trim(),
+    quoteCard: $('#stQuote').value.trim(),
+    cta: $('#stCta').value.trim(),
+    template: $('#stTemplate').value,
+    voice: $('#stVoice').value,
+    music: $('#stMusic').value,
+    durationS: Math.max(15, Math.min(90, Number($('#stDuration').value) || 40)),
+    status: $('#stStatus').value,
+  };
+}
+
+async function generateAndLoadLivePreview({ saveFirst = true } = {}) {
+  const book = state.selectedBook;
+  if (!book || !state.selectedEpId) return;
+  const payload = saveFirst ? readEditorPayload() : {};
+  const res = await api(
+    'POST',
+    `/api/books/${encodeURIComponent(book.id)}/episodes/${encodeURIComponent(state.selectedEpId)}/scene`,
+    payload,
+  );
+  state.timeline = res.timeline;
+  state.duration = res.timeline.durationS;
+  state.currentTime = 0;
+
+  $('#liveScrubber').max = String(state.duration);
+  $('#liveScrubber').value = '0';
+  $('#liveTimeText').textContent = '0.0s';
+
+  const frame = $('#livePreviewFrame');
+  await new Promise((resolve) => {
+    frame.onload = () => {
+      seekLiveFrame(0.6);
+      resolve();
+    };
+    frame.src = res.sceneUrl;
+  });
+
+  if (saveFirst) {
+    showToast('⚡ Đã cập nhật Live Preview 9:16!');
+    await refreshBackground();
+    const detail = await api('GET', `/api/books/${encodeURIComponent(book.id)}`);
+    state.selectedBook = detail;
+    renderStudioEpList();
+  }
+}
+
+function seekLiveFrame(t) {
+  const clamped = Math.max(0, Math.min(state.duration, Number(t) || 0));
+  state.currentTime = clamped;
+  $('#liveScrubber').value = clamped.toFixed(1);
+  $('#liveTimeText').textContent = `${clamped.toFixed(1)}s`;
+  try {
+    const win = $('#livePreviewFrame').contentWindow;
+    if (win && win.__scene && typeof win.__scene.seek === 'function') {
+      win.__scene.seek(clamped);
+    }
+  } catch {}
+}
+
+function toggleLivePlayback() {
+  if (state.playing) {
+    stopLivePlayback();
+  } else {
+    if (state.currentTime >= state.duration - 0.1) state.currentTime = 0;
+    state.playing = true;
+    $('#btnPlayPause').textContent = '⏸ Dừng';
+    state.lastTick = performance.now();
+    const step = (now) => {
+      if (!state.playing) return;
+      const dt = (now - state.lastTick) / 1000;
+      state.lastTick = now;
+      const next = state.currentTime + dt;
+      if (next >= state.duration) {
+        seekLiveFrame(state.duration);
+        stopLivePlayback();
+        return;
+      }
+      seekLiveFrame(next);
+      state.rafId = requestAnimationFrame(step);
+    };
+    state.rafId = requestAnimationFrame(step);
+  }
+}
+
+function stopLivePlayback() {
+  state.playing = false;
+  if (state.rafId) cancelAnimationFrame(state.rafId);
+  state.rafId = null;
+  const btn = $('#btnPlayPause');
+  if (btn) btn.textContent = '▶ Phát';
+}
+
+function switchPreviewMode(mode) {
+  state.pmode = mode;
+  $$('#previewModeTabs .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.pmode === mode));
+  $$('.pmode-panel').forEach((p) => p.classList.toggle('active', p.id === `pmode-${mode}`));
+  $('#liveControls').classList.toggle('hidden', mode !== 'live');
+  if (mode !== 'live') stopLivePlayback();
+}
+
+function updateMediaTabsForEpisode(bookId, ep, { autoSwitchToMp4 = false } = {}) {
+  const mp4El = $('#mp4Player');
+  const mp4Empty = $('#mp4Empty');
+  const mp4Actions = $('#mp4Actions');
+  const dlBtn = $('#btnDownloadMp4');
+  const sheetImg = $('#previewSheetImg');
+  const sheetEmpty = $('#sheetEmpty');
+
+  if (ep && ep.hasMp4) {
+    const url = `/api/books/${encodeURIComponent(bookId)}/episodes/${encodeURIComponent(ep.id)}/media/mp4?v=${Date.now()}`;
+    mp4El.src = url;
+    mp4El.classList.remove('hidden');
+    mp4Empty.classList.add('hidden');
+    mp4Actions.classList.remove('hidden');
+    dlBtn.href = `/api/books/${encodeURIComponent(bookId)}/episodes/${encodeURIComponent(ep.id)}/media/mp4?download=1`;
+    $('#previewBadge').textContent = '✅ Đã có MP4';
+    if (autoSwitchToMp4) switchPreviewMode('mp4');
+  } else {
+    mp4El.removeAttribute('src');
+    mp4El.classList.add('hidden');
+    mp4Empty.classList.remove('hidden');
+    mp4Actions.classList.add('hidden');
+    $('#previewBadge').textContent = 'Live 0s chờ';
+  }
+
+  if (ep && ep.hasPreview) {
+    sheetImg.src = `/api/books/${encodeURIComponent(bookId)}/episodes/${encodeURIComponent(ep.id)}/media/preview.jpg?v=${Date.now()}`;
+    sheetImg.classList.remove('hidden');
+    sheetEmpty.classList.add('hidden');
+  } else {
+    sheetImg.removeAttribute('src');
+    sheetImg.classList.add('hidden');
+    sheetEmpty.classList.remove('hidden');
+  }
+}
+
+function applyRenderJobUI(job) {
+  const stateMap = {
+    idle: 'Sẵn sàng gen video',
+    running: '⏳ Đang render MP4 bằng LumReels...',
+    done: '✅ Đã render xong MP4!',
+    error: '❌ Render gặp lỗi',
+  };
+  $('#renderStateText').textContent = stateMap[job.state] || job.state;
+  $('#renderPctText').textContent = `${job.pct || 0}%`;
+  $('#renderProgressFill').style.width = `${job.pct || 0}%`;
+  $('#renderLogBox').textContent = job.logs?.length
+    ? job.logs.slice(-6).join('\n')
+    : 'Chọn tập rồi bấm "⚡ Xem trước ngay" hoặc "🎬 Gen Video MP4".';
+  $('#btnGenMp4').disabled = job.state === 'running';
+}
+
+async function triggerRenderMp4() {
+  if (!state.selectedBook || !state.selectedEpId) return;
+  const payload = {
+    ...readEditorPayload(),
+    quality: $('#renderQuality').value,
+  };
+  try {
+    const job = await api(
+      'POST',
+      `/api/books/${encodeURIComponent(state.selectedBook.id)}/episodes/${encodeURIComponent(state.selectedEpId)}/render`,
+      payload,
+    );
+    applyRenderJobUI(job);
+    showToast('🎬 Đã bắt đầu Gen Video MP4 bằng LumReels...');
+  } catch (err) {
+    showToast(`❌ ${err.message}`);
+  }
+}
+
+// ---------- TAB 2: KẾ HOẠCH & TIẾN ĐỘ ----------
+function renderProgressTab() {
   const ov = state.overview;
   if (!ov) return;
   const k = ov.kpis;
-  $('#navEpCount').textContent = k.episodesCreated;
 
-  const kpis = [
+  const cards = [
     { label: 'Tổng kho sách', value: fmtNum(k.totalBooks), sub: `Mục tiêu ~${fmtNum(k.totalTargetVideos)} video ngắn` },
-    { label: 'Đã viết Hồ sơ trích lục', value: `${k.dossiersDone}/${k.totalBooks}`, sub: `Pha 1 hoàn thành ${k.phase1ProgressPct}%` },
-    { label: 'Tập kịch bản đã tạo', value: fmtNum(k.episodesCreated), sub: `${k.episodesScripted} tập có kịch bản hoàn chỉnh` },
-    { label: 'Đã xuất brief LumReels', value: fmtNum(k.episodesExported), sub: 'Sẵn sàng dựng scene 9:16' },
-    { label: 'Đã render / đăng MP4', value: `${k.episodesRendered} / ${k.episodesPublished}`, sub: `${k.booksPublished} cuốn đã đăng trọn bộ` },
-    { label: 'Tiến độ toàn kho', value: `${k.overallProgressPct}%`, sub: `${k.booksStarted} cuốn đã khởi động` },
+    { label: 'Hồ sơ trích lục', value: `${k.dossiersDone}/${k.totalBooks}`, sub: `Pha 1 hoàn thành ${k.phase1ProgressPct}%` },
+    { label: 'Tập kịch bản', value: fmtNum(k.episodesCreated), sub: `${k.episodesScripted} tập sẵn sàng dựng` },
+    { label: 'Video MP4 đã render', value: fmtNum(k.episodesRendered), sub: `${k.episodesPublished} tập đã đăng` },
   ];
-  $('#kpiGrid').innerHTML = kpis
+  $('#kpiGrid').innerHTML = cards
     .map(
       (c) => `
       <div class="kpi-card">
@@ -199,280 +530,135 @@ function renderOverview() {
     )
     .join('');
 
-  // Done list
   $('#doneSummary').textContent = `${ov.doneItems.length} cuốn đã triển khai`;
   $('#doneList').innerHTML = ov.doneItems.length
     ? ov.doneItems
         .map(
           (b) => `
-        <div class="item-row" data-open-book="${esc(b.id)}">
+        <div class="item-row" data-jump-studio="${esc(b.id)}">
           <div class="item-main">
-            <div class="item-title">${esc(b.title)} <span class="badge badge-accent">${esc(phaseLabel(b.phase))}</span></div>
-            <div class="item-meta">${esc(statusLabel(b.status))} · ${b.hasDossier ? '✅ Có dossier' : '⬜ Chưa dossier'} · ${b.episodesCount}/${b.targetVideos} tập video</div>
+            <div class="item-title">${esc(b.title)} <span class="badge badge-accent">${phaseLabel(b.phase)}</span></div>
+            <div class="item-meta">${esc(statusLabel(b.status))} · ${b.episodesCount}/${b.targetVideos} tập video</div>
             <div class="progress-bar"><div class="progress-fill" style="width:${b.progressPct}%"></div></div>
           </div>
-          <strong>${b.progressPct}%</strong>
+          <button class="btn btn-sm btn-primary" type="button">🎬 Studio</button>
         </div>`,
         )
         .join('')
-    : '<p class="muted">Chưa có cuốn sách nào được bắt đầu. Hãy chọn 1 việc ở cột bên phải!</p>';
+    : '<p class="muted">Chưa có cuốn sách nào được bắt đầu.</p>';
 
-  // Next actions (Chưa làm gì)
   $('#nextActionsList').innerHTML = ov.nextActions.length
     ? ov.nextActions
         .map(
           (a) => `
-        <div class="item-row" data-open-book="${esc(a.bookId)}">
+        <div class="item-row" data-jump-studio="${esc(a.bookId)}">
           <div class="item-main">
             <div class="item-title">${esc(a.action)}</div>
-            <div class="item-meta">Ưu tiên: ${a.priority === 'high' ? '🔥 Cao' : '⚡ Trung bình'}</div>
+            <div class="item-meta">${a.priority === 'high' ? '🔥 Ưu tiên cao' : '⚡ Tiếp theo'}</div>
           </div>
-          <button class="btn btn-sm btn-primary" type="button">Làm ngay →</button>
+          <button class="btn btn-sm" type="button">Làm ngay →</button>
         </div>`,
         )
         .join('')
-    : '<p class="muted">🎉 Tất cả đầu mục Pha 1 đều đã hoàn tất!</p>';
+    : '<p class="muted">🎉 Đã xong toàn bộ Pha 1!</p>';
 
-  // Pillar chart
-  const maxPillar = Math.max(1, ...ov.byPillar.map((p) => p.total));
+  const maxP = Math.max(1, ...ov.byPillar.map((p) => p.total));
   $('#pillarChart').innerHTML = ov.byPillar
-    .map((p) => {
-      const pct = Math.round((p.total / maxPillar) * 100);
-      return `
+    .map(
+      (p) => `
       <div class="bar-row">
         <div class="bar-head">
           <strong>${esc(p.name)}</strong>
-          <span class="muted">${p.total} cuốn · ${p.extracted} hồ sơ · ${p.episodes} video · ${fmtNum(p.downloads)} lượt tải</span>
+          <span class="muted">${p.total} cuốn · ${p.episodes} video</span>
         </div>
-        <div class="bar-track">
-          <div class="bar-fill" style="width:${pct}%;background:${esc(p.color)}"></div>
-        </div>
-      </div>`;
-    })
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.round((p.total / maxP) * 100)}%;background:${esc(p.color)}"></div></div>
+      </div>`,
+    )
     .join('');
 
-  // Rights stacked bar
   const total = Math.max(1, k.totalBooks);
   const pd = ov.byRights['public-domain'] || 0;
   const vf = ov.byRights['verify-needed'] || 0;
   const rv = ov.byRights['review-only'] || 0;
   $('#rightsChart').innerHTML = `
     <div class="stacked-bar">
-      <div style="width:${(pd / total) * 100}%;background:var(--green)" title="Phạm vi công cộng: ${pd}"></div>
-      <div style="width:${(vf / total) * 100}%;background:var(--amber)" title="Cần xác minh bản dịch: ${vf}"></div>
-      <div style="width:${(rv / total) * 100}%;background:var(--rose)" title="Chỉ review/bình luận: ${rv}"></div>
+      <div style="width:${(pd / total) * 100}%;background:var(--green)"></div>
+      <div style="width:${(vf / total) * 100}%;background:var(--amber)"></div>
+      <div style="width:${(rv / total) * 100}%;background:var(--rose)"></div>
     </div>
     <div class="legend-row">
-      <span><span class="legend-dot" style="background:var(--green)"></span>Phạm vi công cộng: <strong>${pd}</strong></span>
-      <span><span class="legend-dot" style="background:var(--amber)"></span>Cần xác minh bản dịch: <strong>${vf}</strong></span>
-      <span><span class="legend-dot" style="background:var(--rose)"></span>Chỉ review/bình luận: <strong>${rv}</strong></span>
+      <span><span class="legend-dot" style="background:var(--green)"></span>Công cộng: <strong>${pd}</strong></span>
+      <span><span class="legend-dot" style="background:var(--amber)"></span>Xác minh dịch: <strong>${vf}</strong></span>
+      <span><span class="legend-dot" style="background:var(--rose)"></span>Chỉ review: <strong>${rv}</strong></span>
     </div>`;
 
-  // Status chips
-  $('#statusChart').innerHTML = ov.meta.bookStatuses
-    .map((s) => `<span class="status-chip">${esc(s.label)}: <strong>${ov.byStatus[s.id] || 0}</strong></span>`)
-    .join('');
-
-  // Top 10 potential table
-  $('#topTable tbody').innerHTML = ov.topPotential
+  $('#updatesTimeline').innerHTML = state.updates.slice(0, 15)
     .map(
-      (b, idx) => `
-      <tr data-open-book="${esc(b.id)}">
-        <td><strong>${idx + 1}</strong></td>
-        <td><strong>${esc(b.title)}</strong><div class="muted">${esc(b.author || 'Khuyết danh')}</div></td>
-        <td><span class="badge badge-neutral">${esc(b.pillarShort)}</span></td>
-        <td>${esc(b.rightsLabel)}</td>
-        <td>${fmtNum(b.downloads)}</td>
-        <td><strong>${b.score}</strong>/100</td>
-        <td><span class="badge badge-accent">${esc(statusLabel(b.status))}</span></td>
-        <td><button class="btn btn-sm" type="button">Mở</button></td>
-      </tr>`,
-    )
-    .join('');
-}
-
-// ---------- RENDER: PLAN & KANBAN ----------
-function renderPlan() {
-  if (!state.plan || !state.overview) return;
-
-  $('#planPhasesView').innerHTML = state.plan.phases
-    .map(
-      (ph) => `
-      <div class="card phase-card">
-        <div class="card-head">
-          <div>
-            <h2>${esc(ph.name)}</h2>
-            <div class="muted">${esc(ph.timeline)} · ${esc(ph.goal)}</div>
-          </div>
-          <strong>${ph.progressPct}%</strong>
-        </div>
-        <div class="progress-bar"><div class="progress-fill" style="width:${ph.progressPct}%"></div></div>
-        <div class="phase-stats">
-          <span>📚 ${ph.totalBooks} cuốn</span>
-          <span>📝 ${ph.extracted} hồ sơ</span>
-          <span>🎬 ${ph.episodesTotal}/${ph.targetVideos} tập video</span>
-          <span>🚀 ${ph.published} cuốn đã đăng</span>
-        </div>
-        <div class="phase-books">
-          ${ph.books
-            .slice(0, ph.id === 'phase-3' ? 12 : ph.books.length)
-            .map(
-              (b) => `
-            <div class="item-row" data-open-book="${esc(b.id)}">
-              <div class="item-main">
-                <div class="item-title">${esc(b.title)}</div>
-                <div class="item-meta">${esc(b.pillarShort)} · ${b.score}đ · ${b.episodesCount}/${b.targetVideos} video · ${esc(statusLabel(b.status))}</div>
-              </div>
-              <span class="badge ${b.hasDossier ? 'badge-pd' : 'badge-neutral'}">${b.progressPct}%</span>
-            </div>`,
-            )
-            .join('')}
-          ${ph.id === 'phase-3' && ph.books.length > 12 ? `<div class="muted" style="padding:10px">… và ${ph.books.length - 12} cuốn khác (xem toàn bộ ở tab <strong>Kho 150 Sách</strong>).</div>` : ''}
-        </div>
+      (u) => `
+      <div class="tl-item">
+        <div class="tl-top"><span><strong>${esc(u.type.toUpperCase())}</strong> ${u.bookTitle ? `· ${esc(u.bookTitle)}` : ''}</span><span>${fmtDate(u.at)}</span></div>
+        <div>${esc(u.message)}</div>
       </div>`,
     )
     .join('');
 
-  // Kanban 6 cột
-  const allPlanBooks = state.plan.phases.flatMap((ph) => ph.books.map((b) => ({ ...b, phaseId: ph.id })));
-  const filtered = state.kanbanPhase === 'all' ? allPlanBooks : allPlanBooks.filter((b) => b.phaseId === state.kanbanPhase);
-
-  $('#planKanbanView').innerHTML = state.overview.meta.bookStatuses
-    .map((st) => {
-      const colBooks = filtered.filter((b) => b.status === st.id);
-      return `
-      <div class="kanban-col" data-status="${esc(st.id)}">
-        <div class="kanban-col-head">
-          <span>${esc(st.label)}</span>
-          <span class="pill-count">${colBooks.length}</span>
-        </div>
-        ${colBooks
-          .slice(0, 40)
-          .map(
-            (b) => `
-          <div class="kanban-card" data-open-book="${esc(b.id)}">
-            <div class="item-title">${esc(b.title)}</div>
-            <div class="item-meta">${esc(b.pillarShort)} · ${b.episodesCount}/${b.targetVideos} tập · ${b.progressPct}%</div>
-          </div>`,
-          )
-          .join('')}
-        ${colBooks.length > 40 ? `<div class="muted">+${colBooks.length - 40} cuốn nữa…</div>` : ''}
-      </div>`;
-    })
-    .join('');
+  if (state.plan) {
+    $('#planPhasesView').innerHTML = state.plan.phases
+      .map(
+        (ph) => `
+        <div class="phase-box">
+          <div class="col-head" style="margin-bottom:4px">
+            <strong>${esc(ph.name)}</strong>
+            <span class="badge badge-accent">${ph.progressPct}%</span>
+          </div>
+          <div class="muted">${esc(ph.timeline)} · ${ph.totalBooks} cuốn · ${ph.episodesTotal}/${ph.targetVideos} video</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${ph.progressPct}%"></div></div>
+          <p class="muted" style="margin:8px 0 0">${esc(ph.goal)}</p>
+        </div>`,
+      )
+      .join('');
+  }
 }
 
-// ---------- RENDER: CATALOG ----------
-function renderCatalog() {
-  $('#catalogCount').textContent = state.books.length;
-  $('#catalogTable tbody').innerHTML = state.books
+// ---------- TAB 3: KHO 150 SÁCH ----------
+function renderCatalogTab() {
+  $('#catalogCount').textContent = state.catalogBooks.length;
+  $('#catalogTable tbody').innerHTML = state.catalogBooks
     .map(
       (b) => `
-      <tr data-open-book="${esc(b.id)}">
+      <tr>
         <td>${b.priorityRank}</td>
         <td>
           <strong>${esc(b.title)}</strong>
-          <div class="muted">${esc(b.author || 'Khuyết danh')} ${b.hasDossier ? '· 📝 Dossier' : ''} ${b.episodes.length ? `· 🎬 ${b.episodes.length} tập` : ''}</div>
+          <div class="muted">${esc(b.author || 'Khuyết danh')} ${b.hasDossier ? '· 📝 Có hồ sơ' : ''}</div>
         </td>
         <td><span class="badge badge-neutral">${esc(b.pillarShort)}</span></td>
         <td><span class="badge badge-accent">${phaseLabel(b.phase)}</span></td>
         <td>${rightsBadge(b.rightsTier, b.rightsLabel)}</td>
         <td><strong>${b.score}</strong></td>
-        <td>${fmtNum(b.downloads)} / ${b.chapters || 0} ch</td>
-        <td style="min-width:110px">
-          <div class="muted">${b.progressPct}% (${b.checklistDone}/${b.checklistTotal})</div>
-          <div class="progress-bar"><div class="progress-fill" style="width:${b.progressPct}%"></div></div>
+        <td>${b.episodes.length}/${b.targetVideos} tập</td>
+        <td>
+          <div class="row-actions">
+            <button class="btn btn-sm btn-primary" data-jump-studio="${esc(b.id)}" type="button">🎬 Studio</button>
+            <button class="btn btn-sm" data-open-dossier="${esc(b.id)}" type="button">📝 Hồ sơ</button>
+          </div>
         </td>
-        <td><span class="badge badge-neutral">${esc(statusLabel(b.status))}</span></td>
       </tr>`,
     )
     .join('');
 }
 
-// ---------- RENDER: EPISODES QUEUE ----------
-function renderEpisodes() {
-  $('#episodesCount').textContent = state.episodes.length;
-  if (!state.episodes.length) {
-    $('#episodesList').innerHTML = '<div class="card muted">Chưa có tập video nào khớp bộ lọc. Hãy mở 1 cuốn sách để tạo kịch bản!</div>';
-    return;
-  }
-  const epStatuses = state.overview?.meta?.episodeStatuses || [];
-  $('#episodesList').innerHTML = state.episodes
-    .map(
-      (ep) => `
-      <div class="ep-card" data-ep-id="${esc(ep.id)}" data-book-id="${esc(ep.bookId)}">
-        <div class="ep-head">
-          <div>
-            <div class="muted">${esc(ep.bookTitle)} · Tập #${ep.number} · Công thức ${esc(ep.formula)} · ${ep.durationS}s</div>
-            <div class="item-title">${esc(ep.title)}</div>
-          </div>
-          <span class="badge badge-accent">${esc(ep.template)} · ${esc(ep.voice)}</span>
-        </div>
-        ${ep.hook ? `<div class="ep-hook"><strong>Hook:</strong> ${esc(ep.hook)}</div>` : ''}
-        ${ep.script ? `<div class="ep-script">${esc(ep.script)}</div>` : ''}
-        ${ep.quoteCard ? `<div class="ep-quote">“${esc(ep.quoteCard)}”</div>` : ''}
-        <div class="ep-actions">
-          <select class="ep-status-select" data-book-id="${esc(ep.bookId)}" data-ep-id="${esc(ep.id)}">
-            ${epStatuses.map((s) => `<option value="${esc(s.id)}" ${s.id === ep.status ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}
-          </select>
-          <button class="btn btn-sm btn-primary btn-export-ep" data-book-id="${esc(ep.bookId)}" data-ep-id="${esc(ep.id)}" type="button">📤 Xuất LumReels</button>
-          <button class="btn btn-sm" data-open-book="${esc(ep.bookId)}" type="button">Mở sách</button>
-        </div>
-        ${ep.exportPath ? `<div class="muted">Đã xuất: <code>${esc(ep.exportPath)}</code></div>` : ''}
-      </div>`,
-    )
-    .join('');
-}
-
-// ---------- RENDER: UPDATES ----------
-function renderUpdates() {
-  $('#updatesCount').textContent = `${state.updates.length} bản ghi`;
-  const typeIcons = { milestone: '🏁', dossier: '📝', episode: '🎬', book: '📚', sync: '🔄', note: '✍️' };
-  $('#updatesTimeline').innerHTML = state.updates.length
-    ? state.updates
-        .map(
-          (u) => `
-        <div class="tl-item">
-          <div class="tl-top">
-            <span>${typeIcons[u.type] || '•'} <strong>${esc(u.type.toUpperCase())}</strong> ${u.bookTitle ? `· <a href="#" data-open-book="${esc(u.bookId)}">${esc(u.bookTitle)}</a>` : ''}</span>
-            <span>${fmtDate(u.at)}</span>
-          </div>
-          <div class="tl-msg">${esc(u.message)}</div>
-        </div>`,
-        )
-        .join('')
-    : '<p class="muted">Chưa có lịch sử cập nhật nào.</p>';
-}
-
-// ---------- DRAWER ----------
-async function openBookDrawer(bookId, { keepTab = false } = {}) {
+// ---------- DRAWER HỒ SƠ SÁCH ----------
+async function openDossierDrawer(bookId) {
   const detail = await api('GET', `/api/books/${encodeURIComponent(bookId)}`);
-  state.activeBook = detail;
-
-  $('#drawerKicker').textContent = `${phaseLabel(detail.phase)} · ${detail.pillarName} · Hạng ưu tiên #${detail.priorityRank}`;
+  state.drawerBook = detail;
+  $('#drawerKicker').textContent = `${phaseLabel(detail.phase)} · ${detail.pillarName}`;
   $('#drawerTitle').textContent = detail.title;
-  $('#drawerAuthor').textContent = `${detail.author || 'Khuyết danh'} · ${fmtNum(detail.downloads)} lượt tải · ${detail.chapters || 0} chương`;
-  $('#drawerEpCount').textContent = detail.episodes.length;
-
+  $('#drawerAuthor').textContent = `${detail.author || 'Khuyết danh'} · ${fmtNum(detail.downloads)} lượt tải`;
   $('#drawerRightsBox').innerHTML = `${rightsBadge(detail.rightsTier, detail.rightsLabel)} &nbsp; ${esc(detail.rightsGuidance)}`;
+  $('#dossierEditor').value = detail.dossier || '';
+  $('#dossierMeta').textContent = detail.hasDossier ? `Đã lưu (${detail.dossier.length} ký tự)` : 'Chưa có file dossier.md';
 
-  const b = detail.scoreBreakdown;
-  $('#drawerScoreBox').innerHTML = `
-    <div class="score-pill"><strong>${detail.score}</strong><span>Tổng điểm</span></div>
-    <div class="score-pill"><strong>${b.popularity}/35</strong><span>Quan tâm</span></div>
-    <div class="score-pill"><strong>${b.structure}/25</strong><span>Cấu trúc</span></div>
-    <div class="score-pill"><strong>${b.rights}/20</strong><span>Bản quyền</span></div>
-    <div class="score-pill"><strong>${b.synergy}/20</strong><span>Độ khớp</span></div>
-  `;
-
-  $('#editStatus').value = detail.status;
-  $('#editPhase').value = detail.phase;
-  $('#editTargetVideos').value = detail.targetVideos;
-  $('#editTemplate').value = detail.template;
-  $('#editVoice').value = detail.voice;
-  $('#editNotes').value = detail.notes || '';
-
-  // Checklist
   const items = state.overview.meta.checklistItems;
   $('#drawerChecklist').innerHTML = items
     .map((it) => {
@@ -485,49 +671,12 @@ async function openBookDrawer(bookId, { keepTab = false } = {}) {
     })
     .join('');
 
-  $('#drawerAngles').innerHTML = (detail.suggestedAngles || []).map((a) => `<li>${esc(a)}</li>`).join('');
-
-  // Dossier editor
-  $('#dossierEditor').value = detail.dossier || '';
-  $('#dossierMeta').textContent = detail.hasDossier ? `Đã lưu (${detail.dossier.length} ký tự)` : 'Chưa có file dossier.md';
-
-  // Drawer episodes
-  const epStatuses = state.overview.meta.episodeStatuses;
-  $('#drawerEpisodesList').innerHTML = detail.episodes.length
-    ? detail.episodes
-        .map(
-          (ep) => `
-        <div class="ep-card">
-          <div class="ep-head">
-            <div>
-              <div class="muted">Tập #${ep.number} · Công thức ${esc(ep.formula)} · ${ep.durationS}s · Mẫu ${esc(ep.template)}</div>
-              <div class="item-title">${esc(ep.title)}</div>
-            </div>
-            <button class="btn btn-sm btn-danger btn-del-ep" data-ep-id="${esc(ep.id)}" type="button">Xoá</button>
-          </div>
-          ${ep.hook ? `<div class="ep-hook"><strong>Hook:</strong> ${esc(ep.hook)}</div>` : ''}
-          ${ep.script ? `<div class="ep-script">${esc(ep.script)}</div>` : ''}
-          ${ep.quoteCard ? `<div class="ep-quote">“${esc(ep.quoteCard)}”</div>` : ''}
-          ${ep.cta ? `<div class="muted"><strong>CTA:</strong> ${esc(ep.cta)}</div>` : ''}
-          <div class="ep-actions">
-            <select class="ep-status-select" data-book-id="${esc(detail.id)}" data-ep-id="${esc(ep.id)}">
-              ${epStatuses.map((s) => `<option value="${esc(s.id)}" ${s.id === ep.status ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}
-            </select>
-            <button class="btn btn-sm btn-primary btn-export-ep" data-book-id="${esc(detail.id)}" data-ep-id="${esc(ep.id)}" type="button">📤 Xuất brief LumReels</button>
-          </div>
-          ${ep.exportPath ? `<div class="muted">File brief: <code>${esc(ep.exportPath)}</code></div>` : ''}
-        </div>`,
-        )
-        .join('')
-    : '<p class="muted">Chưa có kịch bản tập nào cho cuốn này. Thêm tập đầu tiên ngay bên dưới!</p>';
-
-  if (!keepTab) switchDTab('info');
   $('#drawerBackdrop').classList.remove('hidden');
   $('#bookDrawer').classList.remove('hidden');
 }
 
-function closeBookDrawer() {
-  state.activeBook = null;
+function closeDossierDrawer() {
+  state.drawerBook = null;
   $('#drawerBackdrop').classList.add('hidden');
   $('#bookDrawer').classList.add('hidden');
 }
@@ -536,246 +685,228 @@ function switchTab(tab) {
   state.tab = tab;
   $$('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   $$('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${tab}`));
-}
-
-function switchDTab(dtab) {
-  state.activeDTab = dtab;
-  $$('.dtab').forEach((b) => b.classList.toggle('active', b.dataset.dtab === dtab));
-  $$('.dpanel').forEach((p) => p.classList.toggle('active', p.id === `dtab-${dtab}`));
+  if (tab !== 'studio') stopLivePlayback();
 }
 
 // ---------- EVENTS ----------
 function bindEvents() {
-  // Main tabs
+  // Main nav
   $('#mainNav').addEventListener('click', (e) => {
     const btn = e.target.closest('.nav-tab');
     if (btn) switchTab(btn.dataset.tab);
   });
 
-  // Plan mode
-  $('#planModePhases').addEventListener('click', () => {
-    state.planMode = 'phases';
-    $('#planModePhases').classList.add('active');
-    $('#planModeKanban').classList.remove('active');
-    $('#planPhasesView').classList.remove('hidden');
-    $('#planKanbanView').classList.add('hidden');
-    $('#kanbanPhaseFilterWrap').classList.add('hidden');
+  // Studio left sidebar
+  $('#studioBookScope').addEventListener('change', (e) => {
+    state.studioScope = e.target.value;
+    renderStudioBookList();
   });
-  $('#planModeKanban').addEventListener('click', () => {
-    state.planMode = 'kanban';
-    $('#planModeKanban').classList.add('active');
-    $('#planModePhases').classList.remove('active');
-    $('#planPhasesView').classList.add('hidden');
-    $('#planKanbanView').classList.remove('hidden');
-    $('#kanbanPhaseFilterWrap').classList.remove('hidden');
+  $('#studioBookSearch').addEventListener('input', (e) => {
+    state.studioSearch = e.target.value;
+    renderStudioBookList();
   });
-  $('#kanbanPhaseFilter').addEventListener('change', (e) => {
-    state.kanbanPhase = e.target.value;
-    renderPlan();
+
+  $('#studioBookList').addEventListener('click', (e) => {
+    const item = e.target.closest('[data-studio-book]');
+    if (item) selectBookInStudio(item.dataset.studioBook).catch((err) => showToast(`❌ ${err.message}`));
+  });
+  $('#studioEpList').addEventListener('click', (e) => {
+    const item = e.target.closest('[data-studio-ep]');
+    if (item) {
+      state.selectedEpId = item.dataset.studioEp;
+      renderStudioEpList();
+      loadSelectedEpisodeIntoEditor().catch((err) => showToast(`❌ ${err.message}`));
+    }
+  });
+
+  // Tạo nhanh tập mới trong Studio
+  $('#btnQuickNewEp').addEventListener('click', async () => {
+    if (!state.selectedBook) return;
+    const nextNum = state.selectedBook.episodes.length + 1;
+    const angle = state.selectedBook.suggestedAngles?.[nextNum - 1] || `Điểm hay #${nextNum} trong ${state.selectedBook.title}`;
+    try {
+      const created = await api('POST', `/api/books/${encodeURIComponent(state.selectedBook.id)}/episodes`, {
+        title: angle,
+        formula: nextNum === 1 ? 'D' : 'A',
+        durationS: state.selectedBook.recommendedDurationS || 40,
+        hook: `Bạn đã biết điều cực hay này trong "${state.selectedBook.title}" chưa?`,
+        script: state.selectedBook.description || `Tóm lược một điểm hay đáng đọc nhất của cuốn "${state.selectedBook.title}".`,
+        quoteCard: `${state.selectedBook.title} — ${state.selectedBook.author || ''}`,
+        cta: 'Lưu lại để tìm đọc và chia sẻ góc nhìn của bạn nhé!',
+        status: 'scripted',
+      });
+      showToast(`✨ Đã tạo Tập #${created.number} — chỉnh kịch bản rồi bấm Xem trước ngay!`);
+      await selectBookInStudio(state.selectedBook.id, { preferredEpId: created.id });
+      await refreshBackground();
+    } catch (err) {
+      showToast(`❌ ${err.message}`);
+    }
+  });
+
+  // Lưu kịch bản
+  $('#studioForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!state.selectedBook || !state.selectedEpId) return;
+    try {
+      await api(
+        'PATCH',
+        `/api/books/${encodeURIComponent(state.selectedBook.id)}/episodes/${encodeURIComponent(state.selectedEpId)}`,
+        readEditorPayload(),
+      );
+      showToast('💾 Đã lưu kịch bản');
+      await generateAndLoadLivePreview({ saveFirst: false });
+      await refreshBackground();
+    } catch (err) {
+      showToast(`❌ ${err.message}`);
+    }
+  });
+
+  // Nút Xem trước ngay (1 chạm)
+  $('#btnPreviewNow').addEventListener('click', async () => {
+    switchPreviewMode('live');
+    try {
+      await generateAndLoadLivePreview({ saveFirst: true });
+      toggleLivePlayback();
+    } catch (err) {
+      showToast(`❌ ${err.message}`);
+    }
+  });
+
+  // Nút Gen Video MP4 (1 chạm)
+  $('#btnGenMp4').addEventListener('click', triggerRenderMp4);
+  $('#btnGenMp4FromEmpty').addEventListener('click', triggerRenderMp4);
+
+  // Xoá tập hiện tại
+  $('#btnDeleteCurrentEp').addEventListener('click', async () => {
+    if (!state.selectedBook || !state.selectedEpId) return;
+    try {
+      await api('DELETE', `/api/books/${encodeURIComponent(state.selectedBook.id)}/episodes/${encodeURIComponent(state.selectedEpId)}`);
+      showToast('🗑️ Đã xoá tập video');
+      await selectBookInStudio(state.selectedBook.id);
+      await refreshBackground();
+    } catch (err) {
+      showToast(`❌ ${err.message}`);
+    }
+  });
+
+  // Mở hồ sơ từ Studio
+  $('#btnOpenBookDossier').addEventListener('click', () => {
+    if (state.selectedBookId) openDossierDrawer(state.selectedBookId).catch((err) => showToast(`❌ ${err.message}`));
+  });
+
+  // Preview mode switcher & Live controls
+  $('#previewModeTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-btn');
+    if (btn) switchPreviewMode(btn.dataset.pmode);
+  });
+  $('#btnPlayPause').addEventListener('click', toggleLivePlayback);
+  $('#liveScrubber').addEventListener('input', (e) => {
+    stopLivePlayback();
+    seekLiveFrame(Number(e.target.value));
+  });
+  $('#jumpBtns').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-jump]');
+    if (!btn || !state.timeline) return;
+    stopLivePlayback();
+    const map = {
+      hook: 0.8,
+      body: (state.timeline.cards[0]?.t0 || 5) + 0.5,
+      quote: state.timeline.quote.t0 + 0.6,
+      cta: state.timeline.cta.t0 + 0.6,
+    };
+    seekLiveFrame(map[btn.dataset.jump] ?? 0);
+  });
+
+  // Global delegated jumps (Từ Tab 2 / Tab 3 nhảy thẳng vào Studio hoặc mở Hồ sơ)
+  document.addEventListener('click', (e) => {
+    const toStudio = e.target.closest('[data-jump-studio]');
+    if (toStudio) {
+      e.preventDefault();
+      const id = toStudio.dataset.jumpStudio;
+      state.studioScope = 'all';
+      $('#studioBookScope').value = 'all';
+      switchTab('studio');
+      selectBookInStudio(id).catch((err) => showToast(`❌ ${err.message}`));
+      return;
+    }
+    const openDos = e.target.closest('[data-open-dossier]');
+    if (openDos) {
+      e.preventDefault();
+      openDossierDrawer(openDos.dataset.openDossier).catch((err) => showToast(`❌ ${err.message}`));
+    }
   });
 
   // Catalog filters
-  const reloadCatalog = async () => {
-    const q = new URLSearchParams(state.filters).toString();
+  const reloadCat = async () => {
+    const q = new URLSearchParams(state.catalogFilters).toString();
     const res = await api('GET', `/api/books?${q}`);
-    state.books = res.books;
-    renderCatalog();
+    state.catalogBooks = res.books;
+    renderCatalogTab();
   };
-  let searchTimer;
+  let sTimer;
   $('#searchBooks').addEventListener('input', (e) => {
-    state.filters.q = e.target.value;
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(reloadCatalog, 150);
+    state.catalogFilters.q = e.target.value;
+    clearTimeout(sTimer);
+    sTimer = setTimeout(reloadCat, 150);
   });
   for (const [id, key] of [
     ['#filterPillar', 'pillar'],
     ['#filterPhase', 'phase'],
     ['#filterStatus', 'status'],
-    ['#filterRights', 'rightsTier'],
     ['#sortBooks', 'sort'],
   ]) {
     $(id).addEventListener('change', (e) => {
-      state.filters[key] = e.target.value;
-      reloadCatalog();
+      state.catalogFilters[key] = e.target.value;
+      reloadCat();
     });
   }
 
-  // Episodes filters
-  const reloadEps = async () => {
-    const q = new URLSearchParams(state.epFilters).toString();
-    const res = await api('GET', `/api/episodes?${q}`);
-    state.episodes = res.episodes;
-    renderEpisodes();
-  };
-  let epSearchTimer;
-  $('#searchEpisodes').addEventListener('input', (e) => {
-    state.epFilters.q = e.target.value;
-    clearTimeout(epSearchTimer);
-    epSearchTimer = setTimeout(reloadEps, 150);
-  });
-  $('#filterEpStatus').addEventListener('change', (e) => {
-    state.epFilters.status = e.target.value;
-    reloadEps();
-  });
-  $('#filterEpPillar').addEventListener('change', (e) => {
-    state.epFilters.pillar = e.target.value;
-    reloadEps();
-  });
-
-  // Global delegated click: open book / export / delete episode
-  document.addEventListener('click', async (e) => {
-    const exportBtn = e.target.closest('.btn-export-ep');
-    if (exportBtn) {
-      e.stopPropagation();
-      try {
-        const res = await api('POST', `/api/books/${encodeURIComponent(exportBtn.dataset.bookId)}/episodes/${encodeURIComponent(exportBtn.dataset.epId)}/export`, {});
-        showToast(`✅ Đã xuất brief LumReels: ${res.relPath}`);
-        await refreshAll();
-      } catch (err) {
-        showToast(`❌ ${err.message}`);
-      }
-      return;
-    }
-
-    const delBtn = e.target.closest('.btn-del-ep');
-    if (delBtn && state.activeBook) {
-      e.stopPropagation();
-      try {
-        await api('DELETE', `/api/books/${encodeURIComponent(state.activeBook.id)}/episodes/${encodeURIComponent(delBtn.dataset.epId)}`);
-        showToast('🗑️ Đã xoá tập video');
-        await refreshAll();
-      } catch (err) {
-        showToast(`❌ ${err.message}`);
-      }
-      return;
-    }
-
-    const openEl = e.target.closest('[data-open-book]');
-    if (openEl) {
-      e.preventDefault();
-      openBookDrawer(openEl.dataset.openBook).catch((err) => showToast(`❌ ${err.message}`));
-    }
-  });
-
-  // Delegated episode status change
-  document.addEventListener('change', async (e) => {
-    const sel = e.target.closest('.ep-status-select');
-    if (sel) {
-      try {
-        await api('PATCH', `/api/books/${encodeURIComponent(sel.dataset.bookId)}/episodes/${encodeURIComponent(sel.dataset.epId)}`, { status: sel.value });
-        showToast(`✅ Đã cập nhật trạng thái tập → ${epStatusLabel(sel.value)}`);
-        await refreshAll();
-      } catch (err) {
-        showToast(`❌ ${err.message}`);
-      }
-      return;
-    }
-
-    const chk = e.target.closest('[data-check-key]');
-    if (chk && state.activeBook) {
-      try {
-        await api('PATCH', `/api/books/${encodeURIComponent(state.activeBook.id)}`, {
-          checklist: { [chk.dataset.checkKey]: chk.checked },
-        });
-        showToast('✅ Đã cập nhật checklist');
-        await refreshAll();
-      } catch (err) {
-        showToast(`❌ ${err.message}`);
-      }
-    }
-  });
-
-  // Drawer controls
-  $('#btnCloseDrawer').addEventListener('click', closeBookDrawer);
-  $('#drawerBackdrop').addEventListener('click', closeBookDrawer);
-  $('#drawerTabs').addEventListener('click', (e) => {
-    const btn = e.target.closest('.dtab');
-    if (btn) switchDTab(btn.dataset.dtab);
-  });
-
-  // Save book settings
-  $('#bookSettingsForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!state.activeBook) return;
-    try {
-      await api('PATCH', `/api/books/${encodeURIComponent(state.activeBook.id)}`, {
-        status: $('#editStatus').value,
-        phase: $('#editPhase').value,
-        targetVideos: Number($('#editTargetVideos').value) || 4,
-        template: $('#editTemplate').value.trim(),
-        voice: $('#editVoice').value.trim(),
-        notes: $('#editNotes').value,
-      });
-      showToast('✅ Đã lưu thông tin sách');
-      await refreshAll();
-    } catch (err) {
-      showToast(`❌ ${err.message}`);
-    }
-  });
-
-  // Generate & Save dossier
-  $('#btnGenDossier').addEventListener('click', async () => {
-    if (!state.activeBook) return;
-    try {
-      const { template } = await api('POST', `/api/books/${encodeURIComponent(state.activeBook.id)}/dossier/template`, {});
-      $('#dossierEditor').value = template;
-      showToast('✨ Đã tạo khung mẫu — hãy chỉnh sửa và bấm Lưu');
-    } catch (err) {
-      showToast(`❌ ${err.message}`);
-    }
-  });
-  $('#btnSaveDossier').addEventListener('click', async () => {
-    if (!state.activeBook) return;
-    try {
-      await api('PUT', `/api/books/${encodeURIComponent(state.activeBook.id)}/dossier`, {
-        content: $('#dossierEditor').value,
-      });
-      showToast('💾 Đã lưu Hồ sơ trích lục (dossier.md)');
-      await refreshAll();
-    } catch (err) {
-      showToast(`❌ ${err.message}`);
-    }
-  });
-
-  // Add episode
-  $('#newEpisodeForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!state.activeBook) return;
-    try {
-      await api('POST', `/api/books/${encodeURIComponent(state.activeBook.id)}/episodes`, {
-        title: $('#epTitle').value,
-        formula: $('#epFormula').value,
-        durationS: Number($('#epDuration').value) || 40,
-        hook: $('#epHook').value,
-        script: $('#epScript').value,
-        quoteCard: $('#epQuote').value,
-        cta: $('#epCta').value,
-        status: $('#epScript').value.trim() ? 'scripted' : 'idea',
-      });
-      $('#newEpisodeForm').reset();
-      $('#epDuration').value = 40;
-      showToast('🎬 Đã thêm tập video mới');
-      await refreshAll();
-    } catch (err) {
-      showToast(`❌ ${err.message}`);
-    }
-  });
-
-  // Add manual update
+  // Quick update form
   $('#updateForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
-      await api('POST', '/api/updates', {
-        type: $('#updType').value,
-        bookId: $('#updBook').value || null,
-        message: $('#updMessage').value,
-      });
+      await api('POST', '/api/updates', { type: 'milestone', message: $('#updMessage').value });
       $('#updMessage').value = '';
-      showToast('✍️ Đã ghi nhận vào nhật ký');
-      await refreshAll();
+      showToast('✍️ Đã lưu vào nhật ký');
+      await refreshBackground();
     } catch (err) {
       showToast(`❌ ${err.message}`);
     }
+  });
+
+  // Dossier Drawer controls
+  $('#btnCloseDrawer').addEventListener('click', closeDossierDrawer);
+  $('#drawerBackdrop').addEventListener('click', closeDossierDrawer);
+  $('#btnDrawerToStudio').addEventListener('click', () => {
+    if (!state.drawerBook) return;
+    const id = state.drawerBook.id;
+    closeDossierDrawer();
+    state.studioScope = 'all';
+    $('#studioBookScope').value = 'all';
+    switchTab('studio');
+    selectBookInStudio(id).catch((err) => showToast(`❌ ${err.message}`));
+  });
+  $('#btnGenDossier').addEventListener('click', async () => {
+    if (!state.drawerBook) return;
+    const { template } = await api('POST', `/api/books/${encodeURIComponent(state.drawerBook.id)}/dossier/template`, {});
+    $('#dossierEditor').value = template;
+    showToast('✨ Đã tạo khung mẫu — bấm Lưu để ghi ra file');
+  });
+  $('#btnSaveDossier').addEventListener('click', async () => {
+    if (!state.drawerBook) return;
+    await api('PUT', `/api/books/${encodeURIComponent(state.drawerBook.id)}/dossier`, { content: $('#dossierEditor').value });
+    $('#dossierMeta').textContent = `Đã lưu (${$('#dossierEditor').value.length} ký tự)`;
+    showToast('💾 Đã lưu Hồ sơ trích lục (dossier.md)');
+    await refreshBackground();
+  });
+  $('#drawerChecklist').addEventListener('change', async (e) => {
+    const chk = e.target.closest('[data-check-key]');
+    if (!chk || !state.drawerBook) return;
+    await api('PATCH', `/api/books/${encodeURIComponent(state.drawerBook.id)}`, {
+      checklist: { [chk.dataset.checkKey]: chk.checked },
+    });
+    chk.closest('.check-item')?.classList.toggle('done', chk.checked);
+    await refreshBackground();
   });
 
   // Sync catalog
@@ -784,9 +915,9 @@ function bindEvents() {
     try {
       const r = await api('POST', '/api/catalog/sync', {});
       showToast(`🔄 Đã đồng bộ ${r.total} đầu sách`);
-      await refreshAll();
+      await refreshBackground();
     } catch (err) {
-      showToast(`❌ Lỗi đồng bộ: ${err.message}`);
+      showToast(`❌ ${err.message}`);
     } finally {
       $('#btnSync').disabled = false;
     }
@@ -797,4 +928,4 @@ function bindEvents() {
 initTheme();
 bindEvents();
 initSSE();
-refreshAll().catch((err) => showToast(`❌ Không tải được dữ liệu: ${err.message}`));
+bootstrap().catch((err) => showToast(`❌ Lỗi tải dữ liệu: ${err.message}`));
