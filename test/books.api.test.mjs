@@ -11,6 +11,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REAL_BOOKS_DIR = path.join(ROOT, 'books');
 
 let tmpDir;
+let tmpChDir;
+let tmpCcDir;
 let server;
 let base;
 
@@ -27,10 +29,40 @@ before(async () => {
   tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'basa-books-api-'));
   fs.cpSync(REAL_BOOKS_DIR, tmpDir, { recursive: true });
 
+  // Thư mục tạm cho Kênh & BASA3D + CapCut Drafts
+  tmpChDir = fs.mkdtempSync(path.join(os.tmpdir(), 'basa-ch-api-'));
+  tmpCcDir = fs.mkdtempSync(path.join(os.tmpdir(), 'basa-cc-api-'));
+  fs.mkdirSync(path.join(tmpChDir, 'channels'), { recursive: true });
+  fs.writeFileSync(path.join(tmpChDir, 'channels', 'registry.json'), JSON.stringify({
+    version: 1,
+    channels: [{ id: 'basa3d', name: 'BASA3D', templates: ['011'], durationS: 25 }],
+  }));
+  const testClipDir = path.join(tmpChDir, 'clips', '261207100000-011-api1', 'scene');
+  fs.mkdirSync(testClipDir, { recursive: true });
+  fs.writeFileSync(path.join(tmpChDir, 'clips', '261207100000-011-api1', 'job.json'), JSON.stringify({ id: '261207100000-011-api1', templateId: '011', durationS: 25 }));
+  fs.writeFileSync(path.join(tmpChDir, 'clips', '261207100000-011-api1', 'brief.json'), JSON.stringify({
+    templateId: '011',
+    slots: { tieu_de_nho: 'MẸO IN 3D', tieu_de_lon: 'CHỐNG TẮC KIM' },
+    scenes: [{ from: 0, to: 10, y: 'Hook' }, { from: 10, to: 25, y: 'Mẹo' }],
+  }));
+  fs.writeFileSync(path.join(testClipDir, 'audio.json'), JSON.stringify({
+    music: { style: 'chill', gain: -10, seed: 11 },
+    sfx: [{ t: 0.1, name: 'paper', gain: -9 }],
+    voice: { speaker: 'Hải Đăng', lines: [{ t: 0.3, text: 'Mở nắp khi in PLA' }, { t: 0.9, text: 'Tránh kẹt đầu phun' }] },
+  }));
+  fs.writeFileSync(path.join(testClipDir, 'index.html'), '<!doctype html><html><body><svg><text>MẸO IN 3D</text><text>CHỐNG TẮC KIM</text></svg></body></html>');
+
   const port = 19500 + Math.floor(Math.random() * 2000);
   base = `http://127.0.0.1:${port}`;
   server = createBookStudioServer({
     baseDir: tmpDir,
+    channelsOpts: {
+      repoRoot: tmpChDir,
+      clipsDir: path.join(tmpChDir, 'clips'),
+      jobsDir: path.join(tmpChDir, 'lumreels', 'jobs'),
+      registryPath: path.join(tmpChDir, 'channels', 'registry.json'),
+    },
+    capcutDraftsDir: tmpCcDir,
     syncImpl: async () => ({ total: 150, prevCount: 150, delta: 0, syncedAt: new Date().toISOString() }),
     renderImpl: async ({ baseDir, book, episode, onProgress }) => {
       onProgress?.({ msg: 'Đang dựng thử trong test...', pct: 60 });
@@ -93,6 +125,8 @@ before(async () => {
 after(async () => {
   await new Promise((r) => server?.close(r));
   fs.rmSync(tmpDir, { recursive: true, force: true });
+  fs.rmSync(tmpChDir, { recursive: true, force: true });
+  fs.rmSync(tmpCcDir, { recursive: true, force: true });
 });
 
 test('1. GET /api/overview và GET /api/plan trả về KPI chuẩn từ 150 sách', async () => {
@@ -277,9 +311,10 @@ test('5. Studio API: options, sinh live scene 9:16, runtime LumReels, render MP4
   assert.equal(vsGet.body.elevenlabsApiKey, undefined);
 });
 
-test('6. Visuals API: options 6 combo/3 bố cục/4 phong cách, search Wikimedia/Coco/Builtin, select, AI sketch, auto-fill & stream media', async () => {
+test('6. Visuals API: options 7 combo/3 bố cục/4 phong cách, search Wikimedia/Coco/Builtin, select, AI sketch, auto-fill & stream media', async () => {
   const opts = await api('GET', '/api/studio/options');
-  assert.equal(opts.body.visualCombos.length, 6);
+  assert.equal(opts.body.visualCombos.length, 7);
+  assert.equal(opts.body.hybridArchetypes.length, 6);
   assert.equal(opts.body.layoutModes.length, 3);
   assert.equal(opts.body.visualStyles.length, 4);
 
@@ -331,4 +366,120 @@ test('6. Visuals API: options 6 combo/3 bố cục/4 phong cách, search Wikimed
   });
   assert.equal(sel.status, 200);
   assert.equal(sel.body.visual.svgId, 'dau-trien');
+});
+
+test('7. Timeline AutoFit API + Pan/Zoom Crop & CaptionLayout API lưu bền vững', async () => {
+  const detail = await api('GET', '/api/books/viet-nam-phong-tuc');
+  const ep = detail.body.episodes[0];
+
+  const fit = await api('POST', `/api/books/viet-nam-phong-tuc/episodes/${ep.id}/timeline/autofit`, {
+    voiceMeta: [{ dur: 3.2 }, { dur: 4.5 }, { dur: 4.1 }, { dur: 3.0 }, { dur: 2.5 }],
+  });
+  assert.equal(fit.status, 200);
+  assert.equal(fit.body.ok, true);
+  assert.equal(fit.body.timeline.hasOverrides, true);
+
+  const cr = await api('PATCH', `/api/books/viet-nam-phong-tuc/episodes/${ep.id}/visuals/hook/crop`, {
+    crop: { x: 35, y: 65, zoom: 1.5, motion: 'static' },
+    captionLayout: { offsetY: -36, scale: 1.08 },
+  });
+  assert.equal(cr.status, 200);
+  assert.equal(cr.body.crop.zoom, 1.5);
+  assert.equal(cr.body.captionLayout.offsetY, -36);
+
+  const reloaded = await api('GET', '/api/books/viet-nam-phong-tuc');
+  const ep2 = reloaded.body.episodes.find((e) => e.id === ep.id);
+  assert.equal(ep2.visuals.hook.crop.zoom, 1.5);
+  assert.equal(ep2.captionLayout.offsetY, -36);
+});
+
+test('8. Channels & BASA3D API: liệt kê kênh/clip, xem scene, sửa audio/text/bak & sync', async () => {
+  const ch = await api('GET', '/api/channels');
+  assert.equal(ch.status, 200);
+  assert.equal(ch.body.totalClips, 1);
+
+  const clips = await api('GET', '/api/channels/clips?channel=basa3d');
+  assert.equal(clips.status, 200);
+  assert.equal(clips.body.clips[0].id, '261207100000-011-api1');
+
+  const d = await api('GET', '/api/clips/261207100000-011-api1');
+  assert.equal(d.status, 200);
+  assert.ok(d.body.textItems.some((t) => t.text === 'CHỐNG TẮC KIM'));
+
+  const htmlRes = await fetch(base + '/api/clips/261207100000-011-api1/scene/index.html');
+  assert.equal(htmlRes.status, 200);
+  assert.ok((await htmlRes.text()).includes('CHỐNG TẮC KIM'));
+
+  const af = await api('POST', '/api/clips/261207100000-011-api1/audio/autofit', {});
+  assert.equal(af.status, 200);
+  assert.ok(af.body.clip.audio.voice.lines[1].t > 1.5);
+
+  const rep = await api('PATCH', '/api/clips/261207100000-011-api1/scene', {
+    replacements: [{ from: 'CHỐNG TẮC KIM', to: 'CHỐNG KẸT NHỰA' }],
+  });
+  assert.equal(rep.status, 200);
+  assert.ok(rep.body.clip.sceneHtml.includes('CHỐNG KẸT NHỰA'));
+
+  const sy = await api('POST', '/api/clips/261207100000-011-api1/sync', { direction: 'import' });
+  assert.equal(sy.status, 200);
+  assert.equal(sy.body.clip.syncStatus, 'OK');
+});
+
+test('9. CapCut API: kiểm tra status, lưu settings và xuất Bundle (.srt + manifest)', async () => {
+  const st = await api('GET', '/api/capcut/status');
+  assert.equal(st.status, 200);
+  assert.equal(st.body.dirExists, true);
+
+  const detail = await api('GET', '/api/books/viet-nam-phong-tuc');
+  const ep = detail.body.episodes[0];
+  const exp = await api('POST', '/api/capcut/export', {
+    sourceType: 'book',
+    bookId: 'viet-nam-phong-tuc',
+    epId: ep.id,
+    mode: 'bundle',
+    draftName: 'api-bundle-test',
+  });
+  assert.equal(exp.status, 200);
+  assert.equal(exp.body.ok, true);
+  assert.ok(fs.existsSync(exp.body.srtPath));
+});
+
+test('10. Hybrid Editorial API: auto-fill editorial-hybrid, lưu khuôn split-compare, liệt kê media & reset storyboard', async () => {
+  const detail = await api('GET', '/api/books/viet-nam-phong-tuc');
+  const ep = detail.body.episodes[0];
+
+  const hy = await api('POST', `/api/books/viet-nam-phong-tuc/episodes/${ep.id}/visuals/auto-fill`, {
+    visualCombo: 'editorial-hybrid',
+    layoutMode: 'visual-focus',
+    visualStyle: 'ink-watercolor',
+  });
+  assert.equal(hy.status, 200);
+  assert.equal(hy.body.ok, true);
+  assert.equal(hy.body.hasStoryboard, true);
+  assert.ok(hy.body.slots.some((s) => s.visual?.kind === 'book-highlight'));
+  assert.ok(hy.body.slots.some((s) => s.visual?.kind === 'book-anchor-cta'));
+
+  const pick = await api('POST', `/api/books/viet-nam-phong-tuc/episodes/${ep.id}/visuals/select`, {
+    slot: 'card-1',
+    badgeLabel: 'ĐỐI CHIẾU',
+    asset: {
+      kind: 'split-compare',
+      payload: {
+        title: 'Giữ Hay Bỏ?',
+        revealAt: 0.45,
+        left: { tone: 'good', badge: 'GIỮ', heading: 'Nếp đẹp', items: ['Trọng nghĩa'] },
+        right: { tone: 'bad', badge: 'BỎ', heading: 'Hủ tục', items: ['Phô trương'], strike: true, stamp: 'NÊN BỎ' },
+      },
+    },
+  });
+  assert.equal(pick.status, 200);
+  assert.equal(pick.body.visual.kind, 'split-compare');
+
+  const media = await api('GET', `/api/books/viet-nam-phong-tuc/episodes/${ep.id}/media/list`);
+  assert.equal(media.status, 200);
+  assert.ok(Array.isArray(media.body.files));
+
+  const rst = await api('POST', `/api/books/viet-nam-phong-tuc/episodes/${ep.id}/storyboard/reset`, {});
+  assert.equal(rst.status, 200);
+  assert.equal(rst.body.hasStoryboard, false);
 });

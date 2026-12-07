@@ -77,7 +77,14 @@ File này giúp session mới nắm toàn bộ bối cảnh mà không cần đ�
 - Script không bao giờ xoá file.
 - **Mac:** remote `origin` là SSH (`git@github.com`). Nếu máy chưa có SSH key cho GitHub thì pull bằng `git pull --no-rebase https://github.com/baosang1988bg/basaSocial.git dev`, còn push cần SSH key hoặc `gh auth login`.
 
-## 7. Nguồn Bambu Lab Wiki đã dùng
+## 7. Xưởng Đa Kênh Faceless (`channels/`)
+- Cấu hình chung: `channels/registry.json` (gồm `basa3d` + 4 kênh Faceless mới tách biệt hoàn toàn: `su-viet-30s`, `what-if-30s`, `con-so-biet-noi`, `tin-nhan-dem`).
+- Hồ sơ & kế hoạch 10 tập đầu cho từng kênh: `channels/<slug>/README.md` và `channels/<slug>/video-da-lam.md`.
+- Skill đa kênh: `.claude/skills/faceless-channel/SKILL.md` và `.agents/skills/faceless-channel/SKILL.md`.
+- Đồng bộ đa kênh: `node scripts/sync-clips.mjs status --channel <slug>` / `export --channel <slug>` / `import --channel <slug>`.
+- Render trên Windows theo từng kênh: `scripts\auto\render-channel.cmd <slug>` (với kênh tiếng Anh `what-if-30s`, cài giọng offline 1 lần: `pip install kokoro soundfile`).
+
+## 8. Nguồn Bambu Lab Wiki đã dùng
 - Printed model warping: https://wiki.bambulab.com/en/knowledge-sharing/printed-model-warping
 - Filament drying: https://wiki.bambulab.com/en/filament-acc/filament/dry-filament
 - Stringing/oozing: https://wiki.bambulab.com/en/filament-acc/filament/print-quality/stringing-oozing

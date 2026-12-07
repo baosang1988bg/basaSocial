@@ -49,7 +49,18 @@ import {
   generateAiSketchAsset,
   autoFillEpisodeVisuals,
 } from '../book-studio/visual-sources.mjs';
-import { generateEpisodeSceneFiles } from '../book-studio/video-gen.mjs';
+import { generateEpisodeSceneFiles, buildTimelinePlan, autoFitTimelineToVoice, normalizeCrop, normalizeCaptionLayout } from '../book-studio/video-gen.mjs';
+import { HYBRID_ARCHETYPES_META, splitMeaningfulBeats, buildHybridEpisodePlan } from '../book-studio/hybrid-director.mjs';
+import {
+  listChannels,
+  listChannelClips,
+  getClipDetail,
+  updateClipAudio,
+  autoFitClipAudio,
+  updateClipScene,
+  syncClip,
+} from '../book-studio/channels-store.mjs';
+import { buildSrtFromVoiceLines, exportToCapCut } from '../book-studio/capcut-export.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REAL_BOOKS_DIR = path.join(ROOT, 'books');
@@ -233,12 +244,12 @@ test('6. Xác thực dữ liệu thật Mốc 2: books/PLAN.md, 3 hồ sơ Pha 1
   }
 });
 
-test('7. Kho phác thảo vẽ tay (sketch-lib) & nguồn minh hoạ (visual-sources): đủ 6 combo, 3 bố cục, 4 phong cách', async () => {
+test('7. Kho phác thảo vẽ tay (sketch-lib) & nguồn minh hoạ (visual-sources): đủ 7 combo, 3 bố cục, 4 phong cách', async () => {
   assert.equal(BUILTIN_SKETCHES.length, 14);
-  assert.equal(VISUAL_COMBOS.length, 6);
+  assert.equal(VISUAL_COMBOS.length, 7);
   assert.equal(LAYOUT_MODES.length, 3);
   assert.equal(VISUAL_STYLES.length, 4);
-  assert.equal(VISUAL_COMBOS[0].id, 'auto-smart');
+  assert.equal(VISUAL_COMBOS[0].id, 'editorial-hybrid');
   assert.equal(LAYOUT_MODES[0].id, 'visual-focus');
   assert.equal(VISUAL_STYLES[0].id, 'ink-watercolor');
 
@@ -365,4 +376,228 @@ test('8. Engine sinh scene 9:16 hỗ trợ đủ 3 bố cục, 4 phong cách, st
     assert.ok(!/(?:src|href)\s*=\s*["']https?:\/\//i.test(html), 'Không được chứa link mạng ngoài gây lỗi CSP offline');
     assert.ok(!/-apple-system|BlinkMacSystemFont|Georgia/i.test(html), 'Không được chứa font hệ thống ngoài danh sách engine/fonts của LumReels');
   }
+});
+
+test('9. Timeline overrides, autoFitTimelineToVoice, Pan/Zoom Crop và CaptionLayout WYSIWYG', () => {
+  const book = getBookDetail('viet-nam-phong-tuc', tmpDir);
+  const ep = {
+    id: 'ep-tl-test',
+    number: 1,
+    title: 'Test Timeline & Crop',
+    hook: 'Câu mở đầu hấp dẫn.',
+    script: 'Ý thứ nhất rất sâu sắc. Ý thứ hai cực kỳ thực tế.',
+    quoteCard: 'Câu trích dẫn hay.',
+    cta: 'Lưu lại để đọc!',
+    durationS: 30,
+    template: '011',
+    layoutMode: 'visual-focus',
+    visualStyle: 'ink-watercolor',
+    visuals: {
+      hook: { kind: 'builtin-sketch', svgId: 'khay-trau', crop: { x: 25, y: 70, zoom: 1.45, motion: 'zoom-out' } },
+    },
+    captionLayout: { offsetY: -40, scale: 1.12 },
+  };
+
+  // 1. AutoFit chống chồng câu theo thời lượng giọng TTS thật
+  const fit = autoFitTimelineToVoice(book, ep, [
+    { dur: 3.5 }, { dur: 4.8 }, { dur: 5.2 }, { dur: 3.1 }, { dur: 2.8 },
+  ]);
+  assert.ok(fit.durationS >= 22);
+  assert.ok(fit.timelineOverrides.slots.hook.t1 > 3.5);
+  assert.equal(fit.timelineOverrides.voiceLines.length, 5);
+
+  // 2. Áp timelineOverrides vào buildTimelinePlan -> không chồng câu
+  const tl = buildTimelinePlan(book, { ...ep, durationS: fit.durationS, timelineOverrides: fit.timelineOverrides });
+  assert.equal(tl.hasOverrides, true);
+  assert.ok(tl.voiceLines[1].t >= tl.voiceLines[0].t + 3.5);
+  assert.equal(tl.cta.t1, fit.durationS);
+
+  // 3. Crop + CaptionLayout + window.__sceneStudio hiện diện trong scene HTML
+  const crop = normalizeCrop({ x: 25, y: 70, zoom: 1.45, motion: 'zoom-out' });
+  assert.equal(crop.x, 25);
+  assert.equal(crop.zoom, 1.45);
+  assert.equal(normalizeCaptionLayout({ offsetY: -40, scale: 1.12 }).offsetY, -40);
+
+  const { sceneDir } = generateEpisodeSceneFiles({
+    baseDir: tmpDir,
+    book,
+    episode: { ...ep, durationS: fit.durationS, timelineOverrides: fit.timelineOverrides },
+  });
+  const html = fs.readFileSync(path.join(sceneDir, 'index.html'), 'utf8');
+  assert.ok(html.includes('window.__sceneStudio'), 'Scene HTML phải có cầu nối __sceneStudio cho Direct Edit');
+  assert.ok(html.includes('"zoom":1.45'), 'Phải nhúng thông số crop.zoom vào DATA');
+  assert.ok(html.includes('"offsetY":-40'), 'Phải nhúng captionLayout.offsetY vào DATA');
+});
+
+test('10. channels-store.mjs: quản lý đa kênh, sửa audio/text có .bak, khôi phục & đồng bộ clips/jobs', () => {
+  const chRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'basa-ch-unit-'));
+  try {
+    const clipsDir = path.join(chRoot, 'clips');
+    const jobsDir = path.join(chRoot, 'lumreels', 'jobs');
+    const regPath = path.join(chRoot, 'channels', 'registry.json');
+    fs.mkdirSync(path.dirname(regPath), { recursive: true });
+    fs.writeFileSync(regPath, JSON.stringify({
+      version: 1,
+      channels: [{ id: 'basa3d', name: 'BASA3D', templates: ['011'], durationS: 25 }],
+    }));
+
+    const clipId = '261207000000-011-test';
+    const cDir = path.join(clipsDir, clipId, 'scene');
+    fs.mkdirSync(cDir, { recursive: true });
+    fs.writeFileSync(path.join(clipsDir, clipId, 'job.json'), JSON.stringify({ id: clipId, templateId: '011', durationS: 25 }));
+    fs.writeFileSync(path.join(clipsDir, clipId, 'brief.json'), JSON.stringify({
+      templateId: '011',
+      slots: { tieu_de_nho: 'VÌ SAO NHỰA', tieu_de_lon: 'BỊ KÉO SỢI?' },
+      scenes: [{ from: 0, to: 12, y: 'Hook' }, { from: 12, to: 25, y: 'Mẹo' }],
+    }));
+    fs.writeFileSync(path.join(cDir, 'audio.json'), JSON.stringify({
+      music: { style: 'chill', gain: -9, seed: 11 },
+      sfx: [{ t: 0.1, name: 'paper', gain: -9 }],
+      voice: { speaker: 'Trúc Ly', lines: [{ t: 0.3, text: 'Câu một dài' }, { t: 0.8, text: 'Câu hai chồng nhịp' }] },
+    }));
+    fs.writeFileSync(path.join(cDir, 'index.html'), '<!doctype html><html><body><svg><text>VÌ SAO NHỰA</text><text>BỊ KÉO SỢI?</text></svg></body></html>');
+
+    const opts = { repoRoot: chRoot, clipsDir, jobsDir, registryPath: regPath };
+    const chList = listChannels(opts);
+    assert.equal(chList.totalClips, 1);
+    assert.equal(chList.channels[0].clipCount, 1);
+
+    const clips = listChannelClips({ channel: 'basa3d' }, opts);
+    assert.equal(clips.length, 1);
+    assert.equal(clips[0].syncStatus, 'ONLY_CLIPS');
+
+    // Auto-fit audio tránh chồng câu
+    const fitted = autoFitClipAudio(clipId, opts);
+    assert.ok(fitted.audio.voice.lines[1].t > 1.5, 'Câu 2 phải được giãn ra khỏi câu 1');
+
+    // Sửa audio trực tiếp + kiểm tra tạo .bak
+    const updAud = updateClipAudio(clipId, { voice: { speaker: 'Hải Đăng', lines: [{ t: 0.4, text: 'Xin chào BASA3D', say: 'Xin chào Ba Sa Ba Đê' }] } }, opts);
+    assert.equal(updAud.audio.voice.speaker, 'Hải Đăng');
+    assert.equal(updAud.audio.voice.lines[0].say, 'Xin chào Ba Sa Ba Đê');
+
+    // Sửa chữ trên scene an toàn + khôi phục .bak
+    const rep = updateClipScene(clipId, { replacements: [{ from: 'BỊ KÉO SỢI?', to: 'BỊ ẨM NƯỚC?' }] }, opts);
+    assert.equal(rep.replacedCount, 1);
+    assert.ok(rep.clip.sceneHtml.includes('BỊ ẨM NƯỚC?'));
+    assert.equal(rep.clip.hasSceneBackup, true);
+
+    const restored = updateClipScene(clipId, { restoreBackup: true }, opts);
+    assert.ok(restored.clip.sceneHtml.includes('BỊ KÉO SỢI?'));
+
+    // Sync import từ clips/ sang lumreels/jobs/ -> syncStatus = OK
+    const sy = syncClip(clipId, 'import', opts);
+    assert.ok(sy.copied >= 3);
+    assert.equal(sy.clip.syncStatus, 'OK');
+    assert.ok(getClipDetail(clipId, opts).inJobs);
+  } finally {
+    fs.rmSync(chRoot, { recursive: true, force: true });
+  }
+});
+
+test('11. capcut-export.mjs: sinh SRT, xuất Bundle và xuất Draft CapCut hợp lệ qua core.js', () => {
+  const srt = buildSrtFromVoiceLines([{ t: 0.2, text: 'Dòng 1' }, { t: 4.5, text: 'Dòng 2' }], 12, [{ dur: 3.0 }, { dur: 4.0 }]);
+  assert.ok(srt.includes('00:00:00,200 --> 00:00:03,200'));
+  assert.ok(srt.includes('Dòng 2'));
+
+  const book = getBookDetail('viet-nam-phong-tuc', tmpDir);
+  const ep = book.episodes[0];
+  // 1. Chế độ Bundle
+  const bundleRes = exportToCapCut({ sourceType: 'book', baseDir: tmpDir, book, episode: ep, mode: 'bundle' });
+  assert.equal(bundleRes.ok, true);
+  assert.ok(fs.existsSync(bundleRes.srtPath));
+  assert.ok(fs.existsSync(bundleRes.manifestPath));
+
+  // 2. Chế độ Multitrack trực tiếp vào thư mục CapCut Drafts giả lập có base draft chuẩn
+  const ccRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'basa-capcut-unit-'));
+  try {
+    const baseDraftDir = path.join(ccRoot, 'base-template');
+    fs.mkdirSync(baseDraftDir, { recursive: true });
+    // Tạo 1 ảnh thật + 1 base draft tối thiểu hợp lệ cho CapCutDraft.harvest()
+    const mediaDir = path.join(tmpDir, 'renders', book.id, ep.id, 'scene', 'media');
+    fs.mkdirSync(mediaDir, { recursive: true });
+    const imgFile = path.join(mediaDir, 'scene-hook.jpg');
+    fs.writeFileSync(imgFile, Buffer.concat([Buffer.from('ffd8ffe000104a464946', 'hex'), Buffer.alloc(600, 0xaa)]));
+    ep.visuals = { ...(ep.visuals || {}), hook: { kind: 'image', localPath: './media/scene-hook.jpg', crop: { x: 40, y: 60, zoom: 1.2, motion: 'ken-burns' } } };
+
+    const baseContent = {
+      id: 'BASE-ID',
+      name: 'base-template',
+      duration: 5000000,
+      fps: 30,
+      canvas_config: { width: 1080, height: 1920, ratio: '9:16' },
+      materials: {
+        videos: [{ id: 'V1', type: 'photo', path: imgFile, material_name: 'img.jpg', width: 1080, height: 1920, duration: 5000000 }],
+        audios: [{ id: 'A1', type: 'audio', path: '', material_name: 'a.wav', duration: 3000000 }],
+        texts: [{ id: 'T1', type: 'text', content: JSON.stringify({ text: 'Mẫu', styles: [{ range: [0, 3], size: 14 }] }) }],
+      },
+      tracks: [
+        { id: 'TRV', type: 'video', name: 'video', segments: [{ id: 'SV1', material_id: 'V1', extra_material_refs: [], target_timerange: { start: 0, duration: 5000000 }, source_timerange: { start: 0, duration: 5000000 }, render_index: 0 }] },
+        { id: 'TRA', type: 'audio', name: 'audio', segments: [{ id: 'SA1', material_id: 'A1', extra_material_refs: [], target_timerange: { start: 0, duration: 3000000 }, source_timerange: { start: 0, duration: 3000000 }, render_index: 1 }] },
+        { id: 'TRT', type: 'text', name: 'text', segments: [{ id: 'ST1', material_id: 'T1', extra_material_refs: [], target_timerange: { start: 0, duration: 3000000 }, source_timerange: { start: 0, duration: 3000000 }, render_index: 2 }] },
+      ],
+    };
+    fs.writeFileSync(path.join(baseDraftDir, 'draft_content.json'), JSON.stringify(baseContent));
+
+    const draftRes = exportToCapCut({
+      sourceType: 'book',
+      baseDir: tmpDir,
+      book,
+      episode: ep,
+      mode: 'multitrack',
+      draftName: 'test-export-01',
+      baseDraft: 'base-template',
+      draftsDir: ccRoot,
+      force: true,
+    });
+    assert.equal(draftRes.ok, true);
+    assert.equal(draftRes.validation.ok, true);
+    assert.ok(draftRes.stats.videoSegments >= 1);
+    assert.ok(draftRes.stats.textSegments >= 3);
+    assert.ok(fs.existsSync(path.join(draftRes.draftDir, 'draft_content.json')));
+    assert.ok(fs.existsSync(draftRes.srtPath));
+  } finally {
+    fs.rmSync(ccRoot, { recursive: true, force: true });
+  }
+});
+
+test('12. Hybrid Editorial Director & 5 khuôn Infographic động + Storyboard trọn ý', () => {
+  assert.equal(HYBRID_ARCHETYPES_META.length, 6);
+  const beats = splitMeaningfulBeats(
+    'Viết năm 1915 bởi Phan Kế Bính. Từ cưới hỏi, giỗ chạp, hội làng đến ăn trầu, uống rượu. Ở cuối mỗi mục cụ đều viết phần Xét ra — khen thẳng cái đẹp cần giữ, chê thẳng hủ tục rườm rà cần bỏ. Đọc sau hơn 100 năm vẫn trúng phóc chuyện hôm nay.',
+  );
+  assert.equal(beats.length, 4);
+
+  const book = getBookDetail('viet-nam-phong-tuc', tmpDir);
+  const ep = {
+    id: 'ep-hybrid-unit',
+    number: 9,
+    title: 'Thử nghiệm Hybrid',
+    durationS: 40,
+    template: '011',
+    hook: 'Vì sao cuốn sách 100 năm tuổi này vẫn đáng đọc?',
+    script:
+      'Từ cưới hỏi, giỗ chạp, hội làng đến ăn trầu, uống rượu. Ở cuối mỗi mục cụ đều viết phần Xét ra — khen thẳng cái đẹp cần giữ, chê thẳng hủ tục rườm rà cần bỏ. Đọc sau hơn 100 năm vẫn trúng phóc chuyện hôm nay.',
+    quoteCard: 'Hiểu nếp xưa để giữ điều hay, bỏ điều dở.',
+    cta: 'Lưu lại để tìm đọc! Bạn thích tập tục nào nhất?',
+  };
+
+  const plan = buildHybridEpisodePlan({ baseDir: tmpDir, book, episode: ep });
+  const kinds = new Set(Object.values(plan.visuals).map((v) => v.kind));
+  assert.ok(kinds.has('split-compare'), 'Phải tự nhận diện câu đối lập -> split-compare');
+  assert.ok(kinds.has('collage-reveal'), 'Phải tự nhận diện câu liệt kê -> collage-reveal');
+  assert.ok(kinds.has('timeline-bridge'), 'Phải tự nhận diện mốc 100 năm -> timeline-bridge');
+  assert.ok(kinds.has('book-highlight'), 'Quote phải dùng book-highlight');
+  assert.ok(kinds.has('book-anchor-cta'), 'CTA phải dùng book-anchor-cta');
+
+  const { sceneDir } = generateEpisodeSceneFiles({
+    baseDir: tmpDir,
+    book,
+    episode: { ...ep, storyboard: plan.storyboard, visuals: plan.visuals },
+  });
+  const html = fs.readFileSync(path.join(sceneDir, 'index.html'), 'utf8');
+  assert.ok(html.includes('split-compare'));
+  assert.ok(html.includes('collage-reveal'));
+  assert.ok(html.includes('timeline-bridge'));
+  assert.ok(html.includes('book-highlight'));
+  assert.ok(html.includes('book-anchor-cta'));
 });

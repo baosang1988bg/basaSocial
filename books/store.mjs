@@ -144,6 +144,8 @@ function mergeBookRecord(analyzedBook, trackerEntry, baseDir) {
       layoutMode: ep.layoutMode || 'visual-focus',
       visualStyle: ep.visualStyle || 'ink-watercolor',
       visuals: ep.visuals && typeof ep.visuals === 'object' ? ep.visuals : {},
+      timelineOverrides: ep.timelineOverrides && typeof ep.timelineOverrides === 'object' ? ep.timelineOverrides : null,
+      captionLayout: ep.captionLayout && typeof ep.captionLayout === 'object' ? ep.captionLayout : null,
       hasScene: fs.existsSync(path.join(rDir, 'scene', 'index.html')),
       hasAudioPreview: fs.existsSync(path.join(rDir, 'preview-audio.wav')),
       hasMp4: fs.existsSync(path.join(rDir, 'out.mp4')),
@@ -420,6 +422,9 @@ export function addEpisode(bookId, epInput = {}, baseDir = getBooksDir()) {
     layoutMode: epInput.layoutMode || 'visual-focus',
     visualStyle: epInput.visualStyle || 'ink-watercolor',
     visuals: epInput.visuals && typeof epInput.visuals === 'object' ? epInput.visuals : {},
+    storyboard: Array.isArray(epInput.storyboard) ? epInput.storyboard : null,
+    timelineOverrides: epInput.timelineOverrides && typeof epInput.timelineOverrides === 'object' ? epInput.timelineOverrides : null,
+    captionLayout: epInput.captionLayout && typeof epInput.captionLayout === 'object' ? epInput.captionLayout : null,
     hook: String(epInput.hook || '').trim(),
     script: String(epInput.script || '').trim(),
     quoteCard: String(epInput.quoteCard || '').trim(),
@@ -470,11 +475,62 @@ export function updateEpisode(bookId, epId, patch = {}, baseDir = getBooksDir())
   const ep = { ...entry.episodes[idx] };
   const prevStatus = ep.status;
 
+  const prevHook = ep.hook;
+  const prevQuote = ep.quoteCard;
+  const prevCta = ep.cta;
   for (const field of ['title', 'hook', 'script', 'quoteCard', 'cta', 'template', 'voice', 'music', 'visualCombo', 'layoutMode', 'visualStyle', 'lumreelsJobId', 'exportPath']) {
     if (typeof patch[field] === 'string') ep[field] = patch[field];
   }
+  if ('storyboard' in patch) {
+    ep.storyboard = Array.isArray(patch.storyboard) ? patch.storyboard : null;
+  } else if (Array.isArray(ep.storyboard) && ep.storyboard.length) {
+    // Đồng bộ 2 chiều: khi người dùng sửa Hook / Quote / CTA trên Web UI thì tự cập nhật beat tương ứng trong storyboard
+    ep.storyboard = ep.storyboard.map((b) => {
+      if (b.slot === 'hook' && typeof patch.hook === 'string' && patch.hook !== prevHook) {
+        const { say, ...rest } = b;
+        return { ...rest, text: patch.hook };
+      }
+      if (b.slot === 'quote' && typeof patch.quoteCard === 'string' && patch.quoteCard !== prevQuote) {
+        const { say, ...rest } = b;
+        const nextVisual =
+          rest.visual?.kind === 'book-highlight'
+            ? { ...rest.visual, payload: { ...(rest.visual.payload || {}), quote: patch.quoteCard, highlights: [] } }
+            : rest.visual;
+        return { ...rest, text: patch.quoteCard, visual: nextVisual };
+      }
+      if (b.slot === 'cta' && typeof patch.cta === 'string' && patch.cta !== prevCta) {
+        const { say, ...rest } = b;
+        return { ...rest, text: patch.cta };
+      }
+      return b;
+    });
+    if (typeof patch.quoteCard === 'string' && patch.quoteCard !== prevQuote && ep.visuals?.quote?.kind === 'book-highlight') {
+      ep.visuals = {
+        ...ep.visuals,
+        quote: {
+          ...ep.visuals.quote,
+          payload: { ...(ep.visuals.quote.payload || {}), quote: patch.quoteCard, highlights: [] },
+        },
+      };
+    }
+  }
   if (patch.visuals && typeof patch.visuals === 'object') {
-    ep.visuals = { ...(ep.visuals || {}), ...patch.visuals };
+    const mergedVisuals = { ...(ep.visuals || {}) };
+    for (const [slotKey, val] of Object.entries(patch.visuals)) {
+      if (val === null) {
+        delete mergedVisuals[slotKey];
+      } else if (val && typeof val === 'object') {
+        const prevSlot = mergedVisuals[slotKey] && typeof mergedVisuals[slotKey] === 'object' ? mergedVisuals[slotKey] : {};
+        mergedVisuals[slotKey] = val.kind ? { ...val, crop: val.crop ?? prevSlot.crop } : { ...prevSlot, ...val };
+      }
+    }
+    ep.visuals = mergedVisuals;
+  }
+  if ('timelineOverrides' in patch) {
+    ep.timelineOverrides = patch.timelineOverrides && typeof patch.timelineOverrides === 'object' ? patch.timelineOverrides : null;
+  }
+  if ('captionLayout' in patch) {
+    ep.captionLayout = patch.captionLayout && typeof patch.captionLayout === 'object' ? patch.captionLayout : null;
   }
   if (patch.formula && VIDEO_FORMULAS[patch.formula]) ep.formula = patch.formula;
   if (Number.isFinite(patch.durationS) && patch.durationS >= 10 && patch.durationS <= 300) {

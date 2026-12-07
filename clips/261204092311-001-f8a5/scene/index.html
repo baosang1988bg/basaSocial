@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<style>
+  html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#05060A; }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden; background:#05060A; }
+  #space { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+  #sv { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+  #sub {
+    position:absolute; left:64px; right:64px; top:1490px;
+    text-align:center; font-family:'Montserrat', sans-serif; font-weight:800;
+    font-size:62px; line-height:1.22; color:#FFFFFF;
+    text-shadow:0 6px 24px rgba(0,0,0,0.85);
+  }
+  #sub .ghost { color:rgba(255,255,255,0.28); }
+  #sub .hi { color:#F5A93B; }
+  #sub .ice { color:#6BD4FF; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="22" data-fps="30" data-width="1080" data-height="1920">
+  <canvas id="space" width="1080" height="1920"></canvas>
+  <svg id="sv" viewBox="0 0 1080 1920"></svg>
+  <div id="sub"></div>
+</div>
+<script>
+(function(){
+const { prog, ease, lerp, clamp, rng } = VideoScene;
+const oc = ease.outCubic, ob = ease.outBack, io = ease.inOutCubic;
+const MON = "'Montserrat', sans-serif", JBM = "'JetBrains Mono', monospace";
+let el = {}, stars = [], ctx;
+
+const CUES = [
+  { t0: 0.0, t1: 3.4, words: [['What',0],['if',0],['the',0],['SUN',1],['vanished',1],['right',0],['now?',0]], times: [0.0,0.25,0.5,0.75,1.2,1.8,2.2] },
+  { t0: 3.5, t1: 8.1, words: [['For',0],['8',1],['minutes,',1],['nothing',0],['changes.',0],['Light',0],['is',0],['still',0],['traveling.',0]], times: [3.5,3.85,4.15,4.65,5.15,5.7,6.0,6.25,6.65] },
+  { t0: 8.2, t1: 12.9, words: [['Then',0],['the',0],['sky',0],['turns',0],['PITCH',1],['BLACK.',1],['Earth',0],['flies',1],['off',0],['orbit!',1]], times: [8.2,8.5,8.75,9.05,9.4,9.85,10.5,10.9,11.25,11.6] },
+  { t0: 13.0, t1: 17.7, words: [['Within',0],['a',0],['year,',0],['global',0],['temp',0],['plunges',2],['to',0],['-70°C.',2]], times: [13.0,13.35,13.6,14.1,14.55,14.95,15.5,15.85] },
+  { t0: 17.8, t1: 22.0, words: [['Could',0],['humanity',1],['survive',1],['underground?',2]], times: [17.8,18.2,18.75,19.35] },
+];
+
+function initStars() {
+  const r = rng(101);
+  stars = Array.from({ length: 170 }, () => ({
+    x: r() * 1080, y: r() * 1920, s: 1 + r() * 2.6, a: 0.25 + r() * 0.7, ph: r() * 6.28
+  }));
+}
+
+function drawSpace(t) {
+  const W = 1080, H = 1920;
+  // Nền vũ trụ sâu tối dần khi Mặt Trời tắt ở giây 8.2
+  const dark = oc(prog(t, 7.8, 1.0));
+  const bg = ctx.createRadialGradient(540, 820, 80, 540, 820, 1100);
+  bg.addColorStop(0, dark < 0.5 ? '#201828' : '#0E1528');
+  bg.addColorStop(1, '#05060A');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Sao trôi nhẹ ra ngoài
+  for (const st of stars) {
+    const dx = st.x - 540, dy = st.y - 820;
+    const drift = 1 + t * 0.006;
+    const x = 540 + dx * drift, y = 820 + dy * drift;
+    if (x < 0 || x > W || y < 0 || y > H) continue;
+    ctx.fillStyle = `rgba(255,255,255,${(st.a * (0.7 + 0.3 * Math.sin(t * 2.5 + st.ph))).toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(x, y, st.s, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Mặt Trời bùng sáng (0–8s) → tắt phụt thành vòng bóng tối (8–22s)
+  const cx = 540, cy = 830;
+  const sunScale = lerp(1.0, 1.32, t / 22);
+  const R = 245 * sunScale;
+
+  if (dark < 0.99) {
+    const alive = 1 - dark;
+    // Hào quang nóng
+    const glow = ctx.createRadialGradient(cx, cy, R * 0.5, cx, cy, R * 2.1);
+    glow.addColorStop(0, `rgba(255,244,220,${(0.95 * alive).toFixed(2)})`);
+    glow.addColorStop(0.4, `rgba(245,196,106,${(0.72 * alive).toFixed(2)})`);
+    glow.addColorStop(0.68, `rgba(224,137,58,${(0.32 * alive).toFixed(2)})`);
+    glow.addColorStop(1, 'rgba(138,58,26,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(cx, cy, R * 2.1, 0, Math.PI * 2); ctx.fill();
+
+    // Dải sợi plasma xoay quanh vành nhật hoa
+    ctx.save();
+    ctx.translate(cx, cy);
+    for (let k = 0; k < 28; k++) {
+      const ang = (k / 28) * Math.PI * 2 + t * 0.35;
+      const len = R * (1.08 + 0.14 * Math.sin(k * 3.1 + t * 2.4));
+      ctx.strokeStyle = `rgba(255,214,128,${(0.36 * alive).toFixed(2)})`;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, 0, len, ang, ang + 0.32);
+      ctx.stroke();
+    }
+    // Lõi Mặt Trời rực rỡ
+    const core = ctx.createRadialGradient(-R * 0.25, -R * 0.2, 20, 0, 0, R);
+    core.addColorStop(0, `rgba(255,252,238,${alive.toFixed(2)})`);
+    core.addColorStop(0.65, `rgba(245,176,74,${alive.toFixed(2)})`);
+    core.addColorStop(1, `rgba(206,92,28,${alive.toFixed(2)})`);
+    ctx.fillStyle = core;
+    ctx.beginPath(); ctx.arc(0, 0, R * (1 - dark * 0.35), 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // Vòng đen vũ trụ + ánh băng sau khi Mặt Trời biến mất (t >= 7.8s)
+  if (dark > 0.05) {
+    const voidG = ctx.createRadialGradient(cx, cy, R * 0.88, cx, cy, R * 1.45);
+    voidG.addColorStop(0, `rgba(107,212,255,${(0.45 * dark).toFixed(2)})`);
+    voidG.addColorStop(0.5, `rgba(40,95,160,${(0.22 * dark).toFixed(2)})`);
+    voidG.addColorStop(1, 'rgba(5,6,10,0)');
+    ctx.fillStyle = voidG;
+    ctx.beginPath(); ctx.arc(cx, cy, R * 1.45, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#020306';
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.92, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = `rgba(140,220,255,${(0.75 * dark).toFixed(2)})`;
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.93, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  // Chớp lóe khoảnh khắc tắt ánh sáng (8.1s)
+  const fl = Math.max(0, 1 - Math.abs(t - 8.15) * 4.5);
+  if (fl > 0) {
+    ctx.fillStyle = `rgba(255,244,220,${(fl * 0.55).toFixed(2)})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+}
+
+function buildOverlay() {
+  return `
+  <!-- Nhãn kênh góc trái + EP. 01 góc phải -->
+  <g id="hdr">
+    <circle cx="96" cy="176" r="24" fill="none" stroke="#F5A93B" stroke-width="5"/>
+    <ellipse cx="96" cy="176" rx="44" ry="13" fill="none" stroke="#F5A93B" stroke-width="4" transform="rotate(-18 96 176)"/>
+    <text x="156" y="192" font-family="${MON}" font-weight="800" font-size="44" fill="#FFFFFF">WHAT IF<tspan fill="#F5A93B">?</tspan></text>
+    <rect x="836" y="146" width="180" height="58" rx="29" fill="rgba(11,11,15,0.75)" stroke="#C9823A" stroke-width="3"/>
+    <text x="926" y="187" text-anchor="middle" font-family="${JBM}" font-weight="700" font-size="30" fill="#FFFFFF">EP. 01</text>
+  </g>
+
+  <!-- Đường bay Trái Đất văng khỏi quỹ đạo (t >= 9.5s) -->
+  <g id="earthGroup">
+    <path id="orbitLine" d="M220 1160 Q540 1080 910 1290" fill="none" stroke="#6BD4FF" stroke-width="6" stroke-dasharray="14 12" opacity=".75"/>
+    <g id="earth">
+      <circle cx="0" cy="0" r="56" fill="#2E7BC8" stroke="#9EE4FF" stroke-width="4"/>
+      <path d="M-26 -20 Q-4 -38 22 -14 Q14 14 -18 18 Z" fill="#3E9E6E"/>
+      <path d="M10 14 Q32 8 38 28 Q16 40 2 28 Z" fill="#3E9E6E"/>
+      <circle id="iceCoat" cx="0" cy="0" r="56" fill="#D8F3FF" opacity="0"/>
+      <text x="0" y="96" text-anchor="middle" font-family="${JBM}" font-weight="700" font-size="28" fill="#9EE4FF">30 km/s</text>
+    </g>
+  </g>
+
+  <!-- Phi hành gia hoạt hình vector -->
+  <g id="astro">
+    <circle id="frostHalo" cx="0" cy="0" r="118" fill="rgba(107,212,255,0.22)" opacity="0"/>
+    <!-- Dây an toàn -->
+    <path d="M-54 32 Q-130 96 -170 40" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="4" stroke-dasharray="8 6"/>
+    <!-- Ba lô -->
+    <rect x="-56" y="-22" width="32" height="72" rx="10" fill="#D8CFC2" stroke="#3A2D24" stroke-width="5"/>
+    <!-- Thân + chân -->
+    <rect x="-38" y="-12" width="76" height="84" rx="22" fill="#F3EDE4" stroke="#3A2D24" stroke-width="5"/>
+    <rect x="-32" y="64" width="26" height="44" rx="12" fill="#F3EDE4" stroke="#3A2D24" stroke-width="5"/>
+    <rect x="6" y="64" width="26" height="44" rx="12" fill="#F3EDE4" stroke="#3A2D24" stroke-width="5"/>
+    <!-- Bảng điều khiển ngực -->
+    <rect x="-22" y="10" width="44" height="28" rx="6" fill="#2A3142"/>
+    <circle cx="-8" cy="24" r="6" fill="#FF4B3E"/><circle cx="10" cy="24" r="6" fill="#4FA8E0"/>
+    <!-- Mũ bảo hộ & kính cam phản chiếu -->
+    <circle cx="0" cy="-54" r="52" fill="#F3EDE4" stroke="#3A2D24" stroke-width="5"/>
+    <ellipse cx="4" cy="-54" rx="34" ry="28" fill="#E67E22" stroke="#3A2D24" stroke-width="4"/>
+    <ellipse cx="-8" cy="-64" rx="13" ry="7" fill="#FFF3D6" opacity=".75" transform="rotate(-22 -8 -64)"/>
+  </g>
+
+  <!-- Thẻ đồng hồ đại lượng (YOU / LIGHT / SPEED / TEMP) -->
+  <g id="card">
+    <rect x="0" y="0" width="340" height="176" rx="14" fill="rgba(11,11,15,0.88)" stroke="#C9823A" stroke-width="3"/>
+    <circle cx="312" cy="28" r="9" fill="#FF3B30"/>
+    <text x="26" y="46" font-family="${MON}" font-weight="800" font-size="30" fill="#FFFFFF">YOU · EARTH</text>
+    <text id="cardLbl" x="26" y="94" font-family="${JBM}" font-weight="700" font-size="28" fill="#9AA4B8">SUNLIGHT</text>
+    <text id="cardVal" x="26" y="152" font-family="${JBM}" font-weight="700" font-size="52" fill="#FFFFFF">08:20</text>
+  </g>`;
+}
+
+VideoScene.define({
+  duration: 22, fps: 30, width: 1080, height: 1920,
+  setup() {
+    ctx = document.getElementById('space').getContext('2d');
+    initStars();
+    document.getElementById('sv').innerHTML = buildOverlay();
+    for (const id of ['astro','frostHalo','card','cardLbl','cardVal','earthGroup','earth','iceCoat','sub'])
+      el[id] = document.getElementById(id);
+  },
+  render(t) {
+    drawSpace(t);
+
+    // Phi hành gia trôi chậm từ góc phải vào gần tâm
+    const ax = lerp(840, 740, io(t / 22)), ay = lerp(470, 560, io(t / 22)) + Math.sin(t * 2.1) * 14;
+    const arot = lerp(-6, 16, t / 22) + Math.sin(t * 1.5) * 4;
+    el.astro.setAttribute('transform', `translate(${ax.toFixed(1)}, ${ay.toFixed(1)}) rotate(${arot.toFixed(1)})`);
+    el.frostHalo.style.opacity = oc(prog(t, 13.0, 2.0));
+
+    // Thẻ đại lượng trượt vào lúc 0.4s và đếm liên tục
+    const kc = ob(prog(t, 0.4, 0.3));
+    el.card.style.display = kc > 0 ? 'inline' : 'none';
+    el.card.setAttribute('transform', `translate(${lerp(90, 96, kc).toFixed(1)}, ${lerp(280, 320, kc).toFixed(1)}) scale(${kc.toFixed(3)})`);
+
+    if (t < 8.4) {
+      const sec = Math.max(0, Math.round(lerp(500, 0, clamp((t - 3.5) / 4.7, 0, 1))));
+      const m = String(Math.floor(sec / 60)).padStart(2, '0'), s = String(sec % 60).padStart(2, '0');
+      el.cardLbl.textContent = 'SUNLIGHT LEFT';
+      el.cardVal.textContent = `${m}:${s}`;
+      el.cardVal.setAttribute('fill', sec < 120 ? '#FF6A4D' : '#F5C46A');
+    } else if (t < 13.0) {
+      el.cardLbl.textContent = 'DRIFT SPEED';
+      el.cardVal.textContent = '30 km/s';
+      el.cardVal.setAttribute('fill', '#FF6A4D');
+    } else {
+      const temp = Math.round(lerp(15, -70, oc(prog(t, 13.0, 4.5))));
+      el.cardLbl.textContent = 'SURFACE TEMP';
+      el.cardVal.textContent = `${temp > 0 ? '+' : ''}${temp}°C`;
+      el.cardVal.setAttribute('fill', temp <= 0 ? '#6BD4FF' : '#F5C46A');
+    }
+
+    // Trái Đất văng khỏi quỹ đạo & đóng băng từ 9.0s
+    const ke = prog(t, 9.0, 0.5);
+    el.earthGroup.style.display = ke > 0 ? 'inline' : 'none';
+    if (ke > 0) {
+      const fly = oc(prog(t, 9.2, 6.5));
+      el.earth.setAttribute('transform', `translate(${lerp(240, 820, fly).toFixed(1)}, ${lerp(1170, 1265, fly).toFixed(1)})`);
+      el.iceCoat.style.opacity = (0.78 * oc(prog(t, 13.2, 3.8))).toFixed(2);
+    }
+
+    // Phụ đề karaoke từng từ
+    const cue = CUES.find((c) => t >= c.t0 && t < c.t1);
+    if (!cue) { el.sub.innerHTML = ''; return; }
+    el.sub.innerHTML = cue.words.map(([w, kind], i) => {
+      const lit = t >= cue.times[i];
+      const cls = !lit ? 'ghost' : kind === 1 ? 'hi' : kind === 2 ? 'ice' : '';
+      return `<span class="${cls}">${w}</span>`;
+    }).join(' ');
+    const fadeOut = 1 - prog(t, cue.t1 - 0.18, 0.18);
+    el.sub.style.opacity = fadeOut.toFixed(2);
+  },
+});
+})();
+</script>
+</body>
+</html>

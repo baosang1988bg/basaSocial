@@ -8,9 +8,14 @@ import { BUILTIN_SKETCHES, BUILTIN_SKETCH_MAP, pickBuiltInSketch, renderBuiltInS
 
 export const VISUAL_COMBOS = [
   {
-    id: 'auto-smart',
-    name: '⭐ Tự phối thông minh (Khuyên dùng)',
+    id: 'editorial-hybrid',
+    name: '⭐ Hybrid Giấy Cắt Dán (Khuyên dùng)',
     recommended: true,
+    desc: 'Kết hợp Tranh minh hoạ Editorial + 5 khuôn Infographic động (So sánh 2 vế, Polaroid, Timeline, Trang sách dạ quang, Bìa 3D) khớp 100% lời thoại.',
+  },
+  {
+    id: 'auto-smart',
+    name: '📚 Tự phối Tư liệu & Phác thảo',
     desc: 'Sử/Phong tục/Cổ tích dùng Tranh cổ Wikimedia + Phác thảo mực; Xử thế/Binh pháp/Kinh điển dùng Vector vẽ tay tự chạy nét.',
   },
   {
@@ -260,6 +265,44 @@ export async function saveSceneVisualAsset({
   const mediaDir = sceneMediaDir(baseDir, bookId, epId);
   fs.mkdirSync(mediaDir, { recursive: true });
   const slotSafe = safeSlotName(slot);
+
+  // 0. Hybrid Editorial Motion Archetypes (không cần tải URL ngoài, render trực tiếp HTML/SVG/GSAP trên LumReels)
+  const HYBRID_KINDS = new Set([
+    'split-compare',
+    'collage-reveal',
+    'timeline-bridge',
+    'book-highlight',
+    'book-anchor-cta',
+  ]);
+  if (HYBRID_KINDS.has(asset.kind)) {
+    return {
+      kind: asset.kind,
+      source: asset.source || 'editorial-hybrid',
+      badgeLabel: asset.badgeLabel || undefined,
+      caption: asset.caption || asset.title || asset.kind,
+      payload: asset.payload && typeof asset.payload === 'object' ? asset.payload : {},
+      motion: 'editorial',
+    };
+  }
+
+  // 0.5. Chọn lại ảnh đã có sẵn trong scene/media/ (dùng cho story-illustration hoặc image)
+  if ((asset.kind === 'story-illustration' || asset.kind === 'image') && asset.localPath && !asset.dataUrl && !asset.fullUrl && !asset.url && !asset.thumbUrl) {
+    const rel = String(asset.localPath).replace(/^\.\//, '');
+    const full = path.join(path.dirname(mediaDir), rel);
+    if (!fs.existsSync(full)) throw new Error(`Không tìm thấy file ảnh cục bộ: ${asset.localPath}`);
+    return {
+      kind: asset.kind === 'story-illustration' ? 'story-illustration' : 'image',
+      source: asset.source || 'ai-hybrid',
+      localPath: `./${rel}`,
+      caption: asset.caption || asset.title || 'Tranh minh hoạ Editorial',
+      paperFilter: asset.paperFilter !== false,
+      showSource: Boolean(asset.showSource),
+      callout: asset.callout || '',
+      crop: asset.crop || { x: 50, y: 50, zoom: 1.02, motion: asset.motion || 'ken-burns' },
+      ...(asset.focusEnd ? { focusEnd: asset.focusEnd } : {}),
+      motion: asset.motion || 'ken-burns',
+    };
+  }
 
   // 1. Built-in offline SVG sketch
   if (asset.kind === 'builtin-sketch' || asset.source === 'builtin') {

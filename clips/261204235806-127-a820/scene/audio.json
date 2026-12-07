@@ -1,0 +1,25 @@
+{
+  "music": { "style": "playful", "gain": -9, "seed": 127 },
+  "sfx": [
+    { "t": 0.08, "name": "paper", "gain": -6 },
+    { "t": 0.90, "name": "thud", "gain": -7 },
+    { "t": 1.90, "name": "pop", "gain": -7 },
+    { "t": 2.05, "name": "typing", "gain": -12 },
+    { "t": 2.85, "name": "thud", "gain": -4 },
+    { "t": 3.65, "name": "thud", "gain": -4 },
+    { "t": 4.65, "name": "typing", "gain": -12 },
+    { "t": 5.75, "name": "sparkle", "gain": -7 },
+    { "t": 6.15, "name": "ding", "gain": -6 },
+    { "t": 8.00, "name": "typing", "gain": -12 },
+    { "t": 8.35, "name": "coin", "gain": -5 },
+    { "t": 8.95, "name": "coin", "gain": -5 },
+    { "t": 9.55, "name": "coin", "gain": -5 },
+    { "t": 10.15, "name": "coin", "gain": -4 },
+    { "t": 10.65, "name": "ding", "gain": -4 },
+    { "t": 11.40, "name": "stamp", "gain": -2 },
+    { "t": 11.62, "name": "sparkle", "gain": -6 },
+    { "t": 12.60, "name": "pop", "gain": -7 },
+    { "t": 13.55, "name": "success", "gain": -7 }
+  ],
+  "voice": null
+}

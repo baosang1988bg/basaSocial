@@ -1,0 +1,18 @@
+# Vì sao người càng có uy càng nói ít?
+Sách: Thuật Xử Thế Của Người Xưa — Ngô Nguyên Phi
+Trụ cột: Xử thế, Binh pháp & Triết lý | Công thức: B | Mẫu LumReels: 011 | Giọng VieNeu: Hải Đăng | Thời lượng: 40s
+
+## HOOK (0–3s)
+Có bao giờ bạn thấy người nói nhiều nhất trong phòng họp lại không phải người có tiếng nói nặng nhất?
+
+## NỘI DUNG CHÍNH
+Một bài học rất sắc trong Thuật Xử Thế Của Người Xưa là: nói quá nhiều lúc cảm xúc dâng cao chỉ khiến bạn lộ sơ hở và tự hạ giá trị lời nói của mình. Người bản lĩnh thường nghe hết, suy nghĩ 3 giây rồi chỉ nói đúng 1–2 câu trúng trọng tâm. Sự điềm tĩnh và tiết chế lời nói tự nó tạo ra uy tín mạnh hơn mọi màn tranh luận dài dòng.
+
+## QUOTE CARD / ĐIỂM NHẤN
+Nói ít đi một nửa, nhưng đúng trọng tâm — sức nặng lời nói tăng gấp đôi.
+
+## ĐOẠN KẾT & CTA
+Lưu lại để thử áp dụng ngay trong cuộc họp tuần này nhé!
+
+## LỆNH LUMREELS GỢI Ý
+node lumreels/cli.mjs make --template 011 --content books/exports/thuat-xu-the-cua-nguoi-xua-ep01.txt --duration 40 --mode manual --music auto --voice none --json

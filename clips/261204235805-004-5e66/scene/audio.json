@@ -1,0 +1,27 @@
+{
+  "music": { "style": "tense", "gain": -9, "seed": 404 },
+  "sfx": [
+    { "t": 0.05, "name": "typing", "gain": -11 },
+    { "t": 0.6, "name": "typing", "gain": -12 },
+    { "t": 5.2, "name": "click", "gain": -8 },
+    { "t": 5.4, "name": "typing", "gain": -12 },
+    { "t": 9.1, "name": "whoosh", "gain": -11 },
+    { "t": 9.3, "name": "typing", "gain": -12 },
+    { "t": 12.9, "name": "whoosh", "gain": -11 },
+    { "t": 13.1, "name": "typing", "gain": -12 },
+    { "t": 16.1, "name": "riser", "gain": -9 },
+    { "t": 16.5, "name": "impact", "gain": -3 },
+    { "t": 16.6, "name": "stamp", "gain": -4 },
+    { "t": 17.3, "name": "typing", "gain": -12 }
+  ],
+  "voice": {
+    "speaker": "bm_george",
+    "lines": [
+      { "t": 1.4, "text": "1872. A ghost ship drifting with torn sails." },
+      { "t": 5.2, "text": "Cabin lamps burning, dinner still warm." },
+      { "t": 9.1, "text": "Six months of cargo left completely untouched." },
+      { "t": 12.9, "text": "Only one lifeboat was cut loose." },
+      { "t": 16.8, "text": "All ten vanished. What do you think happened?" }
+    ]
+  }
+}

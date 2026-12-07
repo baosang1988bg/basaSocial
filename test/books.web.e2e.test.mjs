@@ -285,3 +285,100 @@ test('6. Multi-Combo Option Select, Storyboard, hiệu ứng tự vẽ nét SVG,
   assert.deepEqual(browser.pageErrors, []);
   assert.deepEqual(browser.consoleErrors, []);
 });
+
+test('7. E2E Nâng cấp: Timeline Dock, Sửa trực tiếp 9:16, Workspace Kênh & BASA3D, và Modal Xuất CapCut', async () => {
+  await browser.goto(base);
+  await browser.waitFor(() => document.querySelectorAll('#tlTrackScenes .tl-block').length >= 4, {
+    label: 'Timeline Dock hiển thị đầy đủ block cảnh',
+  });
+  await browser.waitFor(() => document.querySelectorAll('#tlTrackVoice .tl-voice-block').length >= 4, {
+    label: 'Timeline Dock hiển thị đầy đủ block lời đọc',
+  });
+
+  // 1. Bấm Tự giãn chống chồng câu trên Timeline Dock
+  await browser.click('#btnTlAutoFit');
+  await browser.waitFor(() => (document.querySelector('#toast')?.textContent || '').includes('Timeline'), {
+    label: 'Toast xác nhận đã tự giãn Timeline',
+  });
+
+  // 2. Bật chế độ Sửa trực tiếp trên khung Preview 9:16 -> sửa chữ inline
+  await browser.click('#btnDirectEditToggle');
+  await browser.waitFor(() => !document.querySelector('#directEditOverlay').classList.contains('hidden'), {
+    label: 'Hiện lớp Sửa trực tiếp trên khung 9:16',
+  });
+  await browser.click('#deCaptionZone');
+  await browser.waitFor(() => !document.querySelector('#deInlineEditor').classList.contains('hidden'), {
+    label: 'Mở khung nhập text inline trên 9:16',
+  });
+  await browser.fill('#deInlineInput', 'Miếng trầu mở đầu câu chuyện nghìn năm!');
+  await browser.click('#btnDeSaveText');
+  await browser.waitFor(() => document.querySelector('#stHook').value.includes('nghìn năm'), {
+    label: 'Chữ sửa trực tiếp trên 9:16 đồng bộ ngược vào form Hook',
+  });
+  await browser.click('#btnDirectEditToggle');
+
+  // 3. Mở Modal Xuất CapCut -> xuất chế độ Bundle
+  await browser.click('#btnExportCapCut');
+  await browser.waitFor(() => !document.querySelector('#capcutModal').classList.contains('hidden'), {
+    label: 'Mở Modal Xuất CapCut',
+  });
+  await browser.select('#ccMode', 'bundle');
+  await browser.click('#btnCcRunExport');
+  await browser.waitFor(() => (document.querySelector('#ccResultBox')?.textContent || '').includes('thành công'), {
+    label: 'Xuất CapCut Bundle thành công',
+  });
+  await browser.click('#btnCloseCapCutModal');
+
+  // 4. Chuyển Workspace sang Kênh & BASA3D -> tải danh sách clip thật trong clips/
+  await browser.click('#workspaceSwitcher [data-ws="channels"]');
+  await browser.waitFor(() => document.querySelectorAll('#chClipList [data-clip-id]').length >= 1, {
+    label: 'Workspace Kênh & BASA3D tải được danh sách clip',
+  });
+  await browser.waitFor(() => {
+    const win = document.querySelector('#livePreviewFrame')?.contentWindow;
+    return !!(win && win.__scene && typeof win.__scene.seek === 'function');
+  }, { label: 'Live Preview 9:16 chạy được scene clip BASA3D' });
+
+  // Chuyển về lại Workspace 150 Sách
+  await browser.click('#workspaceSwitcher [data-ws="books"]');
+  await browser.waitFor(() => !document.querySelector('#wsEditorBooks').classList.contains('hidden'), {
+    label: 'Quay lại Workspace 150 Sách mượt mà',
+  });
+
+  assert.deepEqual(browser.pageErrors, []);
+  assert.deepEqual(browser.consoleErrors, []);
+});
+
+test('8. E2E Hybrid Editorial trên Web UI: Tự dựng Hybrid 1 chạm & sửa khuôn So sánh 2 vế trong Modal', async () => {
+  await browser.click('#btnAutoHybrid');
+  await browser.waitFor(
+    () => !document.querySelector('#btnAutoHybrid').disabled && document.querySelector('#stVisualCombo').value === 'editorial-hybrid',
+    { label: 'Bấm Tự dựng Hybrid chuyển sang combo editorial-hybrid' },
+  );
+  await browser.waitFor(
+    () => document.querySelector('#storyboardGrid').textContent.includes('Trang trích dẫn'),
+    { label: 'Storyboard hiển thị thẻ Khuôn Hybrid' },
+  );
+
+  // Mở Modal Đổi hình cho cảnh card-1 -> kiểm tra Tab Khuôn Hybrid đang mở -> sửa tiêu đề & lưu
+  const targetSlot = await browser.evaluate(() => {
+    const btn = document.querySelector('#storyboardGrid .btn-pick-visual[data-pick-slot="card-1"]')
+      || document.querySelector('#storyboardGrid .btn-pick-visual');
+    return btn?.dataset?.pickSlot || 'hook';
+  });
+  await browser.click(`#storyboardGrid .btn-pick-visual[data-pick-slot="${targetSlot}"]`);
+  await browser.waitFor(() => !document.querySelector('#visualModal').classList.contains('hidden'), { label: 'Mở Modal Khuôn Hybrid' });
+  await browser.click('#vpTabs [data-vptab="hybrid"]');
+  await browser.select('#vpHybridKind', 'split-compare');
+  await browser.fill('#hfTitle', 'So Sánh Nếp Xưa Và Nay');
+  await browser.click('#btnApplyHybrid');
+  await browser.waitFor(() => document.querySelector('#visualModal').classList.contains('hidden'), { label: 'Đóng Modal sau khi lưu Khuôn Hybrid' });
+
+  await browser.waitFor(() => {
+    const win = document.querySelector('#livePreviewFrame')?.contentWindow;
+    return Boolean(win?.document?.querySelector('[data-archetype="split-compare"]'));
+  }, { label: 'Live Preview 9:16 hiển thị khuôn split-compare vừa chỉnh' });
+
+  assert.deepEqual(browser.pageErrors, []);
+  assert.deepEqual(browser.consoleErrors, []);
+});

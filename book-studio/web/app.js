@@ -1,9 +1,13 @@
 // Book Studio Web UI — Màn hình Studio Tạo & Preview Video 9:16 trực tiếp (0 dependency).
+import { createTimelineAndDirectEdit } from './timeline-editor.js';
+import { createChannelsAndCapCut } from './channels-capcut.js';
+
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 const state = {
   tab: 'studio',
+  workspace: 'books', // 'books' | 'channels'
   pmode: 'live',
   options: null,
   overview: null,
@@ -18,6 +22,14 @@ const state = {
   selectedEpId: null,
   timeline: null,
   slots: [],
+  mediaFiles: [],
+  hasStoryboard: false,
+  audioMeta: null,
+  // Channels & BASA3D workspace state
+  channels: [],
+  channelClips: [],
+  selectedClipId: null,
+  selectedClip: null,
   activeVisualSlot: null,
   vpTab: 'sketch',
   vpLastItems: [],
@@ -34,6 +46,9 @@ const state = {
   audioDirty: false,
   audioMuted: false,
 };
+
+let timelineUI = null;
+let channelsUI = null;
 
 function esc(s) {
   return String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -114,13 +129,21 @@ function initSSE() {
   es.addEventListener('render', (ev) => {
     try {
       const job = JSON.parse(ev.data);
-      if (job.epId === state.selectedEpId) {
+      if (state.workspace === 'books' && job.epId === state.selectedEpId) {
         applyRenderJobUI(job);
         if (job.state === 'done') {
           showToast('🎬 Render xong MP4! Đã bật sẵn video để bạn xem.');
           refreshStudioSelection({ autoSwitchToMp4: true }).catch(() => {});
         } else if (job.state === 'error') {
           showToast(`❌ Lỗi render: ${job.error}`);
+        }
+      } else if (state.workspace === 'channels' && job.epId === `clip:${state.selectedClipId}`) {
+        applyRenderJobUI(job);
+        if (job.state === 'done') {
+          showToast('🎬 Render xong MP4 clip! Đã bật sẵn video để bạn xem.');
+          channelsUI?.selectClip(state.selectedClipId, { autoSwitchToMp4: true }).catch(() => {});
+        } else if (job.state === 'error') {
+          showToast(`❌ Lỗi render clip: ${job.error}`);
         }
       }
     } catch {}
@@ -376,6 +399,9 @@ function resetAudioStateForEpisode(bookId, ep) {
 }
 
 async function ensurePreviewAudio({ saveFirst = false, force = false } = {}) {
+  if (state.workspace === 'channels') {
+    return channelsUI ? channelsUI.ensureClipAudioPreview({ force }) : false;
+  }
   const book = state.selectedBook;
   if (!book || !state.selectedEpId) return false;
   if (state.audioReady && !state.audioDirty && !force) return true;
@@ -397,6 +423,8 @@ async function ensurePreviewAudio({ saveFirst = false, force = false } = {}) {
     audioEl.load();
     state.audioReady = true;
     state.audioDirty = false;
+    state.audioMeta = { voice: res.voice || [], warnings: res.warnings || [] };
+    timelineUI?.renderTimelineDock();
     $('#audioStatusText').textContent = `🔊 Sẵn sàng tiếng (${res.speaker} · nhạc ${res.music}${res.cached ? ' · cache' : ''})`;
 
     if (res.warnings?.length) {
@@ -460,21 +488,58 @@ function renderStoryboard() {
     cocomaterial: '✏️ Coco SVG',
     'ai-pollinations': '✨ AI Sketch',
     'ai-gemini': '✨ Gemini AI',
+    'ai-hybrid': '🎨 Tranh Hybrid',
+    'editorial-hybrid': '🧩 Hybrid',
     upload: '📁 Tải lên',
     builtin: '✏️ Phác thảo',
   };
+  const kindLabels = {
+    'story-illustration': '🎨 Tranh Editorial',
+    'split-compare': '⚖️ So sánh 2 vế',
+    'collage-reveal': '🗂️ Polaroid',
+    'timeline-bridge': '⏳ Cầu nối thời gian',
+    'book-highlight': '📖 Trang trích dẫn',
+    'book-anchor-cta': '📕 Bìa 3D & CTA',
+  };
+  const mediaUrl = (localPath) => {
+    const file = String(localPath || '').replace(/^\.\/media\//, '');
+    return `/api/books/${encodeURIComponent(book.id)}/episodes/${encodeURIComponent(state.selectedEpId)}/scene/media/${encodeURIComponent(file)}?v=${Date.now()}`;
+  };
+  $('#btnResetStoryboard')?.classList.toggle('hidden', !state.hasStoryboard);
   grid.innerHTML = state.slots
     .map((s) => {
       const v = s.visual;
       let thumb = `<div class="sb-thumb-badge">✏️ Phác thảo tự động</div>`;
-      if (v && v.kind === 'image' && v.localPath) {
-        const file = v.localPath.replace(/^\.\/media\//, '');
-        const imgSrc = `/api/books/${encodeURIComponent(book.id)}/episodes/${encodeURIComponent(state.selectedEpId)}/scene/media/${encodeURIComponent(file)}?v=${Date.now()}`;
-        thumb = `<img src="${imgSrc}" alt="${esc(v.caption || s.label)}" />`;
+      if (v && (v.kind === 'image' || v.kind === 'story-illustration') && v.localPath) {
+        thumb = `<img src="${mediaUrl(v.localPath)}" alt="${esc(v.caption || s.label)}" />`;
+      } else if (v && v.kind === 'split-compare') {
+        const pl = v.payload || {};
+        thumb = `<div class="sb-mini-hybrid">
+          <div class="sb-mini-row sb-mini-good">✓ ${esc(pl.left?.heading || pl.left?.badge || 'Vế giữ')}</div>
+          <div class="sb-mini-row sb-mini-bad">✕ ${esc(pl.right?.heading || pl.right?.badge || 'Vế bỏ')}</div>
+        </div>`;
+      } else if (v && v.kind === 'collage-reveal') {
+        const items = (v.payload?.items || []).slice(0, 4);
+        thumb = `<div class="sb-mini-hybrid"><div class="sb-mini-grid">${items
+          .map((it) => `<div class="sb-mini-cell">${it.localPath ? `<img src="${mediaUrl(it.localPath)}" alt="" />` : esc(it.label || '')}</div>`)
+          .join('')}</div></div>`;
+      } else if (v && v.kind === 'timeline-bridge') {
+        const pl = v.payload || {};
+        thumb = `<div class="sb-mini-hybrid sb-mini-tl">
+          <div>${esc(pl.from?.year || 'Xưa')}</div>
+          <div class="sb-mini-pill">${esc(pl.bridgeLabel || '→')}</div>
+          <div>${esc(pl.to?.year || 'Hôm nay')}</div>
+        </div>`;
+      } else if (v && v.kind === 'book-highlight') {
+        const pl = v.payload || {};
+        thumb = `<div class="sb-mini-hybrid"><div class="sb-mini-hl"><mark>${esc((pl.quote || s.text).slice(0, 48))}</mark></div></div>`;
+      } else if (v && v.kind === 'book-anchor-cta') {
+        const pl = v.payload || {};
+        thumb = `<div class="sb-mini-hybrid"><div class="sb-mini-book">${esc(pl.bookTitle || book.title)}</div></div>`;
       } else if (v && (v.kind === 'svg-sketch' || v.kind === 'builtin-sketch')) {
         thumb = `<div class="sb-thumb-badge">✏️ ${esc(v.caption || v.svgId || 'Nét vẽ tay')}</div>`;
       }
-      const srcTag = v ? (sourceLabels[v.source] || v.source) : '✏️ Mặc định';
+      const srcTag = v ? (kindLabels[v.kind] || sourceLabels[v.source] || v.source) : '✏️ Mặc định';
       return `
       <div class="sb-card" data-sb-slot="${esc(s.slot)}" data-sb-time="${s.t0}">
         <div class="sb-head">
@@ -492,10 +557,10 @@ function renderStoryboard() {
     .join('');
 }
 
-async function generateAndLoadLivePreview({ saveFirst = true } = {}) {
+async function generateAndLoadLivePreview({ saveFirst = true, extraPayload = null, preserveTime = null } = {}) {
   const book = state.selectedBook;
   if (!book || !state.selectedEpId) return;
-  const payload = saveFirst ? readEditorPayload() : {};
+  const payload = { ...(saveFirst ? readEditorPayload() : {}), ...(extraPayload || {}) };
   const res = await api(
     'POST',
     `/api/books/${encodeURIComponent(book.id)}/episodes/${encodeURIComponent(state.selectedEpId)}/scene`,
@@ -503,18 +568,24 @@ async function generateAndLoadLivePreview({ saveFirst = true } = {}) {
   );
   state.timeline = res.timeline;
   state.slots = res.slots || [];
+  state.mediaFiles = res.mediaFiles || state.mediaFiles || [];
+  state.hasStoryboard = Boolean(res.hasStoryboard);
+  state.audioMeta = res.audioMeta || state.audioMeta;
   state.duration = res.timeline.durationS;
-  state.currentTime = 0;
+  const targetT = Number.isFinite(preserveTime) ? Math.min(state.duration - 0.1, Math.max(0, preserveTime)) : 0.9;
+  state.currentTime = targetT;
+  timelineUI?.setCaptionLayoutState(res.captionLayout);
 
   $('#liveScrubber').max = String(state.duration);
-  $('#liveScrubber').value = '0';
-  $('#liveTimeText').textContent = '0.0s';
+  $('#liveScrubber').value = targetT.toFixed(1);
+  $('#liveTimeText').textContent = `${targetT.toFixed(1)}s`;
   renderStoryboard();
+  timelineUI?.renderTimelineDock();
 
   const frame = $('#livePreviewFrame');
   await new Promise((resolve) => {
     frame.onload = () => {
-      seekLiveFrame(0.9);
+      seekLiveFrame(targetT);
       resolve();
     };
     frame.src = res.sceneUrl;
@@ -534,12 +605,14 @@ function seekLiveFrame(t, { syncAudio = true } = {}) {
   state.currentTime = clamped;
   $('#liveScrubber').value = clamped.toFixed(1);
   $('#liveTimeText').textContent = `${clamped.toFixed(1)}s`;
+  timelineUI?.updatePlayhead(clamped);
   try {
     const win = $('#livePreviewFrame').contentWindow;
     if (win && win.__scene && typeof win.__scene.seek === 'function') {
       win.__scene.seek(clamped);
     }
   } catch {}
+  timelineUI?.syncDirectEditStateFromFrame();
   if (syncAudio && state.audioReady) {
     const audioEl = $('#previewAudio');
     if (audioEl && Number.isFinite(audioEl.duration) && Math.abs(audioEl.currentTime - clamped) > 0.12) {
@@ -987,7 +1060,10 @@ function bindEvents() {
 
   // Nút Gen Video MP4 (1 chạm)
   $('#btnGenMp4').addEventListener('click', triggerRenderMp4);
-  $('#btnGenMp4FromEmpty').addEventListener('click', triggerRenderMp4);
+  $('#btnGenMp4FromEmpty').addEventListener('click', () => {
+    if (state.workspace === 'channels') channelsUI?.triggerClipRender();
+    else triggerRenderMp4();
+  });
 
   // Xoá tập hiện tại
   $('#btnDeleteCurrentEp').addEventListener('click', async () => {
@@ -1019,8 +1095,15 @@ function bindEvents() {
   });
   $('#jumpBtns').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-jump]');
-    if (!btn || !state.timeline) return;
+    if (!btn) return;
     stopLivePlayback();
+    if (state.workspace === 'channels' && state.selectedClip?.timeline?.slots?.length) {
+      const slots = state.selectedClip.timeline.slots;
+      const idxMap = { hook: 0, body: Math.min(1, slots.length - 1), quote: Math.max(0, slots.length - 2), cta: slots.length - 1 };
+      seekLiveFrame((slots[idxMap[btn.dataset.jump]]?.t0 || 0) + 0.3);
+      return;
+    }
+    if (!state.timeline) return;
     const map = {
       hook: 0.8,
       body: (state.timeline.cards[0]?.t0 || 5) + 0.5,
@@ -1134,13 +1217,16 @@ function bindEvents() {
     });
   }
 
-  // Nút 1 chạm: Tự ghép minh hoạ cho toàn bộ các cảnh theo Combo đang chọn
-  $('#btnAutoFillVisuals').addEventListener('click', async () => {
+  // Nút 1 chạm: Tự dựng Hybrid cả tập (0 API key — chọn combo editorial-hybrid)
+  const runAutoFillWithCombo = async (comboOverride = null) => {
     if (!state.selectedBook || !state.selectedEpId) return;
-    const btn = $('#btnAutoFillVisuals');
+    if (comboOverride) $('#stVisualCombo').value = comboOverride;
+    const btn = comboOverride === 'editorial-hybrid' ? $('#btnAutoHybrid') : $('#btnAutoFillVisuals');
+    const otherBtn = comboOverride === 'editorial-hybrid' ? $('#btnAutoFillVisuals') : $('#btnAutoHybrid');
     btn.disabled = true;
+    if (otherBtn) otherBtn.disabled = true;
     const orig = btn.textContent;
-    btn.textContent = '⏳ Đang ghép hình...';
+    btn.textContent = '⏳ Đang dựng...';
     try {
       const res = await api(
         'POST',
@@ -1152,19 +1238,373 @@ function bindEvents() {
         },
       );
       state.slots = res.slots || [];
+      state.mediaFiles = res.mediaFiles || state.mediaFiles || [];
+      state.hasStoryboard = Boolean(res.hasStoryboard);
       renderStoryboard();
+      timelineUI?.renderTimelineDock();
       const frame = $('#livePreviewFrame');
       await new Promise((resolve) => {
         frame.onload = () => { seekLiveFrame(0.9); resolve(); };
         frame.src = res.sceneUrl;
       });
-      showToast(`✨ Đã tự ghép minh hoạ cho ${state.slots.length} cảnh theo combo đã chọn!`);
+      showToast(`✨ Đã dựng xong minh hoạ cho ${state.slots.length} cảnh (${$('#stVisualCombo').value})!`);
       await refreshBackground();
     } catch (err) {
       showToast(`❌ ${err.message}`);
     } finally {
       btn.disabled = false;
+      if (otherBtn) otherBtn.disabled = false;
       btn.textContent = orig;
+    }
+  };
+
+  $('#btnAutoFillVisuals').addEventListener('click', () => runAutoFillWithCombo(null));
+  $('#btnAutoHybrid')?.addEventListener('click', () => runAutoFillWithCombo('editorial-hybrid'));
+
+  $('#btnCopyHybridCmd')?.addEventListener('click', async () => {
+    if (!state.selectedBook || !state.selectedEpId) return;
+    const cmd = `Dùng skill book-hybrid-visuals vẽ bộ tranh đồng nhất và dựng Hybrid cho sách "${state.selectedBook.id}" tập "${state.selectedEpId}" (0 API key).`;
+    try {
+      await navigator.clipboard.writeText(cmd);
+      showToast('📋 Đã chép lệnh vẽ tranh chuẩn! Dán vào Antigravity để vẽ bộ tranh đồng nhất 0 key.');
+    } catch {
+      window.prompt('Chép lệnh sau để dán vào Antigravity:', cmd);
+    }
+  });
+
+  $('#btnResetStoryboard')?.addEventListener('click', async () => {
+    if (!state.selectedBook || !state.selectedEpId) return;
+    try {
+      const res = await api(
+        'POST',
+        `/api/books/${encodeURIComponent(state.selectedBook.id)}/episodes/${encodeURIComponent(state.selectedEpId)}/storyboard/reset`,
+        {},
+      );
+      state.slots = res.slots || [];
+      state.hasStoryboard = false;
+      renderStoryboard();
+      timelineUI?.renderTimelineDock();
+      const frame = $('#livePreviewFrame');
+      await new Promise((resolve) => {
+        frame.onload = () => { seekLiveFrame(0.9); resolve(); };
+        frame.src = res.sceneUrl;
+      });
+      showToast('↺ Đã quay về chế độ tách câu mặc định');
+    } catch (err) {
+      showToast(`❌ ${err.message}`);
+    }
+  });
+
+  // --- TRÌNH SOẠN FORM TRỰC QUAN CHO TAB KHUÔN HYBRID (5 INFOGRAPHIC + TRANH EDITORIAL) ---
+  const HYBRID_KINDS = new Set(['split-compare', 'collage-reveal', 'timeline-bridge', 'book-highlight', 'book-anchor-cta', 'story-illustration']);
+
+  const buildMediaOptionsHtml = (selectedPath = '') => {
+    const files = state.mediaFiles || [];
+    const opts = ['<option value="">— Không dùng ảnh (chỉ biểu tượng/chữ) —</option>'];
+    for (const f of files) {
+      const sel = f.localPath === selectedPath ? ' selected' : '';
+      opts.push(`<option value="${esc(f.localPath)}"${sel}>${esc(f.file)}</option>`);
+    }
+    return opts.join('');
+  };
+
+  const renderHybridEditorFields = (kind, currentVisual, slotObj) => {
+    const box = $('#vpHybridFields');
+    if (!box) return;
+    const book = state.selectedBook || {};
+    const pl = currentVisual && currentVisual.kind === kind ? (currentVisual.payload || {}) : {};
+    const slotText = slotObj?.text || '';
+
+    if (kind === 'split-compare') {
+      const L = pl.left || {};
+      const R = pl.right || {};
+      box.innerHTML = `
+        <label>Tiêu đề bảng so sánh
+          <input id="hfTitle" type="text" value="${esc(pl.title || 'Hai Mặt Cần Nhìn Rõ')}" />
+        </label>
+        <div class="form-row-2">
+          <div class="hf-box">
+            <div class="hf-box-head">✅ Vế 1 (Xanh · Cần giữ / Điểm mạnh)</div>
+            <label>Nhãn nhỏ <input id="hfLBadge" type="text" value="${esc(L.badge || 'KHEN THẲNG · CẦN GIỮ')}" /></label>
+            <label>Đầu đề <input id="hfLHead" type="text" value="${esc(L.heading || 'Nếp đẹp đáng giữ')}" /></label>
+            <label>Chi tiết (mỗi dòng 1 ý) <textarea id="hfLItems" rows="2">${esc((L.items || [slotText.slice(0, 60)]).join('\n'))}</textarea></label>
+          </div>
+          <div class="hf-box">
+            <div class="hf-box-head">❌ Vế 2 (Đỏ · Cần bỏ / Mặt trái)</div>
+            <label>Nhãn nhỏ <input id="hfRBadge" type="text" value="${esc(R.badge || 'CHÊ THẲNG · CẦN BỎ')}" /></label>
+            <label>Đầu đề <input id="hfRHead" type="text" value="${esc(R.heading || 'Thói quen cần bỏ')}" /></label>
+            <label>Chi tiết (mỗi dòng 1 ý) <textarea id="hfRItems" rows="2">${esc((R.items || ['Lối cũ rườm rà, kém hiệu quả']).join('\n'))}</textarea></label>
+            <div class="form-row-2">
+              <label style="display:flex;align-items:center;gap:6px;flex-direction:row"><input id="hfRStrike" type="checkbox" ${R.strike !== false ? 'checked' : ''} /> Gạch chéo đỏ</label>
+              <label>Con dấu <input id="hfRStamp" type="text" value="${esc(R.stamp ?? 'NÊN BỎ')}" /></label>
+            </div>
+          </div>
+        </div>
+        <label>Thời điểm bật Vế 2 (0.2 = sớm · 0.5 = giữa cảnh): <strong id="hfRevVal">${Number(pl.revealAt ?? 0.48).toFixed(2)}</strong>
+          <input id="hfRevealAt" type="range" min="0.15" max="0.75" step="0.02" value="${Number(pl.revealAt ?? 0.48)}" />
+        </label>`;
+      $('#hfRevealAt')?.addEventListener('input', (e) => { $('#hfRevVal').textContent = Number(e.target.value).toFixed(2); });
+      return;
+    }
+
+    if (kind === 'collage-reveal') {
+      const defaults = [
+        { label: 'Điểm 1', sub: 'Chi tiết mở đầu', localPath: state.mediaFiles[0]?.localPath || '', at: 0.0 },
+        { label: 'Điểm 2', sub: 'Chi tiết tiếp theo', localPath: state.mediaFiles[1]?.localPath || '', at: 0.16 },
+        { label: 'Điểm 3', sub: 'Chi tiết thứ ba', localPath: state.mediaFiles[2]?.localPath || '', at: 0.34 },
+        { label: 'Điểm 4', sub: 'Chi tiết chốt', localPath: state.mediaFiles[3]?.localPath || '', at: 0.52 },
+      ];
+      const items = Array.isArray(pl.items) && pl.items.length ? pl.items : defaults;
+      const rows = [0, 1, 2, 3]
+        .map((i) => {
+          const it = items[i] || { label: '', sub: '', localPath: '', at: i * 0.18 };
+          return `<div class="hf-box">
+            <div class="hf-box-head">Thẻ Polaroid #${i + 1} (để trống Nhãn nếu chỉ muốn dùng 3 thẻ)</div>
+            <div class="form-row-2">
+              <label>Nhãn chính <input class="hf-col-label" data-idx="${i}" type="text" value="${esc(it.label || '')}" /></label>
+              <label>Phụ đề ngắn <input class="hf-col-sub" data-idx="${i}" type="text" value="${esc(it.sub || '')}" /></label>
+            </div>
+            <div class="form-row-2">
+              <label>Ảnh trong thẻ <select class="hf-col-img" data-idx="${i}">${buildMediaOptionsHtml(it.localPath || '')}</select></label>
+              <label>Mốc bật (0..0.8) <input class="hf-col-at" data-idx="${i}" type="number" min="0" max="0.85" step="0.02" value="${Number(it.at ?? i * 0.16)}" /></label>
+            </div>
+          </div>`;
+        })
+        .join('');
+      box.innerHTML = `<label>Tiêu đề bảng Polaroid <input id="hfTitle" type="text" value="${esc(pl.title || 'Những Điểm Nổi Bật')}" /></label>${rows}`;
+      return;
+    }
+
+    if (kind === 'timeline-bridge') {
+      const F = pl.from || {};
+      const T = pl.to || {};
+      box.innerHTML = `
+        <div class="form-row-2">
+          <label>Tiêu đề chung <input id="hfTitle" type="text" value="${esc(pl.title || 'Vẫn Còn Nguyên Giá Trị')}" /></label>
+          <label>Nhãn cầu nối giữa <input id="hfBridge" type="text" value="${esc(pl.bridgeLabel || 'HƠN 100 NĂM VẪN ĐÚNG')}" /></label>
+        </div>
+        <div class="form-row-2">
+          <div class="hf-box">
+            <div class="hf-box-head">🕰️ Mốc đầu (Quá khứ / Bước 1)</div>
+            <label>Năm / Mốc <input id="hfFYear" type="text" value="${esc(F.year || '1915')}" /></label>
+            <label>Tiêu đề <input id="hfFTitle" type="text" value="${esc(F.title || book.title || '')}" /></label>
+            <label>Phụ đề <input id="hfFSub" type="text" value="${esc(F.sub || slotText.slice(0, 65))}" /></label>
+            <label>Ảnh thumbnail <select id="hfFImg">${buildMediaOptionsHtml(F.localPath || '')}</select></label>
+          </div>
+          <div class="hf-box">
+            <div class="hf-box-head">⚡ Mốc sau (Hôm nay / Kết quả)</div>
+            <label>Năm / Mốc <input id="hfTYear" type="text" value="${esc(T.year || 'HÔM NAY')}" /></label>
+            <label>Tiêu đề <input id="hfTTitle" type="text" value="${esc(T.title || 'Chuyện ta đang bàn hôm nay')}" /></label>
+            <label>Phụ đề <input id="hfTSub" type="text" value="${esc(T.sub || 'Ứng dụng trực tiếp vào đời sống hiện đại')}" /></label>
+            <label>Ảnh thumbnail <select id="hfTImg">${buildMediaOptionsHtml(T.localPath || '')}</select></label>
+          </div>
+        </div>`;
+      return;
+    }
+
+    if (kind === 'book-highlight') {
+      box.innerHTML = `
+        <div class="form-row-2">
+          <label>Tiêu đề chương / sách <input id="hfChapter" type="text" value="${esc(pl.chapter || (book.title || '').toUpperCase())}" /></label>
+          <label>Nhãn góc trang <input id="hfPageLbl" type="text" value="${esc(pl.pageLabel || 'TRÍCH DẪN')}" /></label>
+        </div>
+        <label>Câu trích dẫn chính <textarea id="hfQuote" rows="2">${esc(pl.quote || slotText)}</textarea></label>
+        <label>Cụm từ tô bút dạ quang vàng (ngăn cách bằng dấu |)
+          <input id="hfHighlights" type="text" value="${esc((pl.highlights || []).join(' | '))}" placeholder="vd: Hiểu nếp xưa | giữ điều hay | bỏ điều dở" />
+        </label>
+        <div class="form-row-2">
+          <label>Dòng nguồn cuối trang <input id="hfSource" type="text" value="${esc(pl.source || `${book.title || ''} · ${book.author || ''}`)}" /></label>
+          <label>Chữ trong dấu tròn <input id="hfSeal" type="text" value="${esc(pl.sealText || 'SÁCH')}" /></label>
+        </div>`;
+      return;
+    }
+
+    if (kind === 'book-anchor-cta') {
+      box.innerHTML = `
+        <div class="form-row-2">
+          <label>Tên trên bìa sách 3D <input id="hfBookTitle" type="text" value="${esc(pl.bookTitle || book.title || '')}" /></label>
+          <label>Tác giả trên bìa <input id="hfBookAuthor" type="text" value="${esc(pl.bookAuthor || book.author || '')}" /></label>
+        </div>
+        <label>Ảnh minh hoạ mặt bìa sách <select id="hfCoverImg">${buildMediaOptionsHtml(pl.coverImage || state.mediaFiles[0]?.localPath || '')}</select></label>
+        <label>Câu hỏi kích bình luận <input id="hfQuestion" type="text" value="${esc(pl.question || slotText)}" /></label>
+        <label>Chữ trên nút hành động <input id="hfAction" type="text" value="${esc(pl.actionLabel || 'LƯU LẠI & BÌNH LUẬN')}" /></label>`;
+      return;
+    }
+
+    // story-illustration: chọn ảnh sẵn trong thư mục scene/media/ của tập + nhãn callout
+    const curPath = currentVisual?.localPath || state.mediaFiles[0]?.localPath || '';
+    const strip = (state.mediaFiles || []).length
+      ? `<div class="hf-media-strip">${state.mediaFiles
+          .map(
+            (f) => `<div class="hf-media-opt${f.localPath === curPath ? ' selected' : ''}" data-hf-media="${esc(f.localPath)}">
+              <img src="${esc(f.url)}?v=${Date.now()}" alt="${esc(f.file)}" />
+              <span>${esc(f.file)}</span>
+            </div>`,
+          )
+          .join('')}</div>`
+      : '<p class="muted">Chưa có ảnh cục bộ trong tập này — bạn hãy dùng tab <strong>✨ AI Vẽ</strong>, <strong>📁 Tải ảnh</strong>, hoặc bấm <strong>📋 Lệnh vẽ tranh</strong>.</p>';
+    box.innerHTML = `
+      <label>Chọn ảnh đã có trong tập này
+        <input id="hfImgPath" type="hidden" value="${esc(curPath)}" />
+      </label>
+      ${strip}
+      <div class="form-row-2">
+        <label>Nhãn góc ảnh (Callout — tuỳ chọn)
+          <input id="hfCallout" type="text" value="${esc(currentVisual?.callout || '')}" placeholder="vd: 1915 · Phan Kế Bính" />
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;flex-direction:row;margin-top:20px">
+          <input id="hfPaperFilter" type="checkbox" ${currentVisual?.paperFilter !== false ? 'checked' : ''} /> Hòa màu giấy dó ấm
+        </label>
+      </div>`;
+    box.querySelectorAll('[data-hf-media]').forEach((el) => {
+      el.addEventListener('click', () => {
+        box.querySelectorAll('[data-hf-media]').forEach((x) => x.classList.remove('selected'));
+        el.classList.add('selected');
+        $('#hfImgPath').value = el.dataset.hfMedia;
+      });
+    });
+  };
+
+  const readHybridAssetFromForm = () => {
+    const kind = $('#vpHybridKind').value;
+    const badgeLabel = $('#vpHybridBadge').value.trim();
+
+    if (kind === 'split-compare') {
+      const splitLines = (v) => String(v || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+      return {
+        kind,
+        source: 'editorial-hybrid',
+        badgeLabel: badgeLabel || undefined,
+        caption: `So sánh: ${$('#hfTitle')?.value?.trim() || '2 vế'}`,
+        payload: {
+          title: $('#hfTitle')?.value?.trim() || '',
+          revealAt: Number($('#hfRevealAt')?.value) || 0.48,
+          left: {
+            tone: 'good',
+            badge: $('#hfLBadge')?.value?.trim() || '',
+            heading: $('#hfLHead')?.value?.trim() || '',
+            items: splitLines($('#hfLItems')?.value),
+          },
+          right: {
+            tone: 'bad',
+            badge: $('#hfRBadge')?.value?.trim() || '',
+            heading: $('#hfRHead')?.value?.trim() || '',
+            items: splitLines($('#hfRItems')?.value),
+            strike: Boolean($('#hfRStrike')?.checked),
+            stamp: $('#hfRStamp')?.value?.trim() || '',
+          },
+        },
+      };
+    }
+
+    if (kind === 'collage-reveal') {
+      const rots = [-2.4, 2.0, -1.8, 2.2];
+      const icons = ['wedding', 'altar', 'village', 'betel'];
+      const items = [0, 1, 2, 3]
+        .map((i) => ({
+          label: $(`.hf-col-label[data-idx="${i}"]`)?.value?.trim() || '',
+          sub: $(`.hf-col-sub[data-idx="${i}"]`)?.value?.trim() || '',
+          localPath: $(`.hf-col-img[data-idx="${i}"]`)?.value || '',
+          icon: icons[i],
+          rotate: rots[i],
+          at: Number($(`.hf-col-at[data-idx="${i}"]`)?.value) || 0,
+        }))
+        .filter((it) => it.label);
+      return {
+        kind,
+        source: 'editorial-hybrid',
+        badgeLabel: badgeLabel || undefined,
+        caption: `Bảng dán ${items.length} Polaroid`,
+        payload: { title: $('#hfTitle')?.value?.trim() || '', items },
+      };
+    }
+
+    if (kind === 'timeline-bridge') {
+      return {
+        kind,
+        source: 'editorial-hybrid',
+        badgeLabel: badgeLabel || undefined,
+        caption: `${$('#hfFYear')?.value?.trim() || 'Xưa'} → ${$('#hfTYear')?.value?.trim() || 'Nay'}`,
+        payload: {
+          title: $('#hfTitle')?.value?.trim() || '',
+          bridgeLabel: $('#hfBridge')?.value?.trim() || '',
+          from: {
+            year: $('#hfFYear')?.value?.trim() || '',
+            title: $('#hfFTitle')?.value?.trim() || '',
+            sub: $('#hfFSub')?.value?.trim() || '',
+            localPath: $('#hfFImg')?.value || '',
+          },
+          to: {
+            year: $('#hfTYear')?.value?.trim() || '',
+            title: $('#hfTTitle')?.value?.trim() || '',
+            sub: $('#hfTSub')?.value?.trim() || '',
+            localPath: $('#hfTImg')?.value || '',
+          },
+        },
+      };
+    }
+
+    if (kind === 'book-highlight') {
+      const highlights = String($('#hfHighlights')?.value || '')
+        .split('|')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      return {
+        kind,
+        source: 'editorial-hybrid',
+        badgeLabel: badgeLabel || undefined,
+        caption: 'Trang sách tô dạ quang',
+        payload: {
+          chapter: $('#hfChapter')?.value?.trim() || '',
+          pageLabel: $('#hfPageLbl')?.value?.trim() || '',
+          quote: $('#hfQuote')?.value?.trim() || '',
+          highlights,
+          source: $('#hfSource')?.value?.trim() || '',
+          sealText: $('#hfSeal')?.value?.trim() || 'SÁCH',
+        },
+      };
+    }
+
+    if (kind === 'book-anchor-cta') {
+      return {
+        kind,
+        source: 'editorial-hybrid',
+        badgeLabel: badgeLabel || undefined,
+        caption: `Bìa 3D ${$('#hfBookTitle')?.value?.trim() || ''}`,
+        payload: {
+          coverImage: $('#hfCoverImg')?.value || '',
+          bookTitle: $('#hfBookTitle')?.value?.trim() || '',
+          bookAuthor: $('#hfBookAuthor')?.value?.trim() || '',
+          question: $('#hfQuestion')?.value?.trim() || '',
+          actionLabel: $('#hfAction')?.value?.trim() || 'LƯU LẠI & BÌNH LUẬN',
+        },
+      };
+    }
+
+    const localPath = $('#hfImgPath')?.value?.trim() || '';
+    if (!localPath) throw new Error('Hãy chọn 1 ảnh có sẵn trong tập (hoặc dùng tab AI Vẽ / Tải ảnh).');
+    return {
+      kind: 'story-illustration',
+      source: 'ai-hybrid',
+      localPath,
+      badgeLabel: badgeLabel || undefined,
+      caption: $('#hfCallout')?.value?.trim() || 'Tranh minh hoạ Editorial',
+      callout: $('#hfCallout')?.value?.trim() || '',
+      paperFilter: Boolean($('#hfPaperFilter')?.checked),
+      showSource: false,
+    };
+  };
+
+  $('#vpHybridKind')?.addEventListener('change', () => {
+    renderHybridEditorFields($('#vpHybridKind').value, state.activeVisualSlot?.visual, state.activeVisualSlot);
+  });
+
+  $('#btnApplyHybrid')?.addEventListener('click', async () => {
+    try {
+      const asset = readHybridAssetFromForm();
+      await applyVisualFromModal(asset);
+    } catch (err) {
+      showToast(`❌ ${err.message}`);
     }
   });
 
@@ -1228,9 +1668,10 @@ function bindEvents() {
       const res = await api(
         'POST',
         `/api/books/${encodeURIComponent(state.selectedBook.id)}/episodes/${encodeURIComponent(state.selectedEpId)}/visuals/select`,
-        { slot: state.activeVisualSlot.slot, asset },
+        { slot: state.activeVisualSlot.slot, asset, badgeLabel: asset?.badgeLabel },
       );
       state.slots = res.slots || [];
+      state.mediaFiles = res.mediaFiles || state.mediaFiles || [];
       renderStoryboard();
       const targetTime = (state.activeVisualSlot.t0 || 0) + 0.9;
       closeVisualModal();
@@ -1254,11 +1695,28 @@ function bindEvents() {
     $('#vpSlotText').textContent = slotObj.text;
     $('#vpAiPrompt').value = slotObj.suggestedPrompt || '';
     $('#vpAiStyle').value = $('#stVisualStyle').value || 'ink-watercolor';
+    if ($('#vpAiCallout')) $('#vpAiCallout').value = slotObj.visual?.callout || '';
     $('#vpSketchQuery').value = '';
     $('#vpWmQuery').value = '';
+
+    // Đổ dữ liệu sẵn vào Tab Khuôn Hybrid
+    const curKind = slotObj.visual?.kind;
+    const defaultKind = HYBRID_KINDS.has(curKind)
+      ? curKind
+      : slotObj.slot === 'quote'
+        ? 'book-highlight'
+        : slotObj.slot === 'cta'
+          ? 'book-anchor-cta'
+          : slotObj.slot === 'hook' && state.mediaFiles?.length
+            ? 'story-illustration'
+            : 'split-compare';
+    if ($('#vpHybridKind')) $('#vpHybridKind').value = defaultKind;
+    if ($('#vpHybridBadge')) $('#vpHybridBadge').value = slotObj.badgeLabel || slotObj.visual?.badgeLabel || '';
+    renderHybridEditorFields(defaultKind, slotObj.visual, slotObj);
+
     $('#visualModalBackdrop').classList.remove('hidden');
     $('#visualModal').classList.remove('hidden');
-    switchVpTab('sketch');
+    switchVpTab(HYBRID_KINDS.has(curKind) || $('#stVisualCombo')?.value === 'editorial-hybrid' ? 'hybrid' : 'sketch');
   };
 
   const closeVisualModal = () => {
@@ -1318,9 +1776,11 @@ function bindEvents() {
           prompt: $('#vpAiPrompt').value.trim(),
           provider: $('#vpAiProvider').value,
           style: $('#vpAiStyle').value,
+          callout: $('#vpAiCallout')?.value?.trim() || '',
         },
       );
       state.slots = res.slots || [];
+      state.mediaFiles = res.mediaFiles || state.mediaFiles || [];
       renderStoryboard();
       const targetTime = (state.activeVisualSlot.t0 || 0) + 0.9;
       closeVisualModal();
@@ -1411,8 +1871,125 @@ function bindEvents() {
   });
 }
 
+// ---------- KHỞI TẠO MODULE TIMELINE, SỬA TRỰC TIẾP 9:16, ĐA KÊNH & CAPCUT ----------
+function initExtendedModules() {
+  channelsUI = createChannelsAndCapCut({
+    state,
+    api,
+    showToast,
+    seekLiveFrame,
+    stopLivePlayback,
+    startLivePlayback,
+    switchPreviewMode,
+    applyRenderJobUI,
+    onTimelineRefresh: () => timelineUI?.renderTimelineDock(),
+    onDirectEditDisable: () => timelineUI?.setDirectEditMode(false),
+    onBackToBooks: async () => {
+      if (state.selectedBookId) {
+        await loadSelectedEpisodeIntoEditor();
+      }
+    },
+  });
+
+  timelineUI = createTimelineAndDirectEdit({
+    state,
+    api,
+    showToast,
+    seekLiveFrame,
+    stopLivePlayback,
+    switchPreviewMode,
+    onBookTimelineCommitted: async (timelineOverrides) => {
+      try {
+        state.audioDirty = true;
+        await generateAndLoadLivePreview({
+          saveFirst: false,
+          extraPayload: { timelineOverrides },
+          preserveTime: state.currentTime,
+        });
+        showToast('🎞️ Đã cập nhật nhịp Timeline!');
+      } catch (err) {
+        showToast(`❌ ${err.message}`);
+      }
+    },
+    onBookAutoFit: async () => {
+      if (!state.selectedBook || !state.selectedEpId) return;
+      try {
+        const res = await api(
+          'POST',
+          `/api/books/${encodeURIComponent(state.selectedBook.id)}/episodes/${encodeURIComponent(state.selectedEpId)}/timeline/autofit`,
+          { voiceMeta: state.audioMeta?.voice || [] },
+        );
+        state.timeline = res.timeline;
+        state.slots = res.slots || [];
+        state.duration = res.timeline.durationS;
+        state.audioDirty = true;
+        $('#stDuration').value = res.timeline.durationS;
+        $('#liveScrubber').max = String(state.duration);
+        renderStoryboard();
+        timelineUI.renderTimelineDock();
+        const frame = $('#livePreviewFrame');
+        await new Promise((resolve) => {
+          frame.onload = () => { seekLiveFrame(0.8); resolve(); };
+          frame.src = res.sceneUrl;
+        });
+        showToast(`⚡ Đã tự giãn Timeline (${res.timeline.durationS}s) chống chồng câu!`);
+      } catch (err) {
+        showToast(`❌ ${err.message}`);
+      }
+    },
+    onBookResetTimeline: async () => {
+      try {
+        state.audioDirty = true;
+        await generateAndLoadLivePreview({
+          saveFirst: false,
+          extraPayload: { timelineOverrides: null },
+          preserveTime: state.currentTime,
+        });
+        showToast('↺ Đã đặt lại Timeline về nhịp chia mặc định');
+      } catch (err) {
+        showToast(`❌ ${err.message}`);
+      }
+    },
+    onBookInlineTextSaved: async (slotId, nextText) => {
+      if (slotId === 'hook') {
+        $('#stHook').value = nextText;
+      } else if (slotId === 'quote') {
+        $('#stQuote').value = nextText;
+      } else if (slotId === 'cta') {
+        $('#stCta').value = nextText;
+      } else if (slotId.startsWith('card-') && state.timeline?.cards?.length) {
+        const cardIdx = Number(slotId.replace('card-', '')) - 1;
+        const lines = state.timeline.cards.map((c, i) => (i === cardIdx ? nextText : c.text));
+        $('#stScript').value = lines.join(' ');
+      }
+      state.audioDirty = true;
+      try {
+        await generateAndLoadLivePreview({ saveFirst: true, preserveTime: state.currentTime });
+        showToast('✏️ Đã lưu chữ sửa trực tiếp trên khung 9:16!');
+      } catch (err) {
+        showToast(`❌ ${err.message}`);
+      }
+    },
+    onBookCropCommitted: async (slotId, crop, captionLayout) => {
+      if (!state.selectedBook || !state.selectedEpId) return;
+      try {
+        await api(
+          'PATCH',
+          `/api/books/${encodeURIComponent(state.selectedBook.id)}/episodes/${encodeURIComponent(state.selectedEpId)}/visuals/${encodeURIComponent(slotId)}/crop`,
+          { crop, ...(captionLayout ? { captionLayout } : {}) },
+        );
+      } catch (err) {
+        showToast(`❌ Không lưu được crop: ${err.message}`);
+      }
+    },
+    onClipVoiceLineMoved: (idx, newT) => channelsUI?.onVoiceLineMoved(idx, newT),
+    onClipAutoFit: () => channelsUI?.onAutoFit(),
+  });
+}
+
 // ---------- BOOT ----------
 initTheme();
+initExtendedModules();
 bindEvents();
 initSSE();
 bootstrap().catch((err) => showToast(`❌ Lỗi tải dữ liệu: ${err.message}`));

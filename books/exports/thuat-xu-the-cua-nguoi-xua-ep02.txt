@@ -1,0 +1,18 @@
+# 3 phép thử nhìn thấu một người không cần chờ 10 năm
+Sách: Thuật Xử Thế Của Người Xưa — Ngô Nguyên Phi
+Trụ cột: Xử thế, Binh pháp & Triết lý | Công thức: B | Mẫu LumReels: 011 | Giọng VieNeu: Hải Đăng | Thời lượng: 40s
+
+## HOOK (0–3s)
+Lúc vui vẻ thuận lợi thì ai cũng dễ tỏ ra tử tế — vậy làm sao nhìn đúng người trước khi hợp tác?
+
+## NỘI DUNG CHÍNH
+Thuật Xử Thế Của Người Xưa đúc kết cách quan sát người rất thực tế qua 3 tình huống: một là khi đụng chạm lợi ích tiền bạc, hai là khi gặp sự cố bất ngờ không kịp chuẩn bị, và ba là cách họ đối xử với người yếu thế hơn mình. Phản xạ tự nhiên ở ba thời điểm đó nói thật hơn hàng trăm lời hứa lúc bình yên.
+
+## QUOTE CARD / ĐIỂM NHẤN
+Muốn hiểu một người, hãy nhìn lúc có lợi ích, lúc gặp biến cố và lúc họ có quyền.
+
+## ĐOẠN KẾT & CTA
+Trong 3 phép thử này, bạn thấy cái nào chuẩn nhất? Comment chia sẻ nhé!
+
+## LỆNH LUMREELS GỢI Ý
+node lumreels/cli.mjs make --template 011 --content books/exports/thuat-xu-the-cua-nguoi-xua-ep02.txt --duration 40 --mode manual --music auto --voice none --json

@@ -1,0 +1,18 @@
+# Tại sao người khôn không bao giờ tranh thắng miệng?
+Sách: Thuật Xử Thế Của Người Xưa — Ngô Nguyên Phi
+Trụ cột: Xử thế, Binh pháp & Triết lý | Công thức: B | Mẫu LumReels: 011 | Giọng VieNeu: Hải Đăng | Thời lượng: 35s
+
+## HOOK (0–3s)
+Thắng một cuộc cãi vã, bạn được gì? Thường là mất thời gian và có thêm một người khó chịu với mình!
+
+## NỘI DUNG CHÍNH
+Một nguyên tắc vàng của người xưa về xử thế: tuyệt đối không hơn thua câu chữ ở những chuyện vụn vặt. Khi bạn dồn năng lượng để chứng minh mình đúng bằng lời nói, bạn đã tiêu hao sự tập trung cho mục tiêu lớn hơn. Người khôn chọn giữ hòa khí, âm thầm làm ra kết quả — vì kết quả là câu trả lời thuyết phục nhất mà không cần to tiếng.
+
+## QUOTE CARD / ĐIỂM NHẤN
+Đừng tranh thắng bằng câu nói cuối cùng — hãy thắng bằng kết quả.
+
+## ĐOẠN KẾT & CTA
+Lưu lại nhắc mình mỗi khi định tranh cãi trên mạng hay ngoài đời nhé!
+
+## LỆNH LUMREELS GỢI Ý
+node lumreels/cli.mjs make --template 011 --content books/exports/thuat-xu-the-cua-nguoi-xua-ep03.txt --duration 35 --mode manual --music auto --voice none --json

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<style>
+  html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#EDE6D6; }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden; background:#EDE6D6; }
+  #paper { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+  #sv { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="16" data-fps="30" data-width="1080" data-height="1920">
+  <canvas id="paper" width="1080" height="1920"></canvas>
+  <svg id="sv" viewBox="0 0 1080 1920"></svg>
+</div>
+<script>
+(function(){
+const { prog, ease, lerp, clamp, rng } = VideoScene;
+const oc = ease.outCubic, ob = ease.outBack, io = ease.inOutCubic;
+const MON = "'Montserrat', sans-serif", BV = "'Be Vietnam Pro', sans-serif";
+const RED = '#D63A34', BLUE = '#2D55A5', YEL = '#EFC12E', BLK = '#151515', BG = '#EDE6D6';
+let el = {};
+
+function drawGridPaper() {
+  const c = document.getElementById('paper'), ctx = c.getContext('2d'), r = rng(42);
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, 1080, 1920);
+  for (let i = 0; i < 36; i++) {
+    const x = r() * 1080, y = r() * 1920, rad = 120 + r() * 240;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+    g.addColorStop(0, i % 2 ? 'rgba(255,255,255,0.06)' : 'rgba(130,115,90,0.05)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  ctx.strokeStyle = '#D8D0BE';
+  ctx.lineWidth = 1.5;
+  for (let x = 0; x <= 1080; x += 54) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 1920); ctx.stroke(); }
+  for (let y = 0; y <= 1920; y += 54) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1080, y); ctx.stroke(); }
+}
+
+function buildSvg() {
+  // 10 mảnh vỡ Bauhaus từ con số 0%
+  const shards = [
+    ['rect', 220, 740, 180, 56, BLK], ['rect', 420, 690, 64, 210, BLK],
+    ['rect', 540, 760, 220, 48, RED], ['circle', 310, 920, 56, YEL],
+    ['circle', 710, 810, 54, BLUE], ['rect', 610, 930, 170, 52, BLK],
+    ['rect', 290, 1010, 140, 44, BLUE], ['circle', 490, 980, 42, RED],
+    ['rect', 760, 940, 74, 140, YEL], ['rect', 390, 820, 150, 42, BLK],
+  ];
+  const r = rng(4242);
+  const shardEls = shards.map((sh, i) => {
+    const body = sh[0] === 'rect'
+      ? `<rect x="${sh[1]}" y="${sh[2]}" width="${sh[3]}" height="${sh[4]}" fill="${sh[5]}"/>`
+      : `<circle cx="${sh[1]}" cy="${sh[2]}" r="${sh[3]}" fill="${sh[4]}"/>`;
+    return `<g id="sh${i}">${body}</g>`;
+  }).join('');
+
+  // 60 vạch thước đo tròn
+  const ticks = Array.from({ length: 60 }, (_, k) => {
+    const a = (k / 60) * Math.PI * 2, r1 = k % 5 === 0 ? 205 : 216, r2 = 230;
+    return `<line x1="${(540 + Math.cos(a) * r1).toFixed(1)}" y1="${(840 + Math.sin(a) * r1).toFixed(1)}" x2="${(540 + Math.cos(a) * r2).toFixed(1)}" y2="${(840 + Math.sin(a) * r2).toFixed(1)}" stroke="${BLK}" stroke-width="${k % 5 === 0 ? 5 : 2}"/>`;
+  }).join('');
+
+  return `
+  <defs>
+    <path id="logoCircle" d="M 886,386 m -74,0 a 74,74 0 1,1 148,0 a 74,74 0 1,1 -148,0"/>
+  </defs>
+
+  <!-- Dải trang trí trên (0–13%) -->
+  <path d="M 0,248 A 140,140 0 0,1 260,248 Z" fill="${YEL}"/>
+  <circle id="topDot" cx="390" cy="126" r="46" fill="${BLUE}"/>
+  <rect x="520" y="74" width="560" height="72" fill="${RED}"/>
+  <rect x="318" y="168" width="24" height="82" fill="${BLK}"/>
+
+  <!-- Các nét kẻ đen Bauhaus chia khung -->
+  <line x1="0" y1="250" x2="1080" y2="250" stroke="${BLK}" stroke-width="7"/>
+  <line x1="44" y1="250" x2="44" y2="1306" stroke="${BLK}" stroke-width="6"/>
+  <line x1="0" y1="1306" x2="1080" y2="1306" stroke="${BLK}" stroke-width="7"/>
+  <line x1="0" y1="1556" x2="1080" y2="1556" stroke="${BLK}" stroke-width="7"/>
+
+  <!-- Dải trang trí dưới (81–100%) -->
+  <polygon points="0,1920 0,1650 280,1920" fill="${RED}"/>
+  <rect id="botBar" x="340" y="1720" width="320" height="44" fill="${BLK}"/>
+  <circle cx="724" cy="1680" r="36" fill="${YEL}"/>
+  <path d="M 1080,1920 L 1080,1640 A 280,280 0 0,0 800,1920 Z" fill="${BLUE}"/>
+
+  <!-- Logo tròn góc phải trên xoay liên tục -->
+  <g id="rotLogo">
+    <circle cx="886" cy="386" r="98" fill="${BG}" stroke="${BLK}" stroke-width="4"/>
+    <circle cx="886" cy="386" r="24" fill="${RED}"/>
+    <text font-family="${BV}" font-weight="800" font-size="28" letter-spacing="3" fill="${BLK}">
+      <textPath href="#logoCircle" startOffset="0%">CON SỐ BIẾT NÓI · </textPath>
+    </text>
+  </g>
+
+  <!-- PHẦN 1: LẦM TƯỞNG 0% (0–4.2s) -->
+  <g id="mythStage">
+    <polygon points="100,1180 340,700 580,1180" fill="${YEL}"/>
+    <circle cx="670" cy="840" r="210" fill="${RED}"/>
+    <circle cx="670" cy="840" r="42" fill="${BLK}"/>
+    <!-- Nhãn đỏ LẦM TƯỞNG -->
+    <g id="badTag" transform="translate(245, 360) rotate(-2)">
+      <rect x="-155" y="-44" width="310" height="88" fill="${RED}"/>
+      <text x="0" y="16" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="42" letter-spacing="3" fill="#FFFFFF">LẦM TƯỞNG</text>
+    </g>
+    <text id="mythPre" x="96" y="518" font-family="${BV}" font-weight="800" font-size="56" fill="${BLK}"></text>
+    <g id="bigZero">
+      <text x="530" y="990" text-anchor="middle" font-family="${MON}" font-weight="900" font-size="430" fill="${BLK}">0%</text>
+      <text x="955" y="1148" text-anchor="end" font-family="${BV}" font-weight="800" font-size="60" fill="${BLK}">miễn phí hoàn toàn.</text>
+    </g>
+    <!-- Thanh đen chéo chém số + thước nét đứt -->
+    <line id="measLine" x1="120" y1="1120" x2="940" y2="560" stroke="${BLK}" stroke-width="5" stroke-dasharray="12 10"/>
+    <polygon id="slashBar" points="1160,340 1230,410 180,1260 110,1190" fill="${BLK}"/>
+  </g>
+
+  <!-- CÚ VỠ MẢNH BAUHAUS (4.2–6.0s) -->
+  <g id="shardGroup">${shardEls}</g>
+
+  <!-- PHẦN 2: SỰ THẬT 3–6%* + THẺ/VÍ HÌNH HỌC (6.0–16.0s) -->
+  <g id="truthStage">
+    <!-- Nhãn xanh SỰ THẬT -->
+    <g id="goodTag" transform="translate(230, 360) rotate(2)">
+      <rect x="-140" y="-44" width="280" height="88" fill="${BLUE}"/>
+      <text x="0" y="16" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="42" letter-spacing="3" fill="#FFFFFF">SỰ THẬT</text>
+    </g>
+    <text id="truthTxt1" x="96" y="492" font-family="${BV}" font-weight="800" font-size="50" fill="${BLK}">Phí chuyển đổi &amp; phí ẩn</text>
+    <text id="truthTxt2" x="96" y="560" font-family="${BV}" font-weight="800" font-size="50" fill="${BLUE}">thường ngốn của bạn</text>
+
+    <!-- Vòng vạch thước đo + tròn vàng chứa 3–6%* -->
+    <g id="dial">${ticks}</g>
+    <g id="truthDisc">
+      <circle cx="540" cy="840" r="192" fill="${YEL}"/>
+      <text x="540" y="878" text-anchor="middle" font-family="${MON}" font-weight="900" font-size="112" fill="${BLK}">3–6%*</text>
+    </g>
+
+    <!-- Biểu tượng ví / ngân hàng hình học Bauhaus dựng lên từ 8.8s -->
+    <g id="geoBank">
+      <rect x="210" y="965" width="660" height="275" fill="${BLUE}"/>
+      <polygon points="170,965 540,780 910,965" fill="${RED}"/>
+      <circle cx="540" cy="918" r="32" fill="${YEL}"/>
+      <rect id="doorBox" x="455" y="1080" width="170" height="160" fill="${BLK}"/>
+      <rect x="258" y="1030" width="120" height="72" fill="${YEL}"/>
+      <rect x="702" y="1030" width="120" height="72" fill="${YEL}"/>
+      <text x="540" y="1044" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="44" fill="#FFFFFF">PHÍ ẨN 3–6%*</text>
+    </g>
+  </g>
+
+  <!-- Ô GIỮA (68–81%): Hình vuông xanh xoay → Thanh CTA đen + thương hiệu + chú thích -->
+  <rect id="midSq" x="450" y="1340" width="180" height="180" fill="${BLUE}"/>
+  <g id="ctaWrap">
+    <rect x="66" y="1336" width="948" height="110" fill="${BLK}"/>
+    <text x="486" y="1408" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="40" fill="#FFFFFF">Bạn từng dính phí ẩn chưa?</text>
+    <path d="M890 1391 H962 M938 1369 L964 1391 L938 1413" fill="none" stroke="${YEL}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="540" y="1496" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="30" letter-spacing="6" fill="${BLK}">CON SỐ BIẾT NÓI</text>
+    <text x="540" y="1538" text-anchor="middle" font-family="${BV}" font-weight="600" font-size="28" fill="#524B3E">*Tuỳ ngân hàng và kỳ hạn. Đọc kỹ biểu phí trước khi ký.</text>
+  </g>`;
+}
+
+VideoScene.define({
+  duration: 16, fps: 30, width: 1080, height: 1920,
+  setup() {
+    drawGridPaper();
+    document.getElementById('sv').innerHTML = buildSvg();
+    for (const id of ['topDot','botBar','rotLogo','mythStage','badTag','mythPre','bigZero','measLine','slashBar','shardGroup','truthStage','goodTag','truthTxt1','truthTxt2','dial','truthDisc','geoBank','doorBox','midSq','ctaWrap'])
+      el[id] = document.getElementById(id);
+    const r = rng(4299);
+    el.shards = Array.from({ length: 10 }, (_, i) => ({
+      node: document.getElementById('sh' + i),
+      vx: (r() - 0.5) * 900, vy: (r() - 0.5) * 700 - 100, rot: (r() - 0.5) * 160
+    }));
+    el.mL = el.measLine.getTotalLength();
+  },
+  render(t) {
+    const show = (e, on) => { e.style.display = on ? 'inline' : 'none'; };
+
+    // Logo xoay liên tục 22 độ/giây + trang trí trượt nhẹ
+    el.rotLogo.setAttribute('transform', `rotate(${(t * 22).toFixed(1)} 886 386)`);
+    el.topDot.setAttribute('cx', (390 + Math.sin(t * 1.4) * 28).toFixed(1));
+    el.botBar.setAttribute('x', (340 + Math.sin(t * 1.1) * 18).toFixed(1));
+
+    // Ô vuông xanh giữa xoay thẳng (0–0.6s) rồi ẩn khi CTA vào (11.2s)
+    const sqOn = t < 11.2;
+    show(el.midSq, sqOn);
+    if (sqOn) el.midSq.setAttribute('transform', `rotate(${lerp(-18, 0, oc(clamp(t / 0.6, 0, 1))).toFixed(1)} 540 1430)`);
+
+    // 1. GIAI ĐOẠN LẦM TƯỞNG 0% (0.0 → 4.2s)
+    const mythOn = t < 4.25;
+    show(el.mythStage, mythOn);
+    if (mythOn) {
+      const kTag = ob(prog(t, 0.35, 0.25));
+      show(el.badTag, t >= 0.35);
+      el.badTag.setAttribute('transform', `translate(245, 360) rotate(-2) scale(${lerp(1.4, 1, kTag).toFixed(3)})`);
+
+      const pre = 'Trả góp thẻ tín dụng';
+      el.mythPre.textContent = t < 0.6 ? '' : pre.slice(0, clamp(Math.floor((t - 0.6) * 28), 0, pre.length));
+
+      const kZ = ob(prog(t, 1.3, 0.35));
+      show(el.bigZero, t >= 1.3);
+      el.bigZero.setAttribute('transform', `translate(0, ${lerp(-240, 0, kZ).toFixed(1)})`);
+
+      const kM = prog(t, 2.7, 0.5);
+      show(el.measLine, t >= 2.7);
+      el.measLine.setAttribute('stroke-dasharray', el.mL.toFixed(1));
+      el.measLine.setAttribute('stroke-dashoffset', (el.mL * (1 - kM)).toFixed(1));
+
+      const kSl = oc(prog(t, 3.55, 0.35));
+      show(el.slashBar, t >= 3.55);
+      el.slashBar.setAttribute('transform', `translate(${lerp(900, 0, kSl).toFixed(1)}, ${lerp(-600, 0, kSl).toFixed(1)})`);
+    }
+
+    // 2. CÚ VỠ MẢNH HÌNH HỌC BAUHAUS (4.2 → 6.4s)
+    const shOn = t >= 4.2 && t < 6.4;
+    show(el.shardGroup, shOn);
+    if (shOn) {
+      const tau = (t - 4.2) / 2.2;
+      const spread = tau < 0.5 ? oc(tau * 2) : 1 - io((tau - 0.5) * 2);
+      for (const s of el.shards) {
+        s.node.setAttribute('transform', `translate(${(s.vx * spread).toFixed(1)}, ${(s.vy * spread).toFixed(1)}) rotate(${(s.rot * spread).toFixed(1)} 540 860)`);
+      }
+    }
+
+    // 3. GIAI ĐOẠN SỰ THẬT 3–6%* + NGÂN HÀNG BAUHAUS (6.0 → 16.0s)
+    const trOn = t >= 6.0;
+    show(el.truthStage, trOn);
+    if (trOn) {
+      const kG = ob(prog(t, 6.0, 0.28));
+      el.goodTag.setAttribute('transform', `translate(230, 360) rotate(2) scale(${lerp(1.4, 1, kG).toFixed(3)})`);
+      el.truthTxt1.style.opacity = oc(prog(t, 6.4, 0.3)).toFixed(2);
+      el.truthTxt2.style.opacity = oc(prog(t, 6.8, 0.3)).toFixed(2);
+
+      // Đĩa tròn vàng 3–6%* (6.6 → 9.4s) rồi thu gọn cho khối ngân hàng dựng lên
+      const discOn = t >= 6.6 && t < 9.8;
+      show(el.truthDisc, discOn);
+      show(el.dial, discOn);
+      if (discOn) {
+        const kd = ob(prog(t, 6.6, 0.35)), kOut = prog(t, 9.2, 0.6);
+        el.truthDisc.setAttribute('transform', `translate(540,840) scale(${(kd * (1 - kOut * 0.7)).toFixed(3)}) translate(-540,-840)`);
+        el.dial.setAttribute('transform', `rotate(${((t - 6.6) * 90).toFixed(1)} 540 840)`);
+        el.dial.style.opacity = (1 - kOut).toFixed(2);
+      }
+
+      // Khối ngân hàng/ví hình học dựng từ 9.4s
+      const bkOn = t >= 9.4;
+      show(el.geoBank, bkOn);
+      if (bkOn) {
+        const kb = ob(prog(t, 9.4, 0.5));
+        el.geoBank.setAttribute('transform', `translate(540, 1240) scale(1, ${kb.toFixed(3)}) translate(-540, -1240)`);
+        el.doorBox.setAttribute('fill', t >= 13.0 ? YEL : BLK);
+      }
+    }
+
+    // 4. THANH CTA ĐEN + CHÚ THÍCH (11.2 → 16.0s)
+    const ctaOn = t >= 11.2;
+    show(el.ctaWrap, ctaOn);
+    if (ctaOn) {
+      const kc = oc(prog(t, 11.2, 0.4));
+      el.ctaWrap.setAttribute('transform', `translate(${lerp(-1080, 0, kc).toFixed(1)}, 0)`);
+    }
+  },
+});
+})();
+</script>
+</body>
+</html>

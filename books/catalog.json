@@ -1,6 +1,6 @@
 {
   "source": "https://book.lazidi.vn/api/doc/catalog",
-  "syncedAt": "2026-12-06T14:47:58.357Z",
+  "syncedAt": "2026-12-06T15:18:55.012Z",
   "total": 150,
   "books": [
     {
@@ -39,7 +39,7 @@
       "chars": 3468724,
       "cover": "/api/books/tam-quoc-dien-nghia-tu-vi-lang/cover?v=3",
       "description": "Bản dịch Tử Vi Lang của Tam Quốc Diễn Nghĩa: cuộc tranh hùng giữa Ngụy, Thục và Ngô, qua những câu chuyện về Lưu Bị, Tào Tháo, Tôn Quyền và Gia Cát Lượng.",
-      "downloads": 597,
+      "downloads": 599,
       "genres": [
         "Tiểu thuyết cổ điển",
         "Tiểu thuyết lịch sử",
@@ -57,7 +57,7 @@
       "title": "Tam Quốc Diễn Nghĩa",
       "translator": "Tử Vi Lang dịch",
       "version": 3,
-      "week": 61
+      "week": 63
     },
     {
       "added": "2026-10-21",
@@ -186,7 +186,7 @@
       "chars": 4398728,
       "cover": "/api/books/loc-dinh-ky/cover?v=2",
       "description": "Vi Tiểu Bảo, con kỹ nữ Dương Châu, miệng lưỡi lém lỉnh, ít võ ít hiệp, lọt vào cung triều Thanh, thân với vua Khang Hy nhưng cũng là đệ tử Trần Cận Nam của Thiên Địa hội. Giữa Ngao Bái, Ngô Tam Quế, La Sát và Thần Long giáo, y lập công, thoát hiểm bằng mưu mẹo. Bộ võ hiệp dã sử 50 hồi của Kim Dung.",
-      "downloads": 218,
+      "downloads": 219,
       "genres": [
         "Kiếm hiệp",
         "Trung Hoa"
@@ -202,7 +202,7 @@
       ],
       "title": "Lộc Đỉnh Ký",
       "version": 2,
-      "week": 36
+      "week": 37
     },
     {
       "added": "2026-10-19",
@@ -408,7 +408,7 @@
       "chars": 367599,
       "cover": "/api/books/cac-trieu-dai-trung-hoa/cover?v=2",
       "description": "Lược sử các triều đại Trung Hoa theo thứ tự thời gian, từ xã hội nguyên thủy, nhà Hạ, Thương, Chu, Xuân Thu – Chiến Quốc, Tần, Hán, Tam Quốc, Tấn, Nam Bắc triều, Tùy, Đường, Ngũ Đại, đến Tống, Nguyên, Minh, Thanh. Mỗi thời kỳ có chính trị, văn hóa và nhân vật tiêu biểu như Mặc Tử, Tần Thủy Hoàng, Vương Mãng, Võ Tắc Thiên. Tác giả Lê Giảng.",
-      "downloads": 211,
+      "downloads": 212,
       "genres": [
         "Lịch sử",
         "Trung Hoa"
@@ -423,7 +423,7 @@
       ],
       "title": "Các Triều Đại Trung Hoa",
       "version": 2,
-      "week": 31
+      "week": 32
     },
     {
       "added": "2026-10-19",
@@ -432,7 +432,7 @@
       "chars": 1609185,
       "cover": "/api/books/lich-su-y-hoc/cover?v=2",
       "description": "Lịch sử y học từ thời cổ sinh và xác ướp, y học Lưỡng Hà, Ai Cập, Ấn Độ, Trung Quốc, Hy Lạp - La Mã với Hippocrates và Galen, y học Hồi giáo, đến thời Phục hưng với Vesalius, Harvey và các khám phá về vi sinh, kháng sinh, di truyền học thế kỷ XX. Lois N. Magner viết, bác sĩ Võ Văn Lượng dịch.",
-      "downloads": 198,
+      "downloads": 199,
       "genres": [
         "Khoa học, y học",
         "Lịch sử",
@@ -451,7 +451,7 @@
       "title": "Lịch Sử Y Học",
       "translator": "BS Võ Văn Lượng dịch",
       "version": 2,
-      "week": 30
+      "week": 31
     },
     {
       "added": "2026-10-19",
@@ -460,7 +460,7 @@
       "chars": 21998265,
       "cover": "/api/books/muc-than-ky/cover?v=4",
       "description": "Đại Khư có tổ huấn: trời tối đừng ra ngoài. Tần Mục, đứa trẻ được các bậc già ở Tàn Lão thôn nhặt về nuôi, bước ra trong đêm tối rồi theo con đường tu luyện bảy đại thần tàng, từ Linh Thai tới Thần Kiều. Tiên hiệp dài kỳ của Trạch Trư, 1833 chương chia 14 quyển.",
-      "downloads": 515,
+      "downloads": 517,
       "genres": [
         "Tiên hiệp, huyền huyễn",
         "Trung Hoa"
@@ -476,7 +476,7 @@
       "readSecs": 154755,
       "title": "Mục Thần Ký",
       "version": 4,
-      "week": 71
+      "week": 73
     },
     {
       "added": "2026-10-19",
@@ -533,7 +533,7 @@
       "chars": 876232,
       "cover": "/api/books/binh-phap-ton-tu-va-hon-200-tran-danh-noi-tieng-trong-lich-su-trung-quoc/cover?v=6",
       "description": "Theo 13 thiên Binh pháp Tôn Tử, từ Kế, Tác chiến đến Hỏa công, Dụng gián, mỗi thiên dẫn hơn một chục trận đánh trong sử Trung Quốc để minh hoạ. Có trận Võ Vương diệt Trụ Vương, Quan Độ của Tào Tháo, Hàn Tín đánh Ngụy Báo, Nhạc Phi dùng phản gián. Ngô Như Tung và Hoàng Phác Dân biên soạn.",
-      "downloads": 276,
+      "downloads": 277,
       "genres": [
         "Binh pháp, mưu lược",
         "Lịch sử",
@@ -550,7 +550,7 @@
       ],
       "title": "Binh pháp tôn tử và hơn 200 trận đánh nổi tiếng trong lịch sử trung quốc",
       "version": 6,
-      "week": 53
+      "week": 54
     },
     {
       "added": "2026-10-19",
@@ -656,7 +656,7 @@
       "chars": 1317134,
       "cover": "/api/books/nghin-le-mot-dem/cover?v=4",
       "description": "Tập truyện Ả Rập kể trong khung chuyện vua Schahriar, mỗi đêm nghe nàng Scheherazade kể một truyện dở để được sống thêm một ngày. Gồm nhiều truyện nổi tiếng: Ông lão đánh cá, Ba quả táo, Sindbad người đi biển, Aladdin và chiếc đèn thần, Ali Baba và bốn mươi tên cướp, Con ngựa thần diệu.",
-      "downloads": 283,
+      "downloads": 284,
       "genres": [
         "Cổ tích, thần thoại",
         "Nước ngoài"
@@ -672,7 +672,7 @@
       ],
       "title": "Nghìn Lẻ Một Đêm",
       "version": 4,
-      "week": 52
+      "week": 53
     },
     {
       "added": "2026-10-19",
@@ -764,7 +764,7 @@
       "chars": 1780161,
       "cover": "/api/books/than-thoai-hy-lap/cover?v=2",
       "description": "Các huyền thoại Hy Lạp cổ kể theo mạch: nguồn gốc thế gian từ Chaos, Cronos lật đổ Ouranos, Zeus và mười hai vị thần Olympe, rồi các anh hùng Persée, Héraclès, Thésée, Orphée, cuộc hành trình của Argonautes, chiến tranh thành Troie và Ulysse trở về. Nguyễn Văn Khỏa sưu tầm, biên soạn, có chú thích.",
-      "downloads": 233,
+      "downloads": 235,
       "genres": [
         "Cổ tích, thần thoại",
         "Nước ngoài"
@@ -780,7 +780,7 @@
       ],
       "title": "Thần thoại Hy Lạp",
       "version": 2,
-      "week": 36
+      "week": 38
     },
     {
       "added": "2026-10-19",
@@ -789,7 +789,7 @@
       "chars": 1344384,
       "cover": "/api/books/thap-nhi-binh-thu/cover?v=6",
       "description": "Tập hợp các bộ binh thư cổ: Lục thao, Tam lược gắn với Khương Tử Nha, Tư Mã binh pháp, Tôn Tử, Ngô Tử, Uất Liễu Tử, Tố thư, binh pháp Khổng Minh, cùng hai bộ của Việt Nam là Hổ trướng khu cơ (Đào Duy Từ) và Binh thư yếu lược (Hưng Đạo Vương), kèm Hịch tướng sĩ. Lời người soạn bàn về nguồn gốc và giá trị từng bộ.",
-      "downloads": 197,
+      "downloads": 198,
       "genres": [
         "Binh pháp, mưu lược",
         "Trung Hoa"
@@ -804,7 +804,7 @@
       ],
       "title": "Thập nhị binh thư",
       "version": 6,
-      "week": 25
+      "week": 26
     },
     {
       "added": "2026-10-19",
@@ -813,7 +813,7 @@
       "chars": 3332353,
       "cover": "/api/books/thuy-hu-bo-day-du/cover?v=4",
       "description": "Bản Thủy Hử 120 hồi trọn vẹn: sau khi 108 anh hùng Lương Sơn Bạc tụ nghĩa (Lỗ Trí Thâm, Lâm Xung, Võ Tòng, Tống Giang…), truyện còn kể họ chiêu an, đánh Liêu, dẹp Điền Hổ, Vương Khánh, Phương Lạp, và kết thúc ở cái chết của Tống Giang. Khác bản 70 hồi chỉ dừng ở lúc tụ nghĩa.",
-      "downloads": 259,
+      "downloads": 260,
       "genres": [
         "Tiểu thuyết cổ điển",
         "Trung Hoa"
@@ -831,7 +831,7 @@
       ],
       "title": "Thủy Hử ( Bộ đầy đủ )",
       "version": 4,
-      "week": 43
+      "week": 44
     },
     {
       "added": "2026-10-19",
@@ -891,7 +891,7 @@
       "chars": 1542701,
       "cover": "/api/books/lich-su-trung-quoc-5000-nam/cover?v=4",
       "description": "Kể lịch sử Trung Quốc qua hơn 260 câu chuyện sắp theo thời gian, chia ba tập: từ thần thoại khai thiên lập địa, Hoàng Đế đánh Xuy Vưu, Đại Vũ trị thủy, qua Xuân Thu, Tam Quốc, Đường, Tống, Nguyên, Minh, đến Càn Long, Hòa Thân thời Thanh. Mỗi tập có niên biểu và bản đồ; Lâm Hán Đạt, Tào Dư Chương biên soạn, Trần Ngọc Thuận dịch.",
-      "downloads": 698,
+      "downloads": 699,
       "genres": [
         "Lịch sử",
         "Trung Hoa"
@@ -911,7 +911,7 @@
       "title": "Lịch Sử Trung Quốc 5000 Năm",
       "translator": "Trần Ngọc Thuận dịch",
       "version": 4,
-      "week": 67
+      "week": 68
     },
     {
       "added": "2026-10-21",
@@ -920,7 +920,7 @@
       "chars": 799870,
       "cover": "/api/books/luan-anh-hung/cover?v=1",
       "description": "Dịch Trung Thiên bình luận năm nhân vật lịch sử Trung Hoa: Hạng Vũ (so với Lưu Bang, Hàn Tín), Tào Tháo, nữ hoàng Võ Tắc Thiên, vị quan Hải Thuỵ thời Minh và hoàng đế Ung Chính nhà Thanh. Mỗi phần đi từ tính cách, sai lầm đến chế độ chung quanh, rút ra bài học về thành bại.",
-      "downloads": 121,
+      "downloads": 122,
       "genres": [
         "Lịch sử",
         "Trung Hoa"
@@ -935,7 +935,7 @@
       ],
       "title": "Luận Anh Hùng",
       "version": 1,
-      "week": 21
+      "week": 22
     },
     {
       "added": "2026-10-21",
@@ -1018,7 +1018,7 @@
       "chars": 538911,
       "cover": "/api/books/viet-nam-phong-tuc/cover?v=6",
       "description": "Khảo cứu của Phan Kế Bính về phong tục người Việt đầu thế kỷ XX, đi từ gia tộc đến hương đảng rồi xã hội: thờ Thành Hoàng, việc làng, quan hôn tang tế, vua tôi, nghề nghiệp, lễ tết, vui chơi. Văn quốc ngữ giữ chính tả cũ, mỗi điều nêu gốc tích, bàn chỗ hay chỗ dở.",
-      "downloads": 463,
+      "downloads": 464,
       "genres": [
         "Văn hoá, phong tục",
         "Việt Nam"
@@ -1035,7 +1035,7 @@
       ],
       "title": "Việt Nam Phong Tục",
       "version": 6,
-      "week": 92
+      "week": 93
     },
     {
       "added": "2026-10-25",
@@ -1044,7 +1044,7 @@
       "chars": 908602,
       "cover": "/api/books/viet-nam-su-luoc/cover?v=4",
       "description": "Bộ sử Việt Nam viết bằng quốc ngữ, kể theo thứ tự thời đại: thượng cổ từ họ Hồng Bàng và Lạc Long Quân, thời Bắc thuộc, thời tự chủ, cuộc Nam Bắc phân tranh, rồi thời cận kim với nhà Tây Sơn và nhà Nguyễn. Trần Trọng Kim lược thuật các triều vua, việc chính trị, chiến tranh, phong tục.",
-      "downloads": 1387,
+      "downloads": 1388,
       "genres": [
         "Lịch sử",
         "Việt Nam"
@@ -1052,12 +1052,12 @@
       "id": "viet-nam-su-luoc",
       "kind": "book",
       "language": "vi",
-      "listenSecs": 1109121,
+      "listenSecs": 1110252,
       "rating": {
         "avg": 5,
         "count": 1
       },
-      "readSecs": 149055,
+      "readSecs": 149145,
       "rights": "Phạm vi công cộng — Trần Trọng Kim (1883–1953).",
       "tags": [
         "Lịch sử › Thông sử",
@@ -1065,7 +1065,7 @@
       ],
       "title": "Việt Nam Sử Lược",
       "version": 4,
-      "week": 213
+      "week": 214
     },
     {
       "added": "2026-10-25",
@@ -1074,7 +1074,7 @@
       "chars": 3434095,
       "cover": "/api/books/kho-tang-truyen-co-tich-viet-nam/cover?v=5",
       "description": "Công trình sưu tầm và nghiên cứu của Nguyễn Đổng Chi: phần đầu bàn về bản chất, lai lịch truyện cổ tích; phần sau là 200 truyện chia theo nhóm như nguồn gốc sự vật, sự tích đất nước, thông minh tài trí, anh hùng nông dân, thần tiên ma quỷ, đền ơn trả oán, truyện vui. Có Thạch Sanh, Tấm Cám cùng các dị bản và phần bình luận.",
-      "downloads": 991,
+      "downloads": 992,
       "genres": [
         "Cổ tích, thần thoại",
         "Việt Nam"
@@ -1089,7 +1089,7 @@
       ],
       "title": "Kho tàng truyện cổ tích Việt Nam",
       "version": 5,
-      "week": 82
+      "week": 83
     },
     {
       "added": "2026-10-25",
@@ -1123,7 +1123,7 @@
       "chars": 5385928,
       "cover": "/api/books/kinh-dien-van-hoa-5000-nam-trung-hoa/cover?v=4",
       "description": "Bộ sách của Dương Lực giới thiệu toàn cảnh văn hoá Trung Hoa qua nhiều quyển: văn hoá Viêm Hoàng, Chu Dịch, thái cực, âm dương, thư tịch cổ điển, các nhà tư tưởng, lịch sử, chữ Hán và giáp cốt văn, Nho Đạo Phật, nghệ thuật, thư pháp, Đôn Hoàng. Bản dịch của Hội đồng dịch thuật.",
-      "downloads": 235,
+      "downloads": 236,
       "genres": [
         "Văn hoá, phong tục",
         "Triết học, tôn giáo",
@@ -1140,7 +1140,7 @@
       "title": "Kinh điển văn hoá 5000 năm Trung Hoa",
       "translator": "Hội đồng dịch thuật (Chủ tịch: Trần Thị Thanh Liêm; hiệu đính: Nguyễn Bích Hằng) dịch",
       "version": 4,
-      "week": 24
+      "week": 25
     },
     {
       "added": "2026-10-26",
@@ -1149,7 +1149,7 @@
       "chars": 3002989,
       "cover": "/api/books/dai-viet-su-ky-toan-thu/cover?v=6",
       "description": "Bộ quốc sử chép theo lối biên niên từ Kỷ Hồng Bàng thị (Kinh Dương Vương, Lạc Long Quân, Âu Cơ) qua các triều đại đến năm 1675, lời bình của sử thần Ngô Sĩ Liên. Chia Ngoại kỷ, Bản kỷ toàn thư, Bản kỷ thực lục, Bản kỷ tục biên; kèm Quyển thủ và năm quyển Tục biên chép tiếp đến năm 1789, có chú thích.",
-      "downloads": 480,
+      "downloads": 484,
       "genres": [
         "Lịch sử",
         "Việt Nam"
@@ -1171,7 +1171,7 @@
       "title": "Đại Việt sử ký toàn thư",
       "translator": "Viện Khoa học Xã hội Việt Nam dịch",
       "version": 6,
-      "week": 95
+      "week": 99
     },
     {
       "added": "2026-10-26",
@@ -1208,7 +1208,7 @@
       "chars": 3404348,
       "cover": "/api/books/tam-quoc-chi/cover?v=5",
       "description": "Tam quốc chí (三國志) của Trần Thọ, trọn 65 quyển: Ngụy thư 30, Thục thư 15, Ngô thư 20, chép việc từ cuối đời Đông Hán đến khi Tấn thống nhất (184–280), kèm một phần lời chú của Bùi Tùng Chi.",
-      "downloads": 243,
+      "downloads": 244,
       "genres": [
         "Lịch sử",
         "Trung Hoa"
@@ -1226,7 +1226,7 @@
       ],
       "title": "Tam quốc chí",
       "version": 5,
-      "week": 53
+      "week": 54
     },
     {
       "added": "2026-10-26",
@@ -1284,7 +1284,7 @@
       "chars": 295793,
       "cover": "/api/books/linh-nam-chich-quai/cover?v=5",
       "description": "Tập truyện dân gian đầu tiên của văn học Việt Nam viết bằng chữ Hán, từ thời Lý, Trần: truyện họ Hồng Bàng, Trầu Cau, Phù Đổng Thiên Vương, bánh chưng, dưa hấu, Lý Ông Trọng, Man Nương… Bản dịch của Nguyễn Hữu Vinh có thêm phần Tục biên và lời giới thiệu từng truyện.",
-      "downloads": 296,
+      "downloads": 299,
       "genres": [
         "Cổ tích, thần thoại",
         "Việt Nam"
@@ -1301,7 +1301,7 @@
       "title": "Lĩnh Nam Chích Quái",
       "translator": "Nguyễn Hữu Vinh dịch",
       "version": 5,
-      "week": 62
+      "week": 65
     },
     {
       "added": "2026-10-31",
@@ -1336,7 +1336,7 @@
       "chars": 1122087,
       "cover": "/api/books/viet-nam-kho-tang-da-su/cover?v=5",
       "description": "Hàng trăm chuyện dã sử Việt Nam, những giai thoại ngoài chính sử do Vũ Ngọc Khánh và Phạm Minh Thảo sưu tầm, chia ba phần: nhân vật và sự kiện tiêu biểu (Đinh Tiên Hoàng, Lê Thánh Tông, Quang Trung…), dã sử qua các địa danh, và dã sử quanh các cuộc khởi nghĩa như Lam Sơn, Tây Sơn.",
-      "downloads": 292,
+      "downloads": 293,
       "genres": [
         "Lịch sử",
         "Văn hoá, phong tục",
@@ -1352,7 +1352,7 @@
       ],
       "title": "Việt Nam – Kho tàng dã sử",
       "version": 5,
-      "week": 45
+      "week": 46
     },
     {
       "added": "2026-10-31",
@@ -1385,7 +1385,7 @@
       "chars": 320143,
       "cover": "/api/books/vu-trung-tuy-but/cover?v=5",
       "description": "Tuỳ bút chữ Hán của Phạm Đình Hổ ghi chép những điều tai nghe mắt thấy thời Lê – Trịnh: chuyện phủ chúa Trịnh, phong tục, lễ nghi, ăn mặc, cách uống chè, chuyện nhân vật và danh thắng. Bản dịch của Đông Châu Nguyễn Hữu Tiến, gồm hàng chục mục ngắn, đọc như một bức tranh xã hội đương thời.",
-      "downloads": 164,
+      "downloads": 165,
       "genres": [
         "Tùy bút, ký",
         "Văn hoá, phong tục",
@@ -1403,7 +1403,7 @@
       "title": "Vũ Trung Tùy Bút",
       "translator": "Đông Châu Nguyễn Hữu Tiến dịch",
       "version": 5,
-      "week": 37
+      "week": 38
     },
     {
       "added": "2026-10-31",
@@ -1536,7 +1536,7 @@
       "chars": 167979,
       "cover": "/api/books/phat-giao/cover?v=6",
       "description": "Trần Trọng Kim trình bày Phật giáo qua các bài diễn thuyết: đạo Phật đối với cuộc nhân sinh, thuyết Thập nhị nhân duyên, Tiểu thừa và Đại thừa. Phụ lục bàn các tông phái, Bát-nhã Ba-la-mật-đa Tâm kinh và nghĩa chữ kiếp, cuối sách có từ giải thuật ngữ.",
-      "downloads": 204,
+      "downloads": 205,
       "genres": [
         "Triết học, tôn giáo",
         "Việt Nam"
@@ -1552,7 +1552,7 @@
       ],
       "title": "Phật Giáo",
       "version": 6,
-      "week": 36
+      "week": 37
     },
     {
       "added": "2026-11-03",
@@ -1587,7 +1587,7 @@
       "chars": 10623,
       "cover": "/api/books/ba-giai-tu-xuat/cover?v=1",
       "description": "Truyện tiếu lâm dân gian về hai tay tinh quái nổi tiếng là Ba Giai và Tú Xuất. Họ dùng mánh khoé và lối nói lém lỉnh để lừa gạt, chơi khăm người khác, như vụ chiếc vali đựng gạch gửi nhà hàng cơm ở Nam Định. Gồm sáu mẩu truyện ngắn, có nhiều chuyện mang tính tục.",
-      "downloads": 143,
+      "downloads": 144,
       "genres": [
         "Tiếu lâm",
         "Việt Nam"
@@ -1599,7 +1599,7 @@
       "readSecs": 1755,
       "title": "Ba Giai - Tú Xuất",
       "version": 1,
-      "week": 25
+      "week": 26
     },
     {
       "added": "2026-11-03",
@@ -1608,7 +1608,7 @@
       "chars": 724746,
       "cover": "/api/books/bao-cong-xu-an/cover?v=2",
       "description": "Tập vụ án do Bao Công xét xử, mỗi hồi một vụ: con nhện chỉ ra hung thủ, vụ con ngỗng, vụ con trâu, xác người dưới giếng, cây dù chia đôi, đôi hài chôn dưới bùn... Qua đó thấy tài suy luận, cách phá án và việc ông minh oan cho người bị vu khống, trừng trị kẻ gian.",
-      "downloads": 145,
+      "downloads": 146,
       "genres": [
         "Trinh thám, kỳ án",
         "Tiểu thuyết cổ điển",
@@ -1626,7 +1626,7 @@
       ],
       "title": "Bao Công xử án",
       "version": 2,
-      "week": 24
+      "week": 25
     },
     {
       "added": "2026-11-03",
@@ -1635,7 +1635,7 @@
       "chars": 844271,
       "cover": "/api/books/bao-thanh-thien-that-hiep-ngu-nghia/cover?v=1",
       "description": "Tiểu thuyết chương hồi về Bao Công thời Tống Nhân Tôn: từ khi ông ra làm quan, xử các vụ án oan ở phủ Khai Phong, đến lúc quy tụ các hiệp khách như Triển Chiêu, Bạch Ngọc Đường, Công Tôn Sách. Án quan trường đan xen chuyện giang hồ, hiệp nghĩa, trừ gian thần.",
-      "downloads": 110,
+      "downloads": 111,
       "genres": [
         "Trinh thám, kỳ án",
         "Tiểu thuyết cổ điển",
@@ -1654,7 +1654,7 @@
       ],
       "title": "Bao Thanh Thiên – Thất hiệp ngũ nghĩa",
       "version": 1,
-      "week": 20
+      "week": 21
     },
     {
       "added": "2026-11-03",
@@ -1763,7 +1763,7 @@
       "chars": 612052,
       "cover": "/api/books/muu-tri-thoi-tuy-duong/cover?v=1",
       "description": "Các chương kể mưu kế và cách ứng xử của vua tôi, tướng lĩnh từ Tùy Văn Đế, Dương Quảng qua cuộc dấy binh của Lý Uyên, Lý Thế Dân đến thời Đường hưng thịnh, loạn An Lộc Sơn. Mỗi chương nêu một tình huống lịch sử rồi rút ra bài học về thế, thời và lòng người. Sách bình giải sử theo từng chủ đề, không phải truyện chương hồi.",
-      "downloads": 169,
+      "downloads": 170,
       "genres": [
         "Binh pháp, mưu lược",
         "Lịch sử",
@@ -1781,7 +1781,7 @@
       ],
       "title": "Mưu trí thời Tùy Đường",
       "version": 1,
-      "week": 32
+      "week": 33
     },
     {
       "added": "2026-11-03",
@@ -1790,7 +1790,7 @@
       "chars": 583889,
       "cover": "/api/books/muu-tri-thoi-tan-han/cover?v=1",
       "description": "Mưu lược và cách đối nhân xử thế qua các biến cố lớn từ nhà Tần thống nhất rồi sụp đổ, đến cuộc tranh hùng Sở Hán giữa Lưu Bang và Hạng Vũ, Hàn Tín, Trương Lương, rồi nhà Hán, Vương Mãng và buổi Hán trung hưng. Sách chia năm phần, mỗi chương một thế cờ, một bài học về dùng người, nắm thời cơ.",
-      "downloads": 147,
+      "downloads": 148,
       "genres": [
         "Binh pháp, mưu lược",
         "Lịch sử",
@@ -1808,7 +1808,7 @@
       ],
       "title": "Mưu trí thời Tần Hán",
       "version": 1,
-      "week": 26
+      "week": 27
     },
     {
       "added": "2026-11-03",
@@ -1817,7 +1817,7 @@
       "chars": 308029,
       "cover": "/api/books/nhuc-bo-doan/cover?v=2",
       "description": "Tiểu thuyết phong tình của Lý Ngư, bối cảnh đời Nguyên. Chàng thư sinh Bán Dạ Sinh tự phụ tài tình, mê sắc dục, lần lượt gặp đủ hạng phụ nữ và gặp chuyện éo le, rồi nhận quả báo, cuối cùng ngộ ra lẽ nhà Phật qua lão thiền sư Cô Phong. Lời văn mang hơi hướng giáo huấn xen cảnh phóng túng, dành cho người lớn.",
-      "downloads": 212,
+      "downloads": 213,
       "genres": [
         "Tiểu thuyết cổ điển",
         "Trung Hoa"
@@ -1832,7 +1832,7 @@
       ],
       "title": "Nhục bồ đoàn",
       "version": 2,
-      "week": 25
+      "week": 26
     },
     {
       "added": "2026-11-03",
@@ -1920,7 +1920,7 @@
       "chars": 5165568,
       "cover": "/api/books/tru-tien/cover?v=3",
       "description": "Tiểu thuyết tiên hiệp của Tiêu Đỉnh, bản dịch Alex: Trương Tiểu Phàm, một thiếu niên bình thường, vào Thanh Vân Môn, rồi bị cuốn vào cuộc đối đầu giữa chính đạo (Thanh Vân Môn, Thiên Âm Tự, Phần Hương Cốc) và ma giáo, với tình cảm giữa Lục Tuyết Kỳ và Bích Dao. Tám quyển, hơn hai trăm năm mươi chương.",
-      "downloads": 357,
+      "downloads": 358,
       "genres": [
         "Tiên hiệp, huyền huyễn",
         "Trung Hoa"
@@ -1933,7 +1933,7 @@
       "title": "Tru Tiên",
       "translator": "Alex dịch",
       "version": 3,
-      "week": 35
+      "week": 36
     },
     {
       "added": "2026-11-03",
@@ -1969,7 +1969,7 @@
       "chars": 102447,
       "cover": "/api/books/truyen-cuoi-dan-gian-viet-nam/cover?v=1",
       "description": "Hơn một trăm năm mươi truyện cười ngắn của Việt Nam, đánh số từng truyện: quan lại tham nhũng, thầy đồ dốt, thầy lang, thầy bói, anh hà tiện, chuyện vợ chồng, con rể, thói khoe chữ và nói khoác. Tiếng cười trào phúng nhắm vào thói hư tật xấu, thường kết bằng một câu chốt bất ngờ.",
-      "downloads": 190,
+      "downloads": 192,
       "genres": [
         "Tiếu lâm",
         "Việt Nam"
@@ -1981,7 +1981,7 @@
       "readSecs": 1440,
       "title": "Truyện Cười Dân Gian Việt Nam",
       "version": 1,
-      "week": 29
+      "week": 31
     },
     {
       "added": "2026-11-03",
@@ -2011,7 +2011,7 @@
       "chars": 48817,
       "cover": "/api/books/truyen-cuoi-trung-quoc/cover?v=1",
       "description": "Tập truyện cười ngắn Trung Quốc, hơn một trăm ba mươi mẩu, mỗi mẩu chỉ vài dòng. Chuyện xoay quanh đời thường: người hám tiền, kẻ lười biếng, ông thầy giáo, bệnh nhân và cô bán thuốc, thường kết bằng một câu đối đáp bất ngờ. Nguyễn Duy Chiêm dịch sang tiếng Việt.",
-      "downloads": 194,
+      "downloads": 195,
       "genres": [
         "Tiếu lâm",
         "Trung Hoa"
@@ -2024,7 +2024,7 @@
       "title": "Truyện cười Trung Quốc",
       "translator": "Nguyễn Duy Chiêm dịch",
       "version": 1,
-      "week": 28
+      "week": 29
     },
     {
       "added": "2026-11-03",
@@ -2033,7 +2033,7 @@
       "chars": 53582,
       "cover": "/api/books/trang-quynh/cover?v=1",
       "description": "Những giai thoại tiếu lâm về Trạng Quỳnh, người thông minh hóm hỉnh ở đất Thanh Hóa, thường đem tài ứng đối ra lỡm vua, chúa, quan lại và cả sứ Tàu. Gồm hơn ba mươi mẩu truyện ngắn như «Dê đực chửa», «Chọi gà sống thiến», «Đón sứ Tàu», kết bằng cái chết của Trạng.",
-      "downloads": 210,
+      "downloads": 211,
       "genres": [
         "Tiếu lâm",
         "Việt Nam"
@@ -2045,7 +2045,7 @@
       "readSecs": 1710,
       "title": "Trạng Quỳnh",
       "version": 1,
-      "week": 26
+      "week": 27
     },
     {
       "added": "2026-11-03",
@@ -2054,7 +2054,7 @@
       "chars": 922113,
       "cover": "/api/books/tay-so-ba-vuong-hang-vo/cover?v=2",
       "description": "Cuộc đời Hạng Võ, từ dòng dõi quý tộc nước Sở lưu vong, cùng chú Hạng Lương khởi binh ở Hội Kê, phá quân Tần ở Cự Lộc, xưng Tây Sở Bá Vương, đến cuộc tranh hùng với Lưu Bang và bi kịch Cai Hạ, Ô Giang. Tiểu thuyết lịch sử nhiều chương, có Hàn Tín, Phạm Tăng, Trương Lương, Ngu Cơ.",
-      "downloads": 168,
+      "downloads": 169,
       "genres": [
         "Tiểu thuyết lịch sử",
         "Trung Hoa"
@@ -2069,7 +2069,7 @@
       ],
       "title": "Tây Sở bá vương Hạng Võ",
       "version": 2,
-      "week": 26
+      "week": 27
     },
     {
       "added": "2026-11-03",
@@ -2078,7 +2078,7 @@
       "chars": 155523,
       "cover": "/api/books/tinh-su-vuong-chieu-quan/cover?v=1",
       "description": "Truyện chương hồi về Vương Chiêu Quân, con gái quan thái thú Việt Châu, được Hán Nguyên Đế mơ thấy rồi vời vào cung, bị gian thần Mao Diên Thọ ghen ghét hãm hại. Mao Diên Thọ trốn sang nước Phiên xúi Phiên vương xâm lấn, kéo theo những trận chiến của Lý Lăng, Tô Vũ. Gồm 30 hồi.",
-      "downloads": 110,
+      "downloads": 111,
       "genres": [
         "Tiểu thuyết lịch sử",
         "Trung Hoa"
@@ -2093,7 +2093,7 @@
       ],
       "title": "Tình sử Vương Chiêu Quân",
       "version": 1,
-      "week": 18
+      "week": 19
     },
     {
       "added": "2026-11-03",
@@ -2200,7 +2200,7 @@
       "chars": 728658,
       "cover": "/api/books/te-tuong-luu-gu/cover?v=5",
       "description": "Tiểu thuyết chương hồi về Lưu Dung, tức Tể tướng Lưu Gù, trung thần có tài xử án đời Càn Long. Ông liên tục đấu trí với gian thần Hòa Thân, từ vụ án giết người ở Hồ Nam tới ngày nhà vua thoái vị, Gia Khánh lên ngôi. Câu chuyện đan xen án lạ, chuyện cung đình và tiếng cười.",
-      "downloads": 204,
+      "downloads": 205,
       "genres": [
         "Tiểu thuyết lịch sử",
         "Trinh thám, kỳ án",
@@ -2218,7 +2218,7 @@
       ],
       "title": "Tể Tướng Lưu Gù",
       "version": 5,
-      "week": 23
+      "week": 24
     },
     {
       "added": "2026-11-05",
@@ -2227,7 +2227,7 @@
       "chars": 46735154,
       "cover": "/api/books/kiem-lai/cover?v=5",
       "description": "Tiên hiệp huyền huyễn dài kỳ: Trần Bình An, thiếu niên mồ côi từng làm học đồ ở long diêu (lò gốm) của một trấn nhỏ, bước vào thế giới tu hành đầy kiếm tu, sơn thủy và nhân tình. Truyện đi qua Bảo Bình Châu, Kiếm Khí Trường Thành, Lạc Phách Sơn, với những gương mặt như Ninh Diêu, Lưu Tiện Dương, Thôi Sàm. Chia 15 quyển, kèm ngoại truyện.",
-      "downloads": 1534,
+      "downloads": 1537,
       "genres": [
         "Tiên hiệp, huyền huyễn",
         "Trung Hoa"
@@ -2240,10 +2240,10 @@
         "avg": 5,
         "count": 2
       },
-      "readSecs": 4821870,
+      "readSecs": 4853100,
       "title": "Kiếm Lai",
       "version": 5,
-      "week": 159
+      "week": 162
     },
     {
       "added": "2026-11-11",
@@ -2252,7 +2252,7 @@
       "chars": 896892,
       "cover": "/api/books/su-thi-mahabharata/cover?v=2",
       "description": "Sử thi đồ sộ của Ấn Độ cổ, từ lời thề của Devavrata, người về sau mang tên Bhishma, đến cuộc chiến giữa hai dòng họ Pandava và Kaurava trên chiến địa Kurukshetra, với Arjuna, Yudhishthira, Draupadi, Karna, Duryodhana, Krishna. Có lời nói đầu giới thiệu Ấn Độ cổ đại, kèm Chí Tôn ca (Bhagavad Gita) và chú thích.",
-      "downloads": 116,
+      "downloads": 117,
       "genres": [
         "Cổ tích, thần thoại",
         "Nước ngoài"
@@ -2268,7 +2268,7 @@
       "title": "Sử thi Mahabharata",
       "translator": "Cao Huy Đỉnh, Phạm Thủy Ba, Nguyễn Quế Dương dịch",
       "version": 2,
-      "week": 19
+      "week": 20
     },
     {
       "added": "2026-11-11",
@@ -2277,7 +2277,7 @@
       "chars": 342476,
       "cover": "/api/books/su-thi-ramayana/cover?v=2",
       "description": "Chuyện hoàng tử Rama xứ Kôxala, vợ chàng là Xita bị chúa quỷ Ravana bắt đi, và cuộc hành trình cùng em Lasơmana, vua khỉ Xugriva và Hanuman vượt đại dương, vây hãm Lanka để cứu nàng. R. K. Narayan kể lại sử thi Ấn Độ bằng văn xuôi, dựa theo bản tiếng Tamil của Kamban, chia thành 15 chương.",
-      "downloads": 151,
+      "downloads": 152,
       "genres": [
         "Cổ tích, thần thoại",
         "Nước ngoài"
@@ -2293,7 +2293,7 @@
       ],
       "title": "Sử thi Ramayana",
       "version": 2,
-      "week": 22
+      "week": 23
     },
     {
       "added": "2026-11-12",
@@ -2415,7 +2415,7 @@
       "chars": 753205,
       "cover": "/api/books/lich-su-nhat-ban/cover?v=1",
       "description": "Lịch sử Nhật Bản từ thần thoại dựng nước và những cư dân đầu tiên trên quần đảo, qua Yamato, thời Nara, Heian, Kamakura, Ashikaga, Tokugawa, cho tới Minh Trị hiện đại hóa và giai đoạn bành trướng đến 1952. Sách chia năm phần, 17 chương, có cả văn học, tôn giáo, nghệ thuật; R.H.P. Mason và J.G. Caiger biên soạn, Nguyễn Văn Sỹ dịch.",
-      "downloads": 146,
+      "downloads": 147,
       "genres": [
         "Lịch sử",
         "Nước ngoài"
@@ -2432,7 +2432,7 @@
       "title": "Lịch Sử Nhật Bản",
       "translator": "Nguyễn Văn Sỹ dịch",
       "version": 1,
-      "week": 40
+      "week": 41
     },
     {
       "added": "2026-11-19",
@@ -2441,7 +2441,7 @@
       "chars": 1283098,
       "cover": "/api/books/lich-su-the-gioi-can-dai/cover?v=1",
       "description": "Giáo trình lịch sử thế giới thời Cận đại, từ cách mạng tư sản Anh giữa thế kỷ XVII, cách mạng công nghiệp, nước Mỹ lập quốc, cách mạng Pháp đến Công xã Pari, Quốc tế I và II, đại chiến 1914-1918. Phần phương Đông gồm Nhật Bản, Trung Quốc và các nước Đông Nam Á, Ấn Độ, Tây Nam Á, châu Phi, Mỹ Latinh.",
-      "downloads": 169,
+      "downloads": 171,
       "genres": [
         "Lịch sử",
         "Nước ngoài"
@@ -2457,7 +2457,7 @@
       ],
       "title": "Lịch Sử Thế Giới Cận Đại",
       "version": 1,
-      "week": 42
+      "week": 44
     },
     {
       "added": "2026-11-19",
@@ -2466,7 +2466,7 @@
       "chars": 648925,
       "cover": "/api/books/lich-su-the-gioi-co-dai/cover?v=1",
       "description": "Giáo trình thời Cổ đại, mở đầu bằng xã hội nguyên thủy rồi lần lượt Ai Cập, Lưỡng Hà, Ấn Độ, Trung Quốc, Hi Lạp và Rôma cổ đại. Mỗi nước trình bày từ khi nhà nước xuất hiện qua kinh tế, xã hội, chính trị và thành tựu văn hóa nổi bật. Lương Ninh chủ biên cùng bốn tác giả, có phụ lục và chú thích.",
-      "downloads": 163,
+      "downloads": 164,
       "genres": [
         "Lịch sử",
         "Nước ngoài"
@@ -2482,7 +2482,7 @@
       ],
       "title": "Lịch Sử Thế Giới Cổ Đại",
       "version": 1,
-      "week": 51
+      "week": 52
     },
     {
       "added": "2026-11-19",
@@ -2491,7 +2491,7 @@
       "chars": 854637,
       "cover": "/api/books/lich-su-the-gioi-trung-dai/cover?v=1",
       "description": "Giáo trình lịch sử thế giới thời Trung đại, gồm hai phần. Phần Tây Âu: hình thành chế độ phong kiến, thành thị, Giáo hội và Thập tự chinh, Phục hưng, Cải cách tôn giáo, phát kiến địa lí, cách mạng Nêđéclan. Phần phương Đông: Trung Quốc, Mông Cổ, Triều Tiên, Nhật Bản, Ấn Độ và A Rập.",
-      "downloads": 154,
+      "downloads": 155,
       "genres": [
         "Lịch sử",
         "Nước ngoài"
@@ -2507,7 +2507,7 @@
       ],
       "title": "Lịch Sử Thế Giới Trung Đại",
       "version": 1,
-      "week": 42
+      "week": 43
     },
     {
       "added": "2026-11-19",
@@ -2556,7 +2556,7 @@
         "avg": 5,
         "count": 1
       },
-      "readSecs": 10080,
+      "readSecs": 10350,
       "rights": "Nguyên tác thuộc phạm vi công cộng. Bản dịch tham khảo, không thay thế bản khảo chứng.",
       "series": "Tứ Khố Toàn Thư",
       "tags": [
@@ -2628,7 +2628,7 @@
       "chars": 91776,
       "cover": "/api/books/ha-noi-bam-sau-pho-phuong/cover?v=1",
       "description": "Tập tùy bút của Thạch Lam về đời sống thường ngày của Hà Nội xưa: những biển hàng, phố nghề như Hàng Mứt, Hàng Đường, rồi quà rong, phở, bún sườn, bánh đậu, cốm, và chợ Mát ban đêm, hàng nước, hiệu cao lâu khách. Nhà văn kể chuyện ăn uống bằng giọng tinh tế, coi đó là một phần lịch sử của Thăng Long.",
-      "downloads": 118,
+      "downloads": 119,
       "genres": [
         "Tùy bút, ký",
         "Việt Nam"
@@ -2644,7 +2644,7 @@
       ],
       "title": "Hà Nội băm sáu phố phường",
       "version": 1,
-      "week": 50
+      "week": 51
     },
     {
       "added": "2026-11-24",
@@ -2682,7 +2682,7 @@
       "chars": 137240,
       "cover": "/api/books/mon-la-mien-nam/cover?v=1",
       "description": "Tùy bút ẩm thực của Vũ Bằng, người Bắc sống ở miền Nam, tìm đến những món lạ và dân dã: canh rùa, chuột thịt, khô, đuông, cháo cóc, dơi huyết, bò kiến, tóp mỡ ngào đường. Mỗi chương một món, chuyện ăn xen lẫn cảnh, người miền Nam và nỗi nhớ quê Bắc của người xa xứ.",
-      "downloads": 120,
+      "downloads": 121,
       "genres": [
         "Tùy bút, ký",
         "Việt Nam"
@@ -2697,7 +2697,7 @@
       ],
       "title": "Món lạ miền Nam",
       "version": 1,
-      "week": 43
+      "week": 44
     },
     {
       "added": "2026-11-26",
@@ -2740,7 +2740,7 @@
       "kind": "book",
       "language": "vi",
       "listenSecs": 55467,
-      "readSecs": 14580,
+      "readSecs": 14610,
       "tags": [
         "Nước ngoài › Âu – Mỹ"
       ],
@@ -2756,7 +2756,7 @@
       "chars": 11226281,
       "cover": "/api/books/tu-kho-toan-thu-y-gia-loai/cover?v=3",
       "description": "Tuyển tập giới thiệu các trước tác y học cổ truyền thuộc Y Gia loại của Tứ Khố Toàn Thư, có đề yếu và bản dịch tiếng Việt. Người đọc có thể tìm hiểu cách trình bày lý luận y học cổ qua những văn bản như Nạn kinh. Bản dịch phục vụ tham khảo lịch sử tư tưởng, không thay thế bản khảo chứng hoặc chỉ định của thầy thuốc.",
-      "downloads": 167,
+      "downloads": 168,
       "genres": [
         "Khoa học, y học",
         "Trung Hoa"
@@ -2778,7 +2778,7 @@
       "title": "Tứ Khố Toàn Thư — Y Gia loại",
       "translator": "LaziBook dịch",
       "version": 3,
-      "week": 77
+      "week": 78
     },
     {
       "added": "2026-11-27",
@@ -2787,7 +2787,7 @@
       "chars": 16186700,
       "cover": "/api/books/arsene-lupin-toan-tap-song-ngu/cover?v=1",
       "description": "Các truyện về siêu trộm Arsène Lupin của Maurice Leblanc: Arsène Lupin đối đầu Herlock Sholmès, Cây kim rỗng, 813, Nút chai pha lê, Tam giác vàng, Nữ bá tước Cagliostro, Cô gái mắt xanh lục… Bản song ngữ: mỗi đoạn tiếng Việt đi liền với nguyên văn tiếng Anh, tên truyện kèm tiêu đề tiếng Anh.",
-      "downloads": 98,
+      "downloads": 99,
       "genres": [
         "Trinh thám, kỳ án",
         "Nước ngoài"
@@ -2802,7 +2802,7 @@
       ],
       "title": "Arsène Lupin Toàn Tập (song ngữ)",
       "version": 1,
-      "week": 42
+      "week": 43
     },
     {
       "added": "2026-11-27",
@@ -2811,7 +2811,7 @@
       "chars": 7724107,
       "cover": "/api/books/arsene-lupin-toan-tap/cover?v=1",
       "description": "Toàn tập truyện về Arsène Lupin của Maurice Leblanc: tên trộm hào hoa, bậc thầy cải trang, đôi khi làm thám tử phá những vụ án khó. Gồm các truyện ngắn Vụ bắt giữ Arsène Lupin, Chiếc vòng cổ của Hoàng hậu và các tiểu thuyết Cây kim rỗng, 813, Tam giác vàng, Nữ bá tước Cagliostro. Bản chỉ có tiếng Việt.",
-      "downloads": 121,
+      "downloads": 122,
       "genres": [
         "Trinh thám, kỳ án",
         "Nước ngoài"
@@ -2826,7 +2826,7 @@
       ],
       "title": "Arsène Lupin Toàn Tập",
       "version": 1,
-      "week": 48
+      "week": 49
     },
     {
       "added": "2026-11-27",
@@ -2963,8 +2963,8 @@
       "id": "cam-nang-song-dang-gia",
       "kind": "book",
       "language": "vi",
-      "listenSecs": 2140,
-      "readSecs": 555,
+      "listenSecs": 2362,
+      "readSecs": 600,
       "sharedBy": {
         "name": "Tu Dang Ngoc",
         "uid": "lb_-TM_F86WlEbL8vL9"
@@ -3153,7 +3153,7 @@
       "chars": 149239,
       "cover": "/api/books/hau-tran-dat-su/cover?v=1",
       "description": "Tiểu thuyết lịch sử bằng chữ Hán của Phan Bội Châu, 22 tiết kể về nghĩa quân Hậu Trần chống quân Minh.",
-      "downloads": 14,
+      "downloads": 15,
       "genres": [
         "Tiểu thuyết lịch sử",
         "Việt Nam"
@@ -3168,7 +3168,7 @@
       "title": "Hậu Trần dật sử",
       "translator": "LaziBook dịch",
       "version": 1,
-      "week": 14
+      "week": 15
     },
     {
       "added": "2026-12-05",
@@ -3257,7 +3257,7 @@
       "chars": 63381,
       "cover": "/api/books/lich-su-nam-tien-cua-dan-toc-ta/cover?v=1",
       "description": "Cuộc mở đất về phương Nam của người Việt qua các triều đại, từ thời Bắc thuộc, đánh Chiêm Thành đến khai phá đất Chân Lạp, do Trúc Khê Ngô Văn Triện biên soạn.",
-      "downloads": 16,
+      "downloads": 17,
       "genres": [
         "Lịch sử",
         "Việt Nam"
@@ -3271,7 +3271,7 @@
       ],
       "title": "Lịch sử Nam tiến của dân tộc ta",
       "version": 1,
-      "week": 16,
+      "week": 17,
       "year": "1929"
     },
     {
@@ -3281,7 +3281,7 @@
       "chars": 276091,
       "cover": "/api/books/nam-hai-di-nhan-liet-truyen/cover?v=1",
       "description": "55 truyện các bậc anh kiệt, danh thần, danh hiền, văn tài, mãnh tướng, thần linh, tiên tích của nước Nam, do Phan Kế Bính soạn (1909), Lê Văn Phúc hiệu chính và bổ sung.",
-      "downloads": 17,
+      "downloads": 19,
       "genres": [
         "Lịch sử",
         "Việt Nam"
@@ -3295,7 +3295,7 @@
       ],
       "title": "Nam Hải dị nhân liệt truyện",
       "version": 1,
-      "week": 17,
+      "week": 19,
       "year": "1909"
     },
     {
@@ -3331,7 +3331,7 @@
       "chars": 1331100,
       "cover": "/api/books/nho-giao/cover?v=1",
       "description": "Khảo cứu Nho giáo của Trần Trọng Kim: từ thời thượng cổ, Khổng Tử, Mạnh Tử, Tuân Tử qua các đời Hán, Đường, Tống, Nguyên, Minh, Thanh đến Nho giáo ở Việt Nam; đủ bốn quyển, kèm Tổng kết và phụ lục bàn với Phan Khôi.",
-      "downloads": 21,
+      "downloads": 22,
       "genres": [
         "Triết học, tôn giáo",
         "Việt Nam"
@@ -3346,7 +3346,7 @@
       ],
       "title": "Nho giáo",
       "version": 1,
-      "week": 21,
+      "week": 22,
       "year": "1930"
     },
     {
@@ -3482,7 +3482,7 @@
       "chars": 29218,
       "cover": "/api/books/tay-son-thuat-luoc/cover?v=1",
       "description": "Sách khuyết danh chép tóm việc nhà Tây Sơn từ năm Nhâm Dần (1782) đến khi mất (1802), kèm nhiều giai thoại về Nguyễn Huệ và các bề tôi chưa thấy sử khác chép.",
-      "downloads": 26,
+      "downloads": 27,
       "genres": [
         "Lịch sử",
         "Việt Nam"
@@ -3498,7 +3498,7 @@
       "title": "Tây Sơn thuật lược",
       "translator": "LaziBook dịch",
       "version": 1,
-      "week": 26
+      "week": 27
     },
     {
       "added": "2026-12-05",
@@ -3507,7 +3507,7 @@
       "chars": 93453,
       "cover": "/api/books/viet-nam-vong-quoc-su/cover?v=1",
       "description": "Phan Bội Châu viết năm 1905, Lương Khải Siêu đề tựa: nguyên nhân mất nước, truyện các chí sĩ, tình cảnh dân Việt dưới ách thực dân và tương lai Việt Nam.",
-      "downloads": 21,
+      "downloads": 22,
       "genres": [
         "Lịch sử",
         "Việt Nam"
@@ -3522,7 +3522,7 @@
       "title": "Việt Nam vong quốc sử",
       "translator": "LaziBook dịch",
       "version": 1,
-      "week": 21,
+      "week": 22,
       "year": "1905"
     },
     {
@@ -3606,7 +3606,7 @@
       "chars": 1308359,
       "cover": "/api/books/dai-nam-liet-truyen/cover?v=1",
       "description": "Truyện ký các nhân vật trong chính sử triều Nguyễn: hậu phi, hoàng tử, công chúa, công thần, ẩn sĩ, cao tăng và nghịch thần. Ấn bản có Tiền biên (6 quyển, thời các chúa Nguyễn) và Chính biên Sơ tập (33 quyển).",
-      "downloads": 24,
+      "downloads": 25,
       "genres": [
         "Lịch sử",
         "Việt Nam"
@@ -3622,7 +3622,7 @@
       "title": "Đại Nam liệt truyện",
       "translator": "LaziBook dịch",
       "version": 1,
-      "week": 24
+      "week": 25
     },
     {
       "added": "2026-12-05",
@@ -3631,7 +3631,7 @@
       "chars": 75084,
       "cover": "/api/books/dai-nam-quoc-su-dien-ca/cover?v=1",
       "description": "Lịch sử Việt Nam kể bằng hơn 2.000 câu thơ lục bát, từ họ Hồng Bàng đến nhà Tây Sơn, do Lê Ngô Cát soạn, Phạm Đình Toái nhuận sắc đời Tự Đức; bản quốc ngữ của Trương Vĩnh Ký.",
-      "downloads": 33,
+      "downloads": 34,
       "genres": [
         "Thơ",
         "Lịch sử",
@@ -3645,7 +3645,7 @@
       ],
       "title": "Đại Nam quốc sử diễn ca",
       "version": 1,
-      "week": 33,
+      "week": 34,
       "year": "1870"
     },
     {
@@ -3655,7 +3655,7 @@
       "chars": 14841187,
       "cover": "/api/books/dai-nam-thuc-luc/cover?v=1",
       "description": "Bộ chính sử biên niên đồ sộ nhất của triều Nguyễn: Tiền biên 12 quyển chép chín đời chúa Nguyễn (1558–1777), cùng Chính biên ba kỷ đầu đời Gia Long, Minh Mạng, Thiệu Trị — tổng cộng 364 quyển.",
-      "downloads": 31,
+      "downloads": 33,
       "genres": [
         "Lịch sử",
         "Việt Nam"
@@ -3672,7 +3672,7 @@
       "title": "Đại Nam thực lục",
       "translator": "LaziBook dịch",
       "version": 1,
-      "week": 31
+      "week": 33
     },
     {
       "added": "2026-12-05",
@@ -3681,7 +3681,7 @@
       "chars": 1567417,
       "cover": "/api/books/dai-viet-su-ky-tien-bien/cover?v=1",
       "description": "Sử biên niên do Ngô Thì Sĩ soạn, Ngô Thì Nhậm biên tập: 17 quyển chép từ họ Hồng Bàng đến hết thời thuộc Minh, với nhiều lời bàn khảo xét lại sử cũ.",
-      "downloads": 30,
+      "downloads": 31,
       "genres": [
         "Lịch sử",
         "Việt Nam"
@@ -3696,7 +3696,7 @@
       "title": "Đại Việt sử ký tiền biên",
       "translator": "LaziBook dịch",
       "version": 1,
-      "week": 30
+      "week": 31
     },
     {
       "added": "2026-12-05",
@@ -3705,7 +3705,7 @@
       "chars": 322176,
       "cover": "/api/books/dai-viet-thong-su/cover?v=1",
       "description": "Bộ sử kỷ truyện về triều Lê sơ của Lê Quý Đôn. Ấn bản có Đế kỷ chép việc vua Lê Thái Tổ dấy nghĩa Lam Sơn và trị nước, cùng Nghịch thần truyện về các vua nhà Mạc.",
-      "downloads": 39,
+      "downloads": 40,
       "genres": [
         "Lịch sử",
         "Việt Nam"
@@ -3720,7 +3720,7 @@
       "title": "Đại Việt thông sử",
       "translator": "LaziBook dịch",
       "version": 1,
-      "week": 39,
+      "week": 40,
       "year": "1749"
     },
     {
@@ -3730,7 +3730,7 @@
       "chars": 582355,
       "cover": "/api/books/chuyen-it-nguoi-biet-toan-tap-truyen-ky-di-dan-gian-trieu-san/cover?v=1",
       "description": "Bản hiệu đính Hán Việt, thống nhất tên gia tộc, địa danh, pháp khí, chiêu thức và nghi lễ. Giữ nguyên 217 phần của bản dịch tiếng Việt. Anh đã nghe nói đến “dân tộc thứ 57” của Trung Quốc chưa? Trên mảnh đất Trung Hoa lâu đời có một vùng với bản sắc văn hóa địa phương rất riêng: Triều Sán. Lấy bối cảnh Triều Sán thời xã hội cũ, tiểu thuyết kể lại nhiều nét văn hóa ít người biết, giúp người đọc hiểu thêm về vùng đất có nền văn minh lâu đời này. Nhân vật chính Chung Văn Đông vận dụng Bí thuật Thiên sư Chung Quỳ để đặt chân khắp vùng Triều…",
-      "downloads": 33,
+      "downloads": 34,
       "genres": [
         "Văn hoá, phong tục",
         "Trung Hoa"
@@ -3746,7 +3746,7 @@
       },
       "title": "Chuyện ít người biết: Toàn tập truyện kỳ dị dân gian Triều Sán",
       "version": 1,
-      "week": 33
+      "week": 34
     },
     {
       "added": "2026-12-06",

@@ -1,0 +1,32 @@
+{
+  "id": "261204092311-001-f8a5",
+  "templateId": "001",
+  "templateTitle": "Hố đen giả định",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "WHAT IF? EP. 01\nWhat if the Sun vanished for 8 minutes?\nFor 8 minutes and 20 seconds, nothing changes — sunlight is still on its way.\nThen the sky turns pitch black. Earth shoots off into deep space at 30 km/s.\nWithin days, global temperature plunges below freezing, and within a year, -70°C.\nCould humanity survive underground? Drop your answer below!",
+  "durationS": 22,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "auto",
+    "voice": "auto",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "opus",
+    "id": "claude-opus-5-5",
+    "why": "mẫu 3D/shader"
+  },
+  "guidanceLang": "auto",
+  "status": "waiting_agent",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-04T09:23:11.163Z",
+  "updatedAt": "2026-12-04T09:23:11.167Z",
+  "engine": "manual"
+}

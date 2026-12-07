@@ -31,11 +31,31 @@ import {
   hasLocalVieNeu,
   episodeSceneDir,
   buildTimelinePlan,
+  autoFitTimelineToVoice,
+  normalizeCrop,
+  normalizeCaptionLayout,
   generateEpisodeSceneFiles,
   generateAudioPreview,
   renderWithLumReels,
 } from './video-gen.mjs';
 import { getPublicVoiceSettings, saveVoiceSettings } from './voice-config.mjs';
+import {
+  listChannels,
+  listChannelClips,
+  getClipDetail,
+  resolveClipFile,
+  updateClipAudio,
+  autoFitClipAudio,
+  updateClipScene,
+  syncClip,
+  generateClipAudioPreview,
+  renderClipWithLumReels,
+} from './channels-store.mjs';
+import {
+  getCapCutStatus,
+  saveCapCutSettings,
+  exportToCapCut,
+} from './capcut-export.mjs';
 import {
   VISUAL_COMBOS,
   LAYOUT_MODES,
@@ -49,6 +69,11 @@ import {
   autoFillEpisodeVisuals,
   sceneMediaDir,
 } from './visual-sources.mjs';
+import {
+  HYBRID_ARCHETYPES_META,
+  listEpisodeMediaFiles,
+  buildHybridEpisodePlan,
+} from './hybrid-director.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, 'web');
@@ -142,9 +167,13 @@ async function readBody(req) {
 
 export function createBookStudioServer({
   baseDir,
+  channelsOpts = {},
+  capcutDraftsDir,
   syncImpl = syncCatalog,
   renderImpl = renderWithLumReels,
   audioPreviewImpl = generateAudioPreview,
+  clipRenderImpl = renderClipWithLumReels,
+  clipAudioImpl = generateClipAudioPreview,
   visualFetchImpl = fetch,
 } = {}) {
   const dir = () => baseDir || getBooksDir();
@@ -169,6 +198,7 @@ export function createBookStudioServer({
       visualCombos: VISUAL_COMBOS,
       layoutModes: LAYOUT_MODES,
       visualStyles: VISUAL_STYLES,
+      hybridArchetypes: HYBRID_ARCHETYPES_META,
       wikimediaPresets: WIKIMEDIA_PRESETS,
       lumreelsInstalled: fs.existsSync(path.join(LUMREELS_DIR, 'cli.mjs')),
       vieneuInstalled: hasLocalVieNeu(),
@@ -271,28 +301,107 @@ export function createBookStudioServer({
       if (typeof body[k] === 'string') patch[k] = body[k];
     }
     if (Number.isFinite(body.durationS)) patch.durationS = Number(body.durationS);
+    if ('timelineOverrides' in body) patch.timelineOverrides = body.timelineOverrides;
+    if ('captionLayout' in body) patch.captionLayout = body.captionLayout;
+    if ('storyboard' in body) patch.storyboard = Array.isArray(body.storyboard) ? body.storyboard : null;
+    if (body.visuals && typeof body.visuals === 'object') patch.visuals = body.visuals;
     if (Object.keys(patch).length > 0) {
       ep = updateEpisode(p.id, p.epId, patch, dir()) || ep;
     }
 
-    const { timeline, audioJson } = generateEpisodeSceneFiles({
+    const { dir: epDir, timeline, audioJson } = generateEpisodeSceneFiles({
       baseDir: dir(),
       book: detail,
       episode: ep,
       music: body.music,
       voice: body.voice,
     });
+    let audioMeta = null;
+    try {
+      const mp = path.join(epDir, 'preview-audio.meta.json');
+      if (fs.existsSync(mp)) audioMeta = JSON.parse(fs.readFileSync(mp, 'utf8'));
+    } catch {}
+    const sbMap = Object.fromEntries((Array.isArray(ep.storyboard) ? ep.storyboard : []).map((b) => [b.slot, b]));
     const slots = buildSceneSlots(timeline).map((s) => ({
       ...s,
+      badgeLabel: sbMap[s.slot]?.badgeLabel || ep.visuals?.[s.slot]?.badgeLabel || '',
       suggestedPrompt: buildAiPromptForScene(detail, s.text, ep.visualStyle || 'ink-watercolor'),
-      visual: (ep.visuals && ep.visuals[s.slot]) || null,
+      visual: (ep.visuals && ep.visuals[s.slot]) || sbMap[s.slot]?.visual || null,
+      crop: normalizeCrop(ep.visuals?.[s.slot]?.crop),
     }));
     send(res, 200, {
       ok: true,
       sceneUrl: `/api/books/${encodeURIComponent(p.id)}/episodes/${encodeURIComponent(p.epId)}/scene/index.html?v=${Date.now()}`,
       timeline,
       slots,
+      hasStoryboard: Boolean(Array.isArray(ep.storyboard) && ep.storyboard.length),
+      mediaFiles: listEpisodeMediaFiles(dir(), p.id, p.epId),
+      captionLayout: normalizeCaptionLayout(ep.captionLayout),
       audio: audioJson,
+      audioMeta,
+    });
+  });
+
+  // --- TỰ GIÃN TIMELINE CHỐNG CHỒNG CÂU THEO ĐỘ DÀI GIỌNG TTS THỰC TẾ ---
+  route('POST', '/api/books/:id/episodes/:epId/timeline/autofit', async (req, res, p) => {
+    const body = await readBody(req);
+    const detail = getBookDetail(p.id, dir());
+    if (!detail) return send(res, 404, { error: 'Không tìm thấy sách' });
+    let ep = detail.episodes.find((e) => e.id === p.epId);
+    if (!ep) return send(res, 404, { error: 'Không tìm thấy tập video' });
+
+    const epDir = episodeSceneDir(dir(), p.id, p.epId);
+    let voiceMeta = Array.isArray(body.voiceMeta) ? body.voiceMeta : [];
+    if (!voiceMeta.length) {
+      try {
+        const mp = path.join(epDir, 'preview-audio.meta.json');
+        if (fs.existsSync(mp)) {
+          const parsed = JSON.parse(fs.readFileSync(mp, 'utf8'));
+          if (Array.isArray(parsed.voice)) voiceMeta = parsed.voice;
+        }
+      } catch {}
+    }
+
+    const fit = autoFitTimelineToVoice(detail, ep, voiceMeta);
+    ep = updateEpisode(p.id, p.epId, { durationS: fit.durationS, timelineOverrides: fit.timelineOverrides }, dir()) || ep;
+    const { timeline, audioJson } = generateEpisodeSceneFiles({ baseDir: dir(), book: detail, episode: ep });
+    const slots = buildSceneSlots(timeline).map((s) => ({
+      ...s,
+      suggestedPrompt: buildAiPromptForScene(detail, s.text, ep.visualStyle || 'ink-watercolor'),
+      visual: (ep.visuals && ep.visuals[s.slot]) || null,
+      crop: normalizeCrop(ep.visuals?.[s.slot]?.crop),
+    }));
+    send(res, 200, {
+      ok: true,
+      episode: ep,
+      timeline,
+      slots,
+      audio: audioJson,
+      sceneUrl: `/api/books/${encodeURIComponent(p.id)}/episodes/${encodeURIComponent(p.epId)}/scene/index.html?v=${Date.now()}`,
+    });
+  });
+
+  // --- CẬP NHẬT PAN/ZOOM CROP CHO TỪNG CẢNH HOẶC VỊ TRÍ PHỤ ĐỀ (WYSIWYG) ---
+  route('PATCH', '/api/books/:id/episodes/:epId/visuals/:slot/crop', async (req, res, p) => {
+    const body = await readBody(req);
+    const detail = getBookDetail(p.id, dir());
+    if (!detail) return send(res, 404, { error: 'Không tìm thấy sách' });
+    let ep = detail.episodes.find((e) => e.id === p.epId);
+    if (!ep) return send(res, 404, { error: 'Không tìm thấy tập video' });
+
+    const crop = normalizeCrop(body.crop || body);
+    const patch = { visuals: { [p.slot]: { crop } } };
+    if (body.captionLayout) patch.captionLayout = normalizeCaptionLayout(body.captionLayout);
+    ep = updateEpisode(p.id, p.epId, patch, dir()) || ep;
+    const { timeline } = generateEpisodeSceneFiles({ baseDir: dir(), book: detail, episode: ep });
+    send(res, 200, {
+      ok: true,
+      slot: p.slot,
+      crop,
+      captionLayout: normalizeCaptionLayout(ep.captionLayout),
+      episode: ep,
+      timeline,
+      sceneUrl: `/api/books/${encodeURIComponent(p.id)}/episodes/${encodeURIComponent(p.epId)}/scene/index.html?v=${Date.now()}`,
     });
   });
 
@@ -329,13 +438,26 @@ export function createBookStudioServer({
       asset: body.asset,
       fetchImpl: visualFetchImpl,
     });
-    ep = updateEpisode(p.id, p.epId, { visuals: { [body.slot]: savedVisual } }, dir()) || ep;
+    const epPatch = { visuals: { [body.slot]: savedVisual } };
+    if (Array.isArray(ep.storyboard) && ep.storyboard.length) {
+      epPatch.storyboard = ep.storyboard.map((b) =>
+        b.slot === body.slot
+          ? {
+              ...b,
+              ...(body.badgeLabel !== undefined ? { badgeLabel: String(body.badgeLabel).trim() } : {}),
+              visual: savedVisual,
+            }
+          : b,
+      );
+    }
+    ep = updateEpisode(p.id, p.epId, epPatch, dir()) || ep;
     const { timeline } = generateEpisodeSceneFiles({ baseDir: dir(), book: detail, episode: ep });
     send(res, 200, {
       ok: true,
       slot: body.slot,
       visual: savedVisual,
       episode: ep,
+      mediaFiles: listEpisodeMediaFiles(dir(), p.id, p.epId),
       sceneUrl: `/api/books/${encodeURIComponent(p.id)}/episodes/${encodeURIComponent(p.epId)}/scene/index.html?v=${Date.now()}`,
       slots: buildSceneSlots(timeline).map((s) => ({
         ...s,
@@ -366,13 +488,20 @@ export function createBookStudioServer({
       seed: Number(body.seed) || Math.floor(Math.random() * 9999),
       fetchImpl: visualFetchImpl,
     });
-    ep = updateEpisode(p.id, p.epId, { visuals: { [slot]: savedVisual }, visualStyle: style }, dir()) || ep;
+    if (body.callout) savedVisual.callout = String(body.callout).trim();
+    if (body.paperFilter !== false) savedVisual.paperFilter = true;
+    const epPatch = { visuals: { [slot]: savedVisual }, visualStyle: style };
+    if (Array.isArray(ep.storyboard) && ep.storyboard.length) {
+      epPatch.storyboard = ep.storyboard.map((b) => (b.slot === slot ? { ...b, visual: savedVisual } : b));
+    }
+    ep = updateEpisode(p.id, p.epId, epPatch, dir()) || ep;
     const { timeline } = generateEpisodeSceneFiles({ baseDir: dir(), book: detail, episode: ep });
     send(res, 200, {
       ok: true,
       slot,
       visual: savedVisual,
       episode: ep,
+      mediaFiles: listEpisodeMediaFiles(dir(), p.id, p.epId),
       sceneUrl: `/api/books/${encodeURIComponent(p.id)}/episodes/${encodeURIComponent(p.epId)}/scene/index.html?v=${Date.now()}`,
       slots: buildSceneSlots(timeline).map((s) => ({
         ...s,
@@ -389,32 +518,66 @@ export function createBookStudioServer({
     let ep = detail.episodes.find((e) => e.id === p.epId);
     if (!ep) return send(res, 404, { error: 'Không tìm thấy tập video' });
 
-    const combo = body.visualCombo || ep.visualCombo || 'auto-smart';
+    const combo = body.visualCombo || ep.visualCombo || 'editorial-hybrid';
     const layoutMode = body.layoutMode || ep.layoutMode || 'visual-focus';
     const style = body.visualStyle || ep.visualStyle || 'ink-watercolor';
-    const timeline = buildTimelinePlan(detail, ep);
 
-    const visuals = await autoFillEpisodeVisuals({
-      baseDir: dir(),
-      book: detail,
-      episode: ep,
-      timeline,
-      combo,
-      style,
-      fetchImpl: visualFetchImpl,
-    });
-    ep = updateEpisode(p.id, p.epId, { visualCombo: combo, layoutMode, visualStyle: style, visuals }, dir()) || ep;
-    generateEpisodeSceneFiles({ baseDir: dir(), book: detail, episode: ep });
+    let visuals;
+    if (combo === 'editorial-hybrid') {
+      const plan = buildHybridEpisodePlan({ baseDir: dir(), book: detail, episode: ep, style });
+      visuals = plan.visuals;
+      ep = updateEpisode(p.id, p.epId, { visualCombo: combo, layoutMode, visualStyle: style, visuals, storyboard: plan.storyboard, timelineOverrides: null }, dir()) || ep;
+    } else {
+      const timeline = buildTimelinePlan(detail, ep);
+      visuals = await autoFillEpisodeVisuals({
+        baseDir: dir(),
+        book: detail,
+        episode: ep,
+        timeline,
+        combo,
+        style,
+        fetchImpl: visualFetchImpl,
+      });
+      ep = updateEpisode(p.id, p.epId, { visualCombo: combo, layoutMode, visualStyle: style, visuals }, dir()) || ep;
+    }
+    const { timeline } = generateEpisodeSceneFiles({ baseDir: dir(), book: detail, episode: ep });
     send(res, 200, {
       ok: true,
       visualCombo: combo,
       layoutMode,
       visualStyle: style,
       episode: ep,
+      hasStoryboard: Boolean(Array.isArray(ep.storyboard) && ep.storyboard.length),
+      mediaFiles: listEpisodeMediaFiles(dir(), p.id, p.epId),
       sceneUrl: `/api/books/${encodeURIComponent(p.id)}/episodes/${encodeURIComponent(p.epId)}/scene/index.html?v=${Date.now()}`,
       slots: buildSceneSlots(timeline).map((s) => ({
         ...s,
         suggestedPrompt: buildAiPromptForScene(detail, s.text, style),
+        visual: (ep.visuals && ep.visuals[s.slot]) || null,
+      })),
+    });
+  });
+
+  route('GET', '/api/books/:id/episodes/:epId/media/list', (req, res, p) => {
+    const files = listEpisodeMediaFiles(dir(), p.id, p.epId);
+    send(res, 200, { total: files.length, files });
+  });
+
+  route('POST', '/api/books/:id/episodes/:epId/storyboard/reset', (req, res, p) => {
+    const detail = getBookDetail(p.id, dir());
+    if (!detail) return send(res, 404, { error: 'Không tìm thấy sách' });
+    let ep = detail.episodes.find((e) => e.id === p.epId);
+    if (!ep) return send(res, 404, { error: 'Không tìm thấy tập video' });
+    ep = updateEpisode(p.id, p.epId, { storyboard: null, timelineOverrides: null }, dir()) || ep;
+    const { timeline } = generateEpisodeSceneFiles({ baseDir: dir(), book: detail, episode: ep });
+    send(res, 200, {
+      ok: true,
+      episode: ep,
+      hasStoryboard: false,
+      sceneUrl: `/api/books/${encodeURIComponent(p.id)}/episodes/${encodeURIComponent(p.epId)}/scene/index.html?v=${Date.now()}`,
+      slots: buildSceneSlots(timeline).map((s) => ({
+        ...s,
+        suggestedPrompt: buildAiPromptForScene(detail, s.text, ep.visualStyle || 'ink-watercolor'),
         visual: (ep.visuals && ep.visuals[s.slot]) || null,
       })),
     });
@@ -628,6 +791,229 @@ export function createBookStudioServer({
     } catch (err) {
       send(res, 502, { error: err.message });
     }
+  });
+
+  // ==================== ĐA KÊNH & BASA3D (channels/ + clips/ + lumreels/jobs/) ====================
+  route('GET', '/api/channels', (req, res) => {
+    send(res, 200, listChannels(channelsOpts));
+  });
+
+  route('GET', '/api/channels/clips', (req, res, p, q) => {
+    const clips = listChannelClips(
+      {
+        channel: q.get('channel') || 'all',
+        q: q.get('q') || '',
+      },
+      channelsOpts,
+    );
+    send(res, 200, { total: clips.length, clips });
+  });
+
+  route('GET', '/api/clips/:jobId', (req, res, p) => {
+    const detail = getClipDetail(p.jobId, channelsOpts);
+    if (!detail) return send(res, 404, { error: 'Không tìm thấy clip' });
+    const enc = encodeURIComponent(detail.id);
+    send(res, 200, {
+      ...detail,
+      sceneUrl: `/api/clips/${enc}/scene/index.html?v=${Date.now()}`,
+      mp4Url: detail.hasMp4 ? `/api/clips/${enc}/media/mp4?v=${Date.now()}` : null,
+      previewUrl: detail.hasPreview ? `/api/clips/${enc}/media/preview.jpg?v=${Date.now()}` : null,
+      audioUrl: detail.hasAudioPreview ? `/api/clips/${enc}/media/audio.wav?v=${Date.now()}` : null,
+    });
+  });
+
+  route('GET', '/api/clips/:jobId/scene/index.html', (req, res, p) => {
+    const file = resolveClipFile(p.jobId, path.join('scene', 'index.html'), channelsOpts);
+    if (!file) return send(res, 404, { error: 'Không tìm thấy scene/index.html của clip' });
+    sendFile(res, file);
+  });
+
+  route('GET', '/api/clips/:jobId/scene/media/:file', (req, res, p) => {
+    const file = resolveClipFile(p.jobId, path.join('scene', 'media', p.file), channelsOpts);
+    if (!file) return send(res, 404, { error: 'Không tìm thấy tệp media' });
+    sendFile(res, file);
+  });
+
+  route('GET', '/api/clips/:jobId/scene/lib/:sub1', (req, res, p) => {
+    const target = path.normalize(path.join(ENGINE_DIR, p.sub1));
+    if (!target.startsWith(ENGINE_DIR)) return send(res, 403, { error: 'Forbidden' });
+    sendFile(res, target);
+  });
+  route('GET', '/api/clips/:jobId/scene/lib/:sub1/:sub2', (req, res, p) => {
+    const target = path.normalize(path.join(ENGINE_DIR, p.sub1, p.sub2));
+    if (!target.startsWith(ENGINE_DIR)) return send(res, 403, { error: 'Forbidden' });
+    sendFile(res, target);
+  });
+  route('GET', '/api/clips/:jobId/scene/lib/:sub1/:sub2/:sub3', (req, res, p) => {
+    const target = path.normalize(path.join(ENGINE_DIR, p.sub1, p.sub2, p.sub3));
+    if (!target.startsWith(ENGINE_DIR)) return send(res, 403, { error: 'Forbidden' });
+    sendFile(res, target);
+  });
+
+  route('PATCH', '/api/clips/:jobId/audio', async (req, res, p) => {
+    const body = await readBody(req);
+    const updated = updateClipAudio(p.jobId, body, channelsOpts);
+    if (!updated) return send(res, 404, { error: 'Không tìm thấy clip' });
+    send(res, 200, { ok: true, clip: updated });
+  });
+
+  route('POST', '/api/clips/:jobId/audio/autofit', (req, res, p) => {
+    const updated = autoFitClipAudio(p.jobId, channelsOpts);
+    if (!updated) return send(res, 404, { error: 'Không tìm thấy clip' });
+    send(res, 200, { ok: true, clip: updated });
+  });
+
+  route('PATCH', '/api/clips/:jobId/scene', async (req, res, p) => {
+    const body = await readBody(req);
+    const result = updateClipScene(p.jobId, body, channelsOpts);
+    if (!result) return send(res, 404, { error: 'Không tìm thấy clip' });
+    send(res, 200, {
+      ok: true,
+      ...result,
+      sceneUrl: `/api/clips/${encodeURIComponent(p.jobId)}/scene/index.html?v=${Date.now()}`,
+    });
+  });
+
+  route('POST', '/api/clips/:jobId/sync', async (req, res, p) => {
+    const body = await readBody(req);
+    const direction = body.direction === 'import' ? 'import' : 'export';
+    const result = syncClip(p.jobId, direction, channelsOpts);
+    send(res, 200, result);
+  });
+
+  route('POST', '/api/clips/:jobId/audio-preview', async (req, res, p) => {
+    const body = await readBody(req);
+    try {
+      const result = await clipAudioImpl(p.jobId, { baseDir: dir(), force: Boolean(body.force) }, channelsOpts);
+      send(res, 200, {
+        ok: true,
+        cached: Boolean(result.cached),
+        durationS: result.durationS,
+        speaker: result.speaker,
+        music: result.music,
+        warnings: result.warnings || [],
+        voice: result.voice || [],
+        audioUrl: `/api/clips/${encodeURIComponent(p.jobId)}/media/audio.wav?h=${encodeURIComponent(result.hash || Date.now())}`,
+      });
+    } catch (err) {
+      send(res, err.status || 500, { error: `Không tạo được tiếng preview: ${err.message}` });
+    }
+  });
+
+  route('POST', '/api/clips/:jobId/render', async (req, res, p) => {
+    const body = await readBody(req);
+    const detail = getClipDetail(p.jobId, channelsOpts);
+    if (!detail) return send(res, 404, { error: 'Không tìm thấy clip' });
+
+    const key = `clip:${detail.id}`;
+    const current = renderJobs.get(key);
+    if (current && current.state === 'running') {
+      return send(res, 409, { error: 'Clip này đang được render, vui lòng chờ hoàn tất.', job: current });
+    }
+
+    const quality = body.quality || 'draft';
+    const initial = emitRender(key, {
+      clipId: detail.id,
+      state: 'running',
+      pct: 5,
+      logs: [`Bắt đầu render MP4 (${quality}) cho clip "${detail.title}"...`],
+      error: null,
+    });
+
+    (async () => {
+      try {
+        const result = await clipRenderImpl(
+          detail.id,
+          {
+            baseDir: dir(),
+            quality,
+            onProgress: ({ msg, pct }) => {
+              const cur = renderJobs.get(key);
+              const logs = [...(cur?.logs || []), msg].slice(-40);
+              emitRender(key, { pct: pct ?? cur?.pct ?? 50, logs });
+            },
+          },
+          channelsOpts,
+        );
+        const enc = encodeURIComponent(detail.id);
+        emitRender(key, {
+          state: 'done',
+          pct: 100,
+          jobId: result.jobId,
+          mp4Url: `/api/clips/${enc}/media/mp4?v=${Date.now()}`,
+          previewUrl: result.previewPath ? `/api/clips/${enc}/media/preview.jpg?v=${Date.now()}` : null,
+        });
+      } catch (err) {
+        const cur = renderJobs.get(key);
+        const logs = [...(cur?.logs || []), `❌ Lỗi: ${err.message}`].slice(-40);
+        emitRender(key, { state: 'error', error: err.message, logs });
+      }
+    })();
+
+    send(res, 202, initial);
+  });
+
+  route('GET', '/api/clips/:jobId/media/mp4', (req, res, p, q) => {
+    const file = resolveClipFile(p.jobId, 'out.mp4', channelsOpts);
+    if (!file) return send(res, 404, { error: 'Chưa có file MP4 — hãy bấm Gen Video MP4 trước.' });
+    const dl = q.get('download') === '1' ? `${p.jobId}.mp4` : undefined;
+    sendMediaWithRange(req, res, file, { contentType: 'video/mp4', downloadName: dl });
+  });
+
+  route('GET', '/api/clips/:jobId/media/audio.wav', (req, res, p) => {
+    const file = resolveClipFile(p.jobId, 'preview-audio.wav', channelsOpts);
+    if (!file) return send(res, 404, { error: 'Chưa tạo tiếng preview cho clip này.' });
+    sendMediaWithRange(req, res, file, { contentType: 'audio/wav' });
+  });
+
+  route('GET', '/api/clips/:jobId/media/preview.jpg', (req, res, p) => {
+    const file = resolveClipFile(p.jobId, 'preview.jpg', channelsOpts);
+    if (!file) return send(res, 404, { error: 'Chưa có ảnh lưới 16 khung.' });
+    sendFile(res, file);
+  });
+
+  // ==================== XUẤT DRAFT SANG CAPCUT DESKTOP ====================
+  route('GET', '/api/capcut/status', (req, res, p, q) => {
+    const overrideDir = q.get('draftsDir') || capcutDraftsDir;
+    send(res, 200, getCapCutStatus(dir(), { draftsDir: overrideDir || undefined }));
+  });
+
+  route('PUT', '/api/capcut/settings', async (req, res) => {
+    const body = await readBody(req);
+    const saved = saveCapCutSettings(body, dir());
+    send(res, 200, { ok: true, settings: saved, status: getCapCutStatus(dir(), { draftsDir: capcutDraftsDir }) });
+  });
+
+  route('POST', '/api/capcut/export', async (req, res) => {
+    const body = await readBody(req);
+    const sourceType = body.sourceType === 'clip' ? 'clip' : 'book';
+    let book = null;
+    let episode = null;
+    let clipDetail = null;
+
+    if (sourceType === 'clip') {
+      clipDetail = getClipDetail(body.jobId, channelsOpts);
+      if (!clipDetail) return send(res, 404, { error: 'Không tìm thấy clip để xuất sang CapCut' });
+    } else {
+      book = getBookDetail(body.bookId, dir());
+      if (!book) return send(res, 404, { error: 'Không tìm thấy sách' });
+      episode = book.episodes.find((e) => e.id === body.epId);
+      if (!episode) return send(res, 404, { error: 'Không tìm thấy tập video' });
+    }
+
+    const result = exportToCapCut({
+      sourceType,
+      baseDir: dir(),
+      book,
+      episode,
+      clipDetail,
+      mode: body.mode || 'multitrack',
+      draftName: body.draftName || '',
+      baseDraft: body.baseDraft || '',
+      draftsDir: body.draftsDir || capcutDraftsDir || '',
+      force: Boolean(body.force),
+    });
+    send(res, 200, result);
   });
 
   route('GET', '/api/events', (req, res) => {

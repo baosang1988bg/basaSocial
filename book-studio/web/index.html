@@ -43,30 +43,48 @@
       </div>
 
       <div class="studio-grid">
-        <!-- CỘT 1: CHỌN SÁCH & TẬP -->
+        <!-- CỘT 1: CHỌN NGUỒN (150 SÁCH HAY HOẶC KÊNH & BASA3D) -->
         <aside class="studio-col studio-sidebar card">
-          <div class="col-head">
-            <h2>1. Chọn Sách &amp; Tập</h2>
-            <select id="studioBookScope" aria-label="Lọc nhanh danh sách sách">
-              <option value="phase-1">Pha 1 (10 cuốn)</option>
-              <option value="has-ep">Đã có kịch bản</option>
-              <option value="all">Tất cả 150 cuốn</option>
-            </select>
+          <div class="seg-group full-width" id="workspaceSwitcher" role="tablist" aria-label="Chuyển nguồn nội dung">
+            <button class="seg-btn active" data-ws="books" type="button">📚 150 Sách</button>
+            <button class="seg-btn" data-ws="channels" type="button">🎬 Kênh &amp; BASA3D</button>
           </div>
-          <input id="studioBookSearch" type="search" placeholder="Tìm nhanh tên sách..." />
 
-          <div id="studioBookList" class="mini-list"></div>
+          <div id="wsSidebarBooks">
+            <div class="col-head">
+              <h2>1. Chọn Sách &amp; Tập</h2>
+              <select id="studioBookScope" aria-label="Lọc nhanh danh sách sách">
+                <option value="phase-1">Pha 1 (10 cuốn)</option>
+                <option value="has-ep">Đã có kịch bản</option>
+                <option value="all">Tất cả 150 cuốn</option>
+              </select>
+            </div>
+            <input id="studioBookSearch" type="search" placeholder="Tìm nhanh tên sách..." />
 
-          <div class="divider"></div>
-          <div class="col-head">
-            <h3 class="subhead" style="margin:0">Các tập của cuốn này</h3>
-            <button id="btnQuickNewEp" class="btn btn-sm btn-primary" type="button">+ Tập mới</button>
+            <div id="studioBookList" class="mini-list"></div>
+
+            <div class="divider"></div>
+            <div class="col-head">
+              <h3 class="subhead" style="margin:0">Các tập của cuốn này</h3>
+              <button id="btnQuickNewEp" class="btn btn-sm btn-primary" type="button">+ Tập mới</button>
+            </div>
+            <div id="studioEpList" class="mini-list ep-mini-list"></div>
           </div>
-          <div id="studioEpList" class="mini-list ep-mini-list"></div>
+
+          <div id="wsSidebarChannels" class="hidden">
+            <div class="col-head">
+              <h2>1. Kênh &amp; Clip</h2>
+              <button id="btnReloadChannels" class="btn btn-sm btn-ghost" type="button" title="Tải lại danh sách clip">↻</button>
+            </div>
+            <select id="chFilterSelect" aria-label="Lọc theo kênh"></select>
+            <input id="chClipSearch" type="search" placeholder="Tìm tên clip, jobId..." style="margin-top:6px" />
+            <div id="chClipList" class="mini-list" style="max-height:520px;margin-top:6px"></div>
+          </div>
         </aside>
 
         <!-- CỘT 2: BIÊN TẬP KỊCH BẢN & NÚT GEN VIDEO -->
         <section class="studio-col studio-editor card">
+          <div id="wsEditorBooks">
           <div class="editor-top">
             <div>
               <div class="kicker" id="studioBookKicker">Đang tải...</div>
@@ -87,6 +105,7 @@
                 <option value="delivery">Bản đăng (delivery)</option>
               </select>
               <button id="btnGenMp4" class="btn btn-primary btn-lg" type="button">🎬 Gen Video MP4</button>
+              <button id="btnExportCapCut" class="btn btn-ghost" type="button" title="Xuất Draft đa lớp sang CapCut Desktop">✂️ CapCut</button>
             </div>
           </div>
 
@@ -140,12 +159,17 @@
           <!-- KHỐI CHỌN COMBO MINH HOẠ & STORYBOARD TỪNG CẢNH -->
           <div class="divider"></div>
           <div class="storyboard-section">
-            <div class="col-head" style="margin-bottom:8px">
+            <div class="col-head" style="margin-bottom:8px;flex-wrap:wrap;gap:8px">
               <div>
-                <h3 class="subhead" style="margin:0">🎞️ Minh hoạ &amp; Phác thảo từng cảnh (Storyboard)</h3>
-                <div class="muted">Chọn Combo &amp; Bố cục rồi bấm "Tự ghép" — hoặc bấm <strong>🎨 Đổi hình</strong> từng cảnh</div>
+                <h3 class="subhead" style="margin:0">🎞️ Minh hoạ &amp; Khuôn Hybrid từng cảnh (Storyboard)</h3>
+                <div class="muted">Bấm <strong>🧩 Tự dựng Hybrid</strong> (0 key) hoặc <strong>🎨 Đổi hình</strong> từng cảnh để chọn Infographic / Tranh</div>
               </div>
-              <button id="btnAutoFillVisuals" class="btn btn-primary" type="button">✨ Tự ghép minh hoạ cả tập</button>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button id="btnAutoHybrid" class="btn btn-accent" type="button" title="Tự chia beat trọn ý & gắn 5 khuôn Hybrid Infographic khớp lời thoại (0 API key)">🧩 Tự dựng Hybrid</button>
+                <button id="btnAutoFillVisuals" class="btn btn-primary" type="button">✨ Tự ghép minh hoạ cả tập</button>
+                <button id="btnCopyHybridCmd" class="btn btn-ghost btn-sm" type="button" title="Chép lệnh vẽ bộ tranh đồng nhất 0 API key để dán vào Antigravity">📋 Lệnh vẽ tranh</button>
+                <button id="btnResetStoryboard" class="btn btn-ghost btn-sm hidden" type="button" title="Bỏ chia beat thủ công, quay về tách câu tự động">↺ Tách mặc định</button>
+              </div>
             </div>
 
             <div class="combo-select-row">
@@ -162,13 +186,98 @@
 
             <div id="storyboardGrid" class="storyboard-grid"></div>
           </div>
+          </div><!-- /wsEditorBooks -->
+
+          <!-- TRÌNH BIÊN TẬP CLIP ĐA KÊNH & BASA3D -->
+          <div id="wsEditorChannels" class="hidden">
+            <div class="editor-top">
+              <div>
+                <div class="kicker" id="clipKicker">Chọn 1 clip bên trái</div>
+                <h2 id="clipHeading" style="margin:2px 0 0">Biên tập Clip Kênh &amp; BASA3D</h2>
+              </div>
+              <div class="editor-top-btns">
+                <span id="clipSyncBadge" class="badge badge-neutral">—</span>
+                <button id="btnClipSyncExport" class="btn btn-ghost btn-sm" type="button" title="Chép nguồn từ lumreels/jobs sang clips/ (vào git)">⬆️ Sync clips/</button>
+                <button id="btnClipSyncImport" class="btn btn-ghost btn-sm" type="button" title="Nhập từ clips/ sang lumreels/jobs">⬇️ Nhập jobs/</button>
+              </div>
+            </div>
+
+            <div class="gen-action-bar">
+              <button id="btnClipPreviewNow" class="btn btn-accent btn-lg" type="button">⚡ Xem trước (có tiếng)</button>
+              <div class="render-btn-group">
+                <select id="clipRenderQuality" aria-label="Chất lượng render clip">
+                  <option value="draft">Nháp nhanh (draft)</option>
+                  <option value="looks">Đẹp vừa (looks)</option>
+                  <option value="delivery">Bản đăng (delivery)</option>
+                </select>
+                <button id="btnClipGenMp4" class="btn btn-primary btn-lg" type="button">🎬 Gen Video MP4</button>
+                <button id="btnClipExportCapCut" class="btn btn-ghost" type="button" title="Xuất clip sang CapCut Desktop">✂️ CapCut</button>
+              </div>
+            </div>
+
+            <div class="seg-group" id="clipEditorTabs" style="margin-bottom:10px">
+              <button class="seg-btn active" data-ctab="audio" type="button">🎙️ Lời đọc &amp; Nhạc</button>
+              <button class="seg-btn" data-ctab="text" type="button">📝 Chữ trên cảnh</button>
+              <button class="seg-btn" data-ctab="html" type="button">&lt;/&gt; HTML cảnh</button>
+            </div>
+
+            <!-- Sub-tab 1: Lời đọc & Nhạc -->
+            <div id="cpanel-audio" class="cpanel active">
+              <div class="form-row-4" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px">
+                <label>Giọng đọc
+                  <select id="clipVoiceSpeaker"></select>
+                </label>
+                <label>Nhạc nền
+                  <select id="clipMusicStyle"></select>
+                </label>
+                <label>Thời lượng (giây)
+                  <input id="clipDuration" type="number" min="10" max="120" value="25" />
+                </label>
+              </div>
+              <div class="col-head" style="margin-bottom:6px">
+                <span class="muted">Mỗi câu có mốc <code>t</code> (kéo thả trực tiếp trên Timeline phía dưới), chữ hiển thị và cách đọc <code>say</code>.</span>
+                <div style="display:flex;gap:6px">
+                  <button id="btnClipAddVoiceLine" class="btn btn-sm" type="button">+ Thêm câu</button>
+                  <button id="btnClipSaveAudio" class="btn btn-sm btn-primary" type="button">💾 Lưu Audio</button>
+                </div>
+              </div>
+              <div id="clipVoiceLinesList" class="clip-lines-list"></div>
+            </div>
+
+            <!-- Sub-tab 2: Sửa chữ trên cảnh an toàn -->
+            <div id="cpanel-text" class="cpanel">
+              <div class="col-head" style="margin-bottom:8px">
+                <span class="muted">Sửa nhanh chữ hiển thị trên đồ họa SVG viết tay (giữ nguyên hình vẽ gốc, tự tạo <code>.bak</code>).</span>
+                <div style="display:flex;gap:6px">
+                  <button id="btnClipRestoreBak" class="btn btn-sm btn-ghost" type="button">↺ Khôi phục .bak</button>
+                  <button id="btnClipSaveTexts" class="btn btn-sm btn-primary" type="button">💾 Áp dụng chữ</button>
+                </div>
+              </div>
+              <div id="clipSceneTextsList" class="clip-lines-list"></div>
+            </div>
+
+            <!-- Sub-tab 3: HTML nâng cao -->
+            <div id="cpanel-html" class="cpanel">
+              <div class="col-head" style="margin-bottom:8px">
+                <span class="muted">Chỉnh tay <code>scene/index.html</code> (tự sao lưu <code>.bak</code> trước khi ghi).</span>
+                <div style="display:flex;gap:6px">
+                  <button id="btnClipRestoreBak2" class="btn btn-sm btn-ghost" type="button">↺ Khôi phục .bak</button>
+                  <button id="btnClipSaveHtml" class="btn btn-sm btn-primary" type="button">💾 Lưu HTML</button>
+                </div>
+              </div>
+              <textarea id="clipRawHtml" class="code-editor" rows="16"></textarea>
+            </div>
+          </div>
         </section>
 
         <!-- CỘT 3: KHUNG PREVIEW VIDEO 9:16 TRỰC TIẾP -->
         <aside class="studio-col studio-preview card">
           <div class="col-head">
             <h2>3. Preview Video 9:16</h2>
-            <span id="previewBadge" class="badge badge-accent">Live 0s chờ</span>
+            <div style="display:flex;gap:6px;align-items:center">
+              <button id="btnDirectEditToggle" class="btn btn-sm btn-ghost" type="button" title="Bật chế độ kéo-zoom ảnh & sửa chữ trực tiếp trên khung 9:16">✏️ Sửa trực tiếp</button>
+              <span id="previewBadge" class="badge badge-accent">Live 0s chờ</span>
+            </div>
           </div>
 
           <div class="seg-group full-width" id="previewModeTabs">
@@ -181,8 +290,25 @@
           <div class="phone-shell">
             <!-- Mode 1: Live Scene Iframe -->
             <div id="pmode-live" class="pmode-panel active">
-              <div class="iframe-viewport">
+              <div class="iframe-viewport" id="liveViewport">
                 <iframe id="livePreviewFrame" title="Live Preview 9:16"></iframe>
+                <!-- Lớp chỉnh trực tiếp 9:16 (Pan/Zoom ảnh + Click sửa chữ) -->
+                <div id="directEditOverlay" class="direct-edit-overlay hidden">
+                  <div id="deVisualZone" class="de-visual-zone" title="Kéo để chọn điểm lấy nét ảnh · Lăn chuột để zoom">
+                    <div id="deCrosshair" class="de-crosshair" style="left:50%;top:50%"></div>
+                    <div class="de-hint" id="deVisualHint">🎯 Kéo ảnh chọn điểm lấy nét · Cuộn để zoom</div>
+                  </div>
+                  <div id="deCaptionZone" class="de-caption-zone" title="Bấm để sửa chữ trực tiếp ngay trên khung 9:16">
+                    <span class="de-caption-pill">✏️ Bấm để sửa chữ</span>
+                  </div>
+                  <div id="deInlineEditor" class="de-inline-editor hidden">
+                    <textarea id="deInlineInput" rows="3" placeholder="Nhập nội dung cảnh..."></textarea>
+                    <div class="de-inline-actions">
+                      <button id="btnDeCancelText" class="btn btn-sm btn-ghost" type="button">Hủy</button>
+                      <button id="btnDeSaveText" class="btn btn-sm btn-primary" type="button">💾 Lưu chữ</button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -205,6 +331,33 @@
                 <p><strong>Chưa có ảnh lưới 16 khung</strong></p>
                 <p class="muted">Ảnh lưới 16 khung QA sẽ tự sinh khi bạn bấm <strong>Gen Video MP4</strong>.</p>
               </div>
+            </div>
+          </div>
+
+          <!-- Thanh công cụ mini khi bật chế độ Sửa trực tiếp 9:16 -->
+          <div id="directEditBar" class="direct-edit-bar hidden">
+            <div class="de-bar-row">
+              <strong id="deActiveSlotLabel">Cảnh: Hook</strong>
+              <span class="muted" id="deCropCoords">50%, 50% · 1.0x</span>
+              <button id="btnDeResetCrop" class="btn btn-sm btn-ghost" type="button">↺ Reset</button>
+            </div>
+            <div class="de-bar-row">
+              <label class="de-mini-ctrl">Zoom
+                <input id="deZoomRange" type="range" min="1" max="2.2" step="0.05" value="1" />
+              </label>
+              <select id="deMotionSelect" aria-label="Chuyển động ảnh">
+                <option value="ken-burns">Ken Burns</option>
+                <option value="zoom-out">Zoom Out</option>
+                <option value="static">Đứng yên</option>
+              </select>
+            </div>
+            <div class="de-bar-row">
+              <span class="muted" style="font-size:11.5px">Phụ đề:</span>
+              <button id="btnCapUp" class="btn btn-sm btn-ghost" type="button" title="Đẩy phụ đề lên">↑</button>
+              <button id="btnCapDown" class="btn btn-sm btn-ghost" type="button" title="Hạ phụ đề xuống">↓</button>
+              <button id="btnCapSmaller" class="btn btn-sm btn-ghost" type="button" title="Thu nhỏ chữ">A-</button>
+              <button id="btnCapBigger" class="btn btn-sm btn-ghost" type="button" title="Phóng to chữ">A+</button>
+              <button id="btnCapReset" class="btn btn-sm btn-ghost" type="button" title="Mặc định vị trí chữ">↺</button>
             </div>
           </div>
 
@@ -246,6 +399,42 @@
           </div>
         </aside>
       </div>
+
+      <!-- ==================== TIMELINE DOCK NGANG FULL-WIDTH (2 TRACK: CẢNH + LỜI ĐỌC) ==================== -->
+      <section id="timelineDock" class="timeline-dock card" aria-label="Thanh Timeline trực quan">
+        <div class="tl-dock-head">
+          <div class="tl-dock-title">
+            <strong>🎞️ Timeline Trực Quan</strong>
+            <span class="muted">Kéo ranh giới cảnh (Track 1) · Kéo câu đọc dời mốc <code>t</code> (Track 2)</span>
+            <span id="tlOverlapBadge" class="badge badge-pd hidden">✓ Không chồng câu</span>
+          </div>
+          <div class="tl-dock-actions">
+            <button id="btnTlAutoFit" class="btn btn-sm btn-accent" type="button" title="Tự căn giãn mốc lời đọc và cảnh theo độ dài TTS thực tế">⚡ Tự giãn chống chồng câu</button>
+            <button id="btnTlReset" class="btn btn-sm btn-ghost" type="button" title="Đặt lại nhịp chia tự động">↺ Mặc định</button>
+            <select id="tlZoomSelect" aria-label="Thu phóng Timeline">
+              <option value="1">1x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
+            <button id="btnTlToggle" class="btn btn-sm btn-ghost" type="button" title="Thu gọn / Mở rộng Timeline">▾ Thu gọn</button>
+          </div>
+        </div>
+        <div id="tlBody" class="tl-body">
+          <div class="tl-labels">
+            <div class="tl-label-ruler">Thời gian</div>
+            <div class="tl-label-row">🎬 Cảnh hình</div>
+            <div class="tl-label-row">🎙️ Lời đọc</div>
+          </div>
+          <div id="tlScrollWrap" class="tl-scroll-wrap">
+            <div id="tlCanvas" class="tl-canvas">
+              <div id="tlRuler" class="tl-ruler" title="Bấm hoặc kéo để tua khung hình"></div>
+              <div id="tlTrackScenes" class="tl-track tl-track-scenes"></div>
+              <div id="tlTrackVoice" class="tl-track tl-track-voice"></div>
+              <div id="tlPlayhead" class="tl-playhead" style="left:0%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
     </section>
 
     <!-- ==================== TAB 2: KẾ HOẠCH & TIẾN ĐỘ ==================== -->
@@ -300,6 +489,42 @@
         </div>
         <div id="planPhasesView" class="phases-grid"></div>
       </div>
+
+      <!-- ==================== TIMELINE DOCK NGANG FULL-WIDTH (2 TRACK: CẢNH + LỜI ĐỌC) ==================== -->
+      <section id="timelineDock" class="timeline-dock card" aria-label="Thanh Timeline trực quan">
+        <div class="tl-dock-head">
+          <div class="tl-dock-title">
+            <strong>🎞️ Timeline Trực Quan</strong>
+            <span class="muted">Kéo ranh giới cảnh (Track 1) · Kéo câu đọc dời mốc <code>t</code> (Track 2)</span>
+            <span id="tlOverlapBadge" class="badge badge-pd hidden">✓ Không chồng câu</span>
+          </div>
+          <div class="tl-dock-actions">
+            <button id="btnTlAutoFit" class="btn btn-sm btn-accent" type="button" title="Tự căn giãn mốc lời đọc và cảnh theo độ dài TTS thực tế">⚡ Tự giãn chống chồng câu</button>
+            <button id="btnTlReset" class="btn btn-sm btn-ghost" type="button" title="Đặt lại nhịp chia tự động">↺ Mặc định</button>
+            <select id="tlZoomSelect" aria-label="Thu phóng Timeline">
+              <option value="1">1x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
+            <button id="btnTlToggle" class="btn btn-sm btn-ghost" type="button" title="Thu gọn / Mở rộng Timeline">▾ Thu gọn</button>
+          </div>
+        </div>
+        <div id="tlBody" class="tl-body">
+          <div class="tl-labels">
+            <div class="tl-label-ruler">Thời gian</div>
+            <div class="tl-label-row">🎬 Cảnh hình</div>
+            <div class="tl-label-row">🎙️ Lời đọc</div>
+          </div>
+          <div id="tlScrollWrap" class="tl-scroll-wrap">
+            <div id="tlCanvas" class="tl-canvas">
+              <div id="tlRuler" class="tl-ruler" title="Bấm hoặc kéo để tua khung hình"></div>
+              <div id="tlTrackScenes" class="tl-track tl-track-scenes"></div>
+              <div id="tlTrackVoice" class="tl-track tl-track-voice"></div>
+              <div id="tlPlayhead" class="tl-playhead" style="left:0%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
     </section>
 
     <!-- ==================== TAB 3: KHO 150 SÁCH & HỒ SƠ ==================== -->
@@ -344,6 +569,42 @@
           <tbody></tbody>
         </table>
       </div>
+
+      <!-- ==================== TIMELINE DOCK NGANG FULL-WIDTH (2 TRACK: CẢNH + LỜI ĐỌC) ==================== -->
+      <section id="timelineDock" class="timeline-dock card" aria-label="Thanh Timeline trực quan">
+        <div class="tl-dock-head">
+          <div class="tl-dock-title">
+            <strong>🎞️ Timeline Trực Quan</strong>
+            <span class="muted">Kéo ranh giới cảnh (Track 1) · Kéo câu đọc dời mốc <code>t</code> (Track 2)</span>
+            <span id="tlOverlapBadge" class="badge badge-pd hidden">✓ Không chồng câu</span>
+          </div>
+          <div class="tl-dock-actions">
+            <button id="btnTlAutoFit" class="btn btn-sm btn-accent" type="button" title="Tự căn giãn mốc lời đọc và cảnh theo độ dài TTS thực tế">⚡ Tự giãn chống chồng câu</button>
+            <button id="btnTlReset" class="btn btn-sm btn-ghost" type="button" title="Đặt lại nhịp chia tự động">↺ Mặc định</button>
+            <select id="tlZoomSelect" aria-label="Thu phóng Timeline">
+              <option value="1">1x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
+            <button id="btnTlToggle" class="btn btn-sm btn-ghost" type="button" title="Thu gọn / Mở rộng Timeline">▾ Thu gọn</button>
+          </div>
+        </div>
+        <div id="tlBody" class="tl-body">
+          <div class="tl-labels">
+            <div class="tl-label-ruler">Thời gian</div>
+            <div class="tl-label-row">🎬 Cảnh hình</div>
+            <div class="tl-label-row">🎙️ Lời đọc</div>
+          </div>
+          <div id="tlScrollWrap" class="tl-scroll-wrap">
+            <div id="tlCanvas" class="tl-canvas">
+              <div id="tlRuler" class="tl-ruler" title="Bấm hoặc kéo để tua khung hình"></div>
+              <div id="tlTrackScenes" class="tl-track tl-track-scenes"></div>
+              <div id="tlTrackVoice" class="tl-track tl-track-voice"></div>
+              <div id="tlPlayhead" class="tl-playhead" style="left:0%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
     </section>
   </main>
 
@@ -391,15 +652,42 @@
     </div>
 
     <div class="vp-tabs" id="vpTabs">
-      <button class="vp-tab active" data-vptab="sketch" type="button">✏️ Phác thảo vẽ tay</button>
-      <button class="vp-tab" data-vptab="wikimedia" type="button">🏛️ Tranh cổ VN (Wikimedia)</button>
-      <button class="vp-tab" data-vptab="ai" type="button">✨ AI Vẽ phác thảo</button>
-      <button class="vp-tab" data-vptab="upload" type="button">📁 Tải ảnh từ máy</button>
+      <button class="vp-tab active" data-vptab="hybrid" type="button">🧩 Khuôn Hybrid</button>
+      <button class="vp-tab" data-vptab="sketch" type="button">✏️ Phác thảo vẽ tay</button>
+      <button class="vp-tab" data-vptab="wikimedia" type="button">🏛️ Tranh cổ VN</button>
+      <button class="vp-tab" data-vptab="ai" type="button">✨ AI Vẽ</button>
+      <button class="vp-tab" data-vptab="upload" type="button">📁 Tải ảnh</button>
     </div>
 
     <div class="modal-body">
+      <!-- Tab 0: Khuôn Hybrid Editorial (5 Infographic động + Tranh Editorial dùng ảnh sẵn trong tập) -->
+      <div id="vpanel-hybrid" class="vpanel active">
+        <div class="studio-form">
+          <div class="form-row-2">
+            <label>Chọn Khuôn hình chức năng
+              <select id="vpHybridKind">
+                <option value="split-compare">⚖️ So sánh 2 vế (Xanh vs Đỏ · Gạch chéo)</option>
+                <option value="collage-reveal">🗂️ Bảng dán Polaroid (3–4 thẻ bật theo nhịp)</option>
+                <option value="timeline-bridge">⏳ Cầu nối thời gian (Xưa → Hôm nay)</option>
+                <option value="book-highlight">📖 Trang sách tô bút dạ quang</option>
+                <option value="book-anchor-cta">📕 Bìa sách 3D &amp; Câu hỏi CTA</option>
+                <option value="story-illustration">🎨 Tranh minh họa trong tập + Nhãn mốc</option>
+              </select>
+            </label>
+            <label>Nhãn góc trên trái cảnh (tuỳ chọn)
+              <input id="vpHybridBadge" type="text" placeholder="vd: ĐIỂM ĐẮT GIÁ NHẤT" />
+            </label>
+          </div>
+          <div id="vpHybridFields" class="hybrid-fields"></div>
+          <div class="form-footer-bar">
+            <span class="muted">Chỉnh trực tiếp và bấm Áp dụng — Live Preview 9:16 cập nhật ngay (0 API key).</span>
+            <button id="btnApplyHybrid" class="btn btn-primary" type="button">✅ Áp dụng Khuôn Hybrid</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Tab 1: Phác thảo vẽ tay (Built-in + CocoMaterial) -->
-      <div id="vpanel-sketch" class="vpanel active">
+      <div id="vpanel-sketch" class="vpanel">
         <div class="vp-toolbar">
           <select id="vpSketchSource" aria-label="Nguồn phác thảo">
             <option value="builtin">14 mẫu Việt hoá (Offline · 0s)</option>
@@ -438,6 +726,9 @@
               <select id="vpAiStyle"></select>
             </label>
           </div>
+          <label>Nhãn mốc góc ảnh (Callout — tuỳ chọn)
+            <input id="vpAiCallout" type="text" placeholder="vd: 1915 · Học giả Phan Kế Bính" />
+          </label>
           <div class="form-footer-bar">
             <span id="vpAiStatus" class="muted">Ảnh AI sẽ được tải &amp; lưu cục bộ để render MP4 offline.</span>
             <button id="btnRunAiSketch" class="btn btn-primary" type="button">✨ Vẽ &amp; Áp dụng ngay</button>
@@ -494,6 +785,55 @@
         <button type="submit" class="btn btn-primary">💾 Lưu cấu hình giọng</button>
       </div>
     </form>
+  </div>
+
+  <!-- MODAL XUẤT DRAFT SANG CAPCUT DESKTOP -->
+  <div id="capcutModalBackdrop" class="backdrop hidden"></div>
+  <div id="capcutModal" class="modal modal-wide hidden" role="dialog" aria-label="Xuất Draft sang CapCut Desktop">
+    <div class="drawer-head">
+      <div>
+        <div class="kicker">Hậu kỳ chuyên sâu · tools/capcut-mcp</div>
+        <h2 style="margin:2px 0">✂️ Xuất Dự Án Sang CapCut Desktop</h2>
+      </div>
+      <button id="btnCloseCapCutModal" class="btn btn-ghost" type="button">✕</button>
+    </div>
+    <div class="modal-body studio-form">
+      <div id="ccStatusBox" class="alert-box">Đang kiểm tra thư mục CapCut Drafts...</div>
+
+      <div class="form-row-2">
+        <label>Chế độ xuất
+          <select id="ccMode">
+            <option value="multitrack">⭐ Đa lớp biên tập (Ảnh/Cảnh + Giọng tách câu + Nhạc + Text)</option>
+            <option value="hybrid">🎬 Video MP4 hoàn chỉnh + Giọng/Nhạc tách lớp + SRT</option>
+            <option value="bundle">📁 Gói thư mục Bundle (Media + Voice WAV + subtitles.srt)</option>
+          </select>
+        </label>
+        <label>Tên Draft mới
+          <input id="ccDraftName" type="text" placeholder="vd: viet-nam-phong-tuc-ep01" />
+        </label>
+      </div>
+
+      <div class="form-row-2">
+        <label>Base Draft mẫu (từ CapCut)
+          <select id="ccBaseDraft">
+            <option value="">— Tự chọn draft mẫu —</option>
+          </select>
+        </label>
+        <label>Thư mục CapCut Drafts
+          <div style="display:flex;gap:6px">
+            <input id="ccDraftsDir" type="text" style="flex:1" placeholder="~/Movies/CapCut/User Data/Projects/com.lveditor.draft" />
+            <button id="btnCcSaveSettings" class="btn btn-sm" type="button">Lưu</button>
+          </div>
+        </label>
+      </div>
+
+      <div id="ccResultBox" class="alert-box hidden"></div>
+
+      <div class="form-footer-bar">
+        <button id="btnCloseCapCutModal2" class="btn btn-ghost" type="button">Đóng</button>
+        <button id="btnCcRunExport" class="btn btn-primary" type="button">✂️ Xuất sang CapCut ngay</button>
+      </div>
+    </div>
   </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>

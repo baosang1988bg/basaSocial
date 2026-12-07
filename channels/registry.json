@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "channels": [
+    {
+      "id": "basa3d",
+      "name": "BASA3D",
+      "lang": "vi",
+      "templates": ["011"],
+      "durationS": 25,
+      "voices": ["Hải Đăng", "Trúc Ly"],
+      "music": "chill",
+      "platforms": ["TikTok VN", "Facebook Reels"],
+      "contentDir": "content",
+      "status": "active"
+    },
+    {
+      "id": "su-viet-30s",
+      "name": "Sử Việt 30s",
+      "lang": "vi",
+      "templates": ["006", "004", "110"],
+      "durationS": 25,
+      "voices": ["Thiện Minh", "Thanh Bình"],
+      "music": "epic",
+      "platforms": ["TikTok VN", "YouTube Shorts", "Facebook Reels"],
+      "contentDir": "channels/su-viet-30s",
+      "status": "phase-1"
+    },
+    {
+      "id": "what-if-30s",
+      "name": "What If? Lab",
+      "lang": "en",
+      "templates": ["001", "002", "004", "005"],
+      "durationS": 22,
+      "voices": ["am_michael", "bm_george", "af_heart"],
+      "music": "tense",
+      "platforms": ["YouTube Shorts", "Instagram Reels", "TikTok"],
+      "contentDir": "channels/what-if-30s",
+      "status": "phase-1"
+    },
+    {
+      "id": "con-so-biet-noi",
+      "name": "Con Số Biết Nói",
+      "lang": "vi",
+      "templates": ["009", "042", "127", "120"],
+      "durationS": 22,
+      "voices": ["Minh Đức", "Hải Đăng"],
+      "music": "upbeat",
+      "platforms": ["TikTok VN", "Facebook Reels", "YouTube Shorts"],
+      "contentDir": "channels/con-so-biet-noi",
+      "status": "phase-2"
+    },
+    {
+      "id": "tin-nhan-dem",
+      "name": "Tin Nhắn Đêm",
+      "lang": "vi",
+      "templates": ["007", "035"],
+      "durationS": 20,
+      "voices": ["none"],
+      "music": "chill",
+      "platforms": ["TikTok VN", "Facebook Reels", "YouTube Shorts"],
+      "contentDir": "channels/tin-nhan-dem",
+      "status": "phase-2"
+    },
+    {
+      "id": "inside-the-machine",
+      "name": "Inside The Machine",
+      "lang": "en",
+      "templates": ["027", "099", "141", "043", "100", "133"],
+      "durationS": 20,
+      "voices": ["bm_george", "am_michael"],
+      "music": "tech",
+      "platforms": ["YouTube Shorts", "TikTok", "Instagram Reels"],
+      "contentDir": "channels/inside-the-machine",
+      "status": "phase-2"
+    },
+    {
+      "id": "mildly-unfortunate",
+      "name": "Mildly Unfortunate",
+      "lang": "en",
+      "templates": ["143", "029", "052", "028", "063", "077"],
+      "durationS": 18,
+      "voices": ["bm_george", "bf_emma"],
+      "music": "playful",
+      "platforms": ["YouTube Shorts", "TikTok", "Instagram Reels"],
+      "contentDir": "channels/mildly-unfortunate",
+      "status": "phase-2"
+    }
+  ]
+}
