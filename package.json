@@ -19,6 +19,7 @@
     "resume": "node scripts/resume-with-agy.mjs",
     "books:sync": "node scripts/books-sync.mjs",
     "books:studio": "node book-studio/server.mjs",
+    "trend:radar": "node trend-radar/server.mjs",
     "test": "node --test test/e2e.test.mjs",
     "test:web": "node --test test/web.e2e.test.mjs",
     "test:books": "node --test test/books.unit.test.mjs test/books.api.test.mjs",

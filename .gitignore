@@ -14,3 +14,8 @@ _claude_tmp/
 *.backup
 *.backup.json
 assets/*_log.txt
+trend-radar/data/*.json
+# Bao ve bien moi truong / token quang cao & social
+.env
+.env.*
+!.env.example
