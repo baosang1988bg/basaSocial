@@ -363,5 +363,6 @@ test('8. Engine sinh scene 9:16 hỗ trợ đủ 3 bố cục, 4 phong cách, st
     assert.ok(html.includes('./media/scene-hook.jpg'), 'Phải nhúng đường dẫn ảnh cục bộ ./media/');
     assert.ok(html.includes('stroke-dashoffset'), 'Phải có hiệu ứng tự vẽ nét stroke-dashoffset');
     assert.ok(!/(?:src|href)\s*=\s*["']https?:\/\//i.test(html), 'Không được chứa link mạng ngoài gây lỗi CSP offline');
+    assert.ok(!/-apple-system|BlinkMacSystemFont|Georgia/i.test(html), 'Không được chứa font hệ thống ngoài danh sách engine/fonts của LumReels');
   }
 });

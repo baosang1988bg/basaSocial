@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-06T15:15:29.118Z",
+  "updatedAt": "2026-12-07T01:14:48.767Z",
   "projectGoal": {
     "name": "Trích Lục 150 Sách Hay → Video Ngắn",
     "channelId": "sach-hay",
@@ -14,14 +14,14 @@
   },
   "books": {
     "viet-nam-phong-tuc": {
-      "status": "scripted",
+      "status": "rendered",
       "checklist": {
         "catalogChecked": true,
         "dossierWritten": true,
         "nuggetsSelected": true,
         "scriptsReady": true,
         "lumreelsExported": true,
-        "renderedMp4": false,
+        "renderedMp4": true,
         "published": false
       },
       "episodes": [
@@ -32,16 +32,99 @@
           "formula": "D",
           "durationS": 45,
           "template": "011",
-          "voice": "Trúc Ly",
+          "voice": "edge:vi-VN-NamMinhNeural",
           "hook": "Nếu chỉ đọc 1 cuốn sách để hiểu vì sao người Việt ta sống như hôm nay — hãy đọc Việt Nam Phong Tục!",
           "script": "Viết năm 1915 bởi học giả Phan Kế Bính, đây là cuốn sách đầu tiên bằng chữ quốc ngữ ghi lại trọn vẹn đời sống người Việt: từ cưới hỏi, giỗ chạp, hội làng đến cách ăn trầu, uống rượu. Cái hay nhất không chỉ là kể lại phong tục, mà ở cuối mỗi mục cụ đều viết phần \"Xét ra\" — khen thẳng cái đẹp cần giữ, chê thẳng hủ tục rườm rà cần bỏ. Đọc sau hơn 100 năm vẫn thấy trúng phóc những chuyện ta đang bàn hôm nay.",
           "quoteCard": "Việt Nam Phong Tục — Phan Kế Bính (1915): Hiểu nếp xưa để giữ điều hay, bỏ điều dở.",
           "cta": "Lưu lại để tìm đọc! Bạn muốn mình bóc tập tục nào đầu tiên?",
-          "status": "exported",
-          "lumreelsJobId": "",
+          "status": "rendered",
+          "lumreelsJobId": "261207011345-011-c21c",
           "exportPath": "books/exports/viet-nam-phong-tuc-ep01.txt",
           "createdAt": "2026-12-06T14:49:38.034Z",
-          "updatedAt": "2026-12-06T14:49:38.052Z"
+          "updatedAt": "2026-12-07T01:14:48.767Z",
+          "music": "chill",
+          "visualCombo": "auto-smart",
+          "layoutMode": "visual-focus",
+          "visualStyle": "ink-watercolor",
+          "visuals": {
+            "hook": {
+              "kind": "image",
+              "source": "wikimedia",
+              "localPath": "./media/scene-hook.jpg",
+              "caption": "Cockfighting in Vietnam, print circa 19th century",
+              "license": "Public domain",
+              "motion": "ken-burns"
+            },
+            "card-1": {
+              "kind": "builtin-sketch",
+              "source": "builtin",
+              "svgId": "den-dau",
+              "localPath": "",
+              "caption": "Đèn dầu cổ & Bút lông viết sử",
+              "license": "Built-in Offline",
+              "motion": "stroke-draw"
+            },
+            "card-2": {
+              "kind": "image",
+              "source": "wikimedia",
+              "localPath": "./media/scene-card-2.jpg",
+              "caption": "Kitchengod",
+              "license": "Public domain",
+              "motion": "ken-burns"
+            },
+            "card-3": {
+              "kind": "builtin-sketch",
+              "source": "builtin",
+              "svgId": "dinh-lang",
+              "localPath": "",
+              "caption": "Mái đình làng & Hương ước",
+              "license": "Built-in Offline",
+              "motion": "stroke-draw"
+            },
+            "card-4": {
+              "kind": "image",
+              "source": "wikimedia",
+              "localPath": "./media/scene-card-4.jpg",
+              "caption": "Ha-Noi-Co-Giaoduc.net (5)",
+              "license": "Public domain",
+              "motion": "ken-burns"
+            },
+            "card-5": {
+              "kind": "builtin-sketch",
+              "source": "builtin",
+              "svgId": "cuon-sach",
+              "localPath": "",
+              "caption": "Cuốn sách mở & Tia sáng",
+              "license": "Built-in Offline",
+              "motion": "stroke-draw"
+            },
+            "card-6": {
+              "kind": "image",
+              "source": "wikimedia",
+              "localPath": "./media/scene-card-6.jpg",
+              "caption": "Ha-Noi-Co-Giaoduc.net (6)",
+              "license": "Public domain",
+              "motion": "ken-burns"
+            },
+            "quote": {
+              "kind": "builtin-sketch",
+              "source": "builtin",
+              "svgId": "dau-trien",
+              "localPath": "",
+              "caption": "Dấu ấn triện đỏ & Quote đắt giá",
+              "license": "Built-in Offline",
+              "motion": "stroke-draw"
+            },
+            "cta": {
+              "kind": "builtin-sketch",
+              "source": "builtin",
+              "svgId": "bong-den",
+              "localPath": "",
+              "caption": "Bóng đèn Ý tưởng & Nút Lưu",
+              "license": "Built-in Offline",
+              "motion": "stroke-draw"
+            }
+          }
         },
         {
           "id": "ep-02-jmra",
@@ -99,7 +182,7 @@
         }
       ],
       "notes": "Cuốn #1 Pha 1 · Public Domain · Ưu tiên dựng mẫu 011 giấy cắt dán, giọng Trúc Ly.",
-      "updatedAt": "2026-12-06T14:49:38.052Z"
+      "updatedAt": "2026-12-07T01:14:48.767Z"
     },
     "viet-nam-su-luoc": {
       "status": "scripted",
@@ -187,7 +270,7 @@
         }
       ],
       "notes": "Cuốn #2 Pha 1 · Public Domain · Nối chéo cực tốt với kênh Sử Việt 30s (mẫu 006, giọng Thiện Minh).",
-      "updatedAt": "2026-12-06T14:49:38.074Z"
+      "updatedAt": "2026-12-06T15:19:44.113Z"
     },
     "thuat-xu-the-cua-nguoi-xua": {
       "status": "scripted",
@@ -196,7 +279,7 @@
         "dossierWritten": true,
         "nuggetsSelected": true,
         "scriptsReady": true,
-        "lumreelsExported": false,
+        "lumreelsExported": true,
         "renderedMp4": false,
         "published": false
       },
@@ -213,11 +296,11 @@
           "script": "Một bài học rất sắc trong Thuật Xử Thế Của Người Xưa là: nói quá nhiều lúc cảm xúc dâng cao chỉ khiến bạn lộ sơ hở và tự hạ giá trị lời nói của mình. Người bản lĩnh thường nghe hết, suy nghĩ 3 giây rồi chỉ nói đúng 1–2 câu trúng trọng tâm. Sự điềm tĩnh và tiết chế lời nói tự nó tạo ra uy tín mạnh hơn mọi màn tranh luận dài dòng.",
           "quoteCard": "Nói ít đi một nửa, nhưng đúng trọng tâm — sức nặng lời nói tăng gấp đôi.",
           "cta": "Lưu lại để thử áp dụng ngay trong cuộc họp tuần này nhé!",
-          "status": "scripted",
+          "status": "exported",
           "lumreelsJobId": "",
-          "exportPath": "",
+          "exportPath": "books/exports/thuat-xu-the-cua-nguoi-xua-ep01.txt",
           "createdAt": "2026-12-06T14:49:38.084Z",
-          "updatedAt": "2026-12-06T14:49:38.084Z"
+          "updatedAt": "2026-12-06T15:19:57.170Z"
         },
         {
           "id": "ep-02-jmsn",
@@ -231,11 +314,11 @@
           "script": "Thuật Xử Thế Của Người Xưa đúc kết cách quan sát người rất thực tế qua 3 tình huống: một là khi đụng chạm lợi ích tiền bạc, hai là khi gặp sự cố bất ngờ không kịp chuẩn bị, và ba là cách họ đối xử với người yếu thế hơn mình. Phản xạ tự nhiên ở ba thời điểm đó nói thật hơn hàng trăm lời hứa lúc bình yên.",
           "quoteCard": "Muốn hiểu một người, hãy nhìn lúc có lợi ích, lúc gặp biến cố và lúc họ có quyền.",
           "cta": "Trong 3 phép thử này, bạn thấy cái nào chuẩn nhất? Comment chia sẻ nhé!",
-          "status": "scripted",
+          "status": "exported",
           "lumreelsJobId": "",
-          "exportPath": "",
+          "exportPath": "books/exports/thuat-xu-the-cua-nguoi-xua-ep02.txt",
           "createdAt": "2026-12-06T14:49:38.087Z",
-          "updatedAt": "2026-12-06T14:49:38.087Z"
+          "updatedAt": "2026-12-06T15:19:55.262Z"
         },
         {
           "id": "ep-03-jmsr",
@@ -249,18 +332,90 @@
           "script": "Một nguyên tắc vàng của người xưa về xử thế: tuyệt đối không hơn thua câu chữ ở những chuyện vụn vặt. Khi bạn dồn năng lượng để chứng minh mình đúng bằng lời nói, bạn đã tiêu hao sự tập trung cho mục tiêu lớn hơn. Người khôn chọn giữ hòa khí, âm thầm làm ra kết quả — vì kết quả là câu trả lời thuyết phục nhất mà không cần to tiếng.",
           "quoteCard": "Đừng tranh thắng bằng câu nói cuối cùng — hãy thắng bằng kết quả.",
           "cta": "Lưu lại nhắc mình mỗi khi định tranh cãi trên mạng hay ngoài đời nhé!",
-          "status": "scripted",
+          "status": "exported",
           "lumreelsJobId": "",
-          "exportPath": "",
+          "exportPath": "books/exports/thuat-xu-the-cua-nguoi-xua-ep03.txt",
           "createdAt": "2026-12-06T14:49:38.091Z",
-          "updatedAt": "2026-12-06T14:49:38.091Z"
+          "updatedAt": "2026-12-06T15:19:53.496Z"
         }
       ],
       "notes": "Cuốn #3 Pha 1 · Review & biên tập ý tưởng hoàn toàn bằng lời tự viết · Mẫu 011, giọng Hải Đăng.",
-      "updatedAt": "2026-12-06T14:49:38.091Z"
+      "updatedAt": "2026-12-06T15:19:57.170Z"
     }
   },
   "updates": [
+    {
+      "id": "upd-mxckvm7z-4eaf",
+      "at": "2026-12-07T01:14:48.767Z",
+      "type": "episode",
+      "message": "Tập \"Cuốn sách 100 năm tuổi giải mã tính cách người Việt\" (Việt Nam Phong Tục) → Đã render MP4.",
+      "bookId": "viet-nam-phong-tuc",
+      "bookTitle": "Việt Nam Phong Tục",
+      "episodeId": "ep-01-jmr6"
+    },
+    {
+      "id": "upd-mxbzmmeq-ac24",
+      "at": "2026-12-06T15:19:57.170Z",
+      "type": "episode",
+      "message": "Tập \"Vì sao người càng có uy càng nói ít?\" (Thuật Xử Thế Của Người Xưa) → Đã xuất LumReels.",
+      "bookId": "thuat-xu-the-cua-nguoi-xua",
+      "bookTitle": "Thuật Xử Thế Của Người Xưa",
+      "episodeId": "ep-01-jmsk"
+    },
+    {
+      "id": "upd-mxbzmkxq-38a0",
+      "at": "2026-12-06T15:19:55.262Z",
+      "type": "episode",
+      "message": "Tập \"3 phép thử nhìn thấu một người không cần chờ 10 năm\" (Thuật Xử Thế Của Người Xưa) → Đã xuất LumReels.",
+      "bookId": "thuat-xu-the-cua-nguoi-xua",
+      "bookTitle": "Thuật Xử Thế Của Người Xưa",
+      "episodeId": "ep-02-jmsn"
+    },
+    {
+      "id": "upd-mxbzmjko-b7f8",
+      "at": "2026-12-06T15:19:53.496Z",
+      "type": "episode",
+      "message": "Tập \"Tại sao người khôn không bao giờ tranh thắng miệng?\" (Thuật Xử Thế Của Người Xưa) → Đã xuất LumReels.",
+      "bookId": "thuat-xu-the-cua-nguoi-xua",
+      "bookTitle": "Thuật Xử Thế Của Người Xưa",
+      "episodeId": "ep-03-jmsr"
+    },
+    {
+      "id": "upd-mxbzmcc1-9989",
+      "at": "2026-12-06T15:19:44.113Z",
+      "type": "book",
+      "message": "Cập nhật \"Việt Nam Sử Lược\": cập nhật checklist.",
+      "bookId": "viet-nam-su-luoc",
+      "bookTitle": "Việt Nam Sử Lược",
+      "episodeId": null
+    },
+    {
+      "id": "upd-mxbzmbd6-dfe5",
+      "at": "2026-12-06T15:19:42.858Z",
+      "type": "book",
+      "message": "Cập nhật \"Việt Nam Sử Lược\": cập nhật checklist.",
+      "bookId": "viet-nam-su-luoc",
+      "bookTitle": "Việt Nam Sử Lược",
+      "episodeId": null
+    },
+    {
+      "id": "upd-mxbzlag8-6256",
+      "at": "2026-12-06T15:18:55.016Z",
+      "type": "sync",
+      "message": "Đồng bộ danh mục công khai: 150 đầu sách (+0 so với lần trước).",
+      "bookId": null,
+      "bookTitle": null,
+      "episodeId": null
+    },
+    {
+      "id": "upd-mxbzl127-5da7",
+      "at": "2026-12-06T15:18:42.847Z",
+      "type": "sync",
+      "message": "Đồng bộ danh mục công khai: 150 đầu sách (+0 so với lần trước).",
+      "bookId": null,
+      "bookTitle": null,
+      "episodeId": null
+    },
     {
       "id": "upd-mxbzgvkt-b707",
       "at": "2026-12-06T15:15:29.117Z",

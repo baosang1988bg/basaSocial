@@ -295,9 +295,14 @@ function splitKineticPhrases(text, wordsPerChunk = 5) {
   if (!words.length) return [''];
   const chunks = [];
   for (let i = 0; i < words.length; i += wordsPerChunk) {
-    chunks.push(words.slice(i, i + wordsPerChunk).join(' '));
+    chunks.push(words.slice(i, i + wordsPerChunk));
   }
-  return chunks;
+  // Tránh cụm cuối mồ côi chỉ 1–2 từ: gộp vào cụm trước đó
+  if (chunks.length > 1 && chunks[chunks.length - 1].length <= 2) {
+    const tail = chunks.pop();
+    chunks[chunks.length - 1].push(...tail);
+  }
+  return chunks.map((c) => c.join(' '));
 }
 
 function resolveSlotVisualsForScene(book, episode, timeline, sceneDir, stylePalette) {
@@ -309,11 +314,11 @@ function resolveSlotVisualsForScene(book, episode, timeline, sceneDir, stylePale
     const v = saved[s.slot];
     const badgeLabel =
       s.slot === 'hook'
-        ? '⚡ ĐIỂM HAY ĐÁNG CHÚ Ý'
+        ? 'ĐIỂM HAY ĐÁNG CHÚ Ý'
         : s.slot === 'quote'
-          ? '❝ TRÍCH DẪN ĐẮT GIÁ'
+          ? 'TRÍCH DẪN ĐẮT GIÁ'
           : s.slot === 'cta'
-            ? '🔖 LƯU LẠI ĐỂ ĐỌC'
+            ? 'LƯU LẠI ĐỂ ĐỌC'
             : `Ý HAY ${idx} / ${timeline.cards.length}`;
 
     // 1. Ảnh minh hoạ cục bộ (Wikimedia / AI / Upload)
@@ -447,7 +452,7 @@ export function buildSceneHtml(book, episode, timeline, { sceneDir = null } = {}
   html, body {
     margin: 0; width: 1080px; height: 1920px; overflow: hidden;
     background: ${p.bg};
-    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Be Vietnam Pro', sans-serif;
     color: ${p.text};
   }
   #root {
@@ -473,38 +478,38 @@ export function buildSceneHtml(book, episode, timeline, { sceneDir = null } = {}
   }
   .top-left { min-width: 0; flex: 1; }
   .top-kicker {
-    font-size: 24px; font-weight: 800; color: ${p.accent};
-    text-transform: uppercase; letter-spacing: 0.06em;
+    font-size: 28px; font-weight: 800; color: ${p.accent};
+    text-transform: uppercase; letter-spacing: 0.05em;
   }
   .top-book-title {
-    font-family: 'Playfair Display', Georgia, serif;
-    font-size: 40px; font-weight: 900; line-height: 1.15;
+    font-family: 'Playfair Display', serif;
+    font-size: 42px; font-weight: 900; line-height: 1.15;
     color: ${isDark ? '#FFFFFF' : p.primary};
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .top-ep-pill {
     background: ${p.gold}; color: #1E1910;
-    padding: 12px 24px; border-radius: 999px; font-weight: 900; font-size: 26px;
+    padding: 12px 24px; border-radius: 999px; font-weight: 900; font-size: 28px;
     white-space: nowrap;
   }
 
-  /* Sân khấu cảnh (mỗi cảnh là 1 layer toàn khung) */
+  /* Sân khấu cảnh (mỗi cảnh là 1 layer toàn khung, ẩn display:none khi không hiển thị để render nhanh) */
   #stage { position: absolute; inset: 0; }
   .scene-layer {
-    position: absolute; inset: 0; opacity: 0; will-change: opacity, transform;
+    position: absolute; inset: 0; display: none; opacity: 0;
   }
 
   /* ====== VISUAL BOX theo 3 chế độ bố cục ====== */
   .visual-wrap {
     position: absolute;
-    top: 214px; left: 72px; right: 72px; height: 992px;
+    top: 222px; left: 72px; right: 72px; height: 984px;
     border-radius: 36px; overflow: hidden;
     background: ${isDark ? '#181C29' : '#FFFDF8'};
-    box-shadow: 0 22px 46px rgba(0,0,0,0.16);
+    box-shadow: 0 18px 36px rgba(0,0,0,0.14);
     display: flex; align-items: center; justify-content: center;
   }
   #root.mode-editorial-card .visual-wrap {
-    top: 214px; left: 72px; right: 72px; height: 776px;
+    top: 222px; left: 72px; right: 72px; height: 768px;
   }
   #root.mode-fullscreen-cinematic .visual-wrap {
     top: 0; left: 0; right: 0; bottom: 0; height: 1920px; border-radius: 0;
@@ -513,11 +518,10 @@ export function buildSceneHtml(book, episode, timeline, { sceneDir = null } = {}
 
   .art-img {
     width: 100%; height: 100%; object-fit: cover; display: block;
-    will-change: transform, clip-path;
   }
   .art-vignette {
     position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(circle at 50% 45%, transparent 52%, rgba(20, 16, 12, 0.36) 100%);
+    background: radial-gradient(circle at 50% 45%, transparent 55%, rgba(20, 16, 12, 0.30) 100%);
   }
   #root.mode-fullscreen-cinematic .art-vignette {
     background: linear-gradient(180deg, rgba(10,12,18,0.58) 0%, rgba(10,12,18,0.12) 34%, rgba(10,12,18,0.18) 60%, rgba(10,12,18,0.88) 100%);
@@ -538,21 +542,21 @@ export function buildSceneHtml(book, episode, timeline, { sceneDir = null } = {}
     width: 100%; height: 100%; max-width: 780px; max-height: 760px; overflow: visible;
   }
 
-  /* Nhãn phân cảnh góc trên trái của sân khấu */
+  /* Nhãn phân cảnh góc trên trái của sân khấu (cỡ chữ >= 28px chuẩn LumReels) */
   .scene-tag {
-    position: absolute; top: 34px; left: 34px; z-index: 10;
+    position: absolute; top: 32px; left: 32px; z-index: 10;
     background: ${p.accent}; color: #FFFFFF;
-    padding: 12px 26px; border-radius: 999px; font-size: 27px; font-weight: 900;
+    padding: 12px 26px; border-radius: 999px; font-size: 28px; font-weight: 900;
     letter-spacing: 0.04em; text-transform: uppercase;
-    box-shadow: 0 10px 22px rgba(0,0,0,0.22);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.2);
   }
-  #root.mode-fullscreen-cinematic .scene-tag { top: 210px; left: 68px; }
+  #root.mode-fullscreen-cinematic .scene-tag { top: 214px; left: 68px; }
 
   /* Nhãn ghi nguồn tư liệu góc dưới phải ảnh */
   .source-pill {
-    position: absolute; right: 26px; bottom: 24px; z-index: 10;
-    background: rgba(16, 19, 28, 0.72); color: #F9FAFB;
-    padding: 8px 18px; border-radius: 999px; font-size: 21px; font-weight: 700;
+    position: absolute; right: 24px; bottom: 22px; z-index: 10;
+    background: rgba(16, 19, 28, 0.76); color: #F9FAFB;
+    padding: 8px 20px; border-radius: 999px; font-size: 28px; font-weight: 700;
   }
   #root.mode-fullscreen-cinematic .source-pill { bottom: 560px; right: 64px; }
 
@@ -598,7 +602,7 @@ export function buildSceneHtml(book, episode, timeline, { sceneDir = null } = {}
     font-size: 46px; font-weight: 800; line-height: 1.42; color: ${p.text};
   }
   .editorial-quote {
-    font-family: 'Playfair Display', Georgia, serif; font-style: italic;
+    font-family: 'Playfair Display', serif; font-style: italic;
     font-size: 50px; font-weight: 800; line-height: 1.36; color: ${p.accent};
   }
 
@@ -616,7 +620,7 @@ export function buildSceneHtml(book, episode, timeline, { sceneDir = null } = {}
   }
   .footer-meta {
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 26px; font-weight: 800;
+    font-size: 28px; font-weight: 800;
     color: ${isDark ? 'rgba(255,255,255,0.82)' : p.muted};
   }
 </style>
@@ -655,7 +659,7 @@ export function buildSceneHtml(book, episode, timeline, { sceneDir = null } = {}
   }
 
   function setup() {
-    document.getElementById('pillarKicker').textContent = '📚 ' + DATA.pillar + ' · ' + DATA.bookAuthor;
+    document.getElementById('pillarKicker').textContent = DATA.pillar + ' · ' + DATA.bookAuthor;
     document.getElementById('bookTitle').textContent = DATA.bookTitle;
     document.getElementById('epTag').textContent = 'TẬP #' + DATA.epNumber;
     document.getElementById('footerAuthor').textContent = 'MỖI NGÀY 1 TRANG SÁCH';
@@ -750,40 +754,34 @@ export function buildSceneHtml(book, episode, timeline, { sceneDir = null } = {}
     const dur = DATA.duration;
     const pct = clamp(t / dur, 0, 1);
 
-    const kTop = oc(clamp(t / 0.4, 0, 1));
     const topStrip = document.getElementById('topStrip');
-    topStrip.style.opacity = kTop.toFixed(3);
-    topStrip.style.transform = 'translateY(' + lerp(-28, 0, kTop).toFixed(1) + 'px)';
+    topStrip.style.opacity = '1';
 
     for (let i = 0; i < layers.length; i++) {
       const L = layers[i];
+      const isFirst = i === 0;
       const isLast = i === layers.length - 1;
       const inRange = t >= L.t0 - 0.04 && (isLast ? t <= dur + 0.5 : t < L.t1);
       if (!inRange) {
+        L.el.style.display = 'none';
         L.el.style.opacity = '0';
-        L.el.style.pointerEvents = 'none';
         continue;
       }
+      L.el.style.display = 'block';
 
       const span = Math.max(0.5, L.t1 - L.t0);
       const local = clamp((t - L.t0) / span, 0, 1);
-      const enter = oc(clamp((t - L.t0) / 0.35, 0, 1));
-      const exit = isLast ? 0 : oc(clamp((t - (L.t1 - 0.25)) / 0.25, 0, 1));
+      // Cảnh đầu tiên (Hook) hiển thị rõ ngay ở t=0.0s để làm thumbnail video sắc nét
+      const enter = isFirst ? 1 : oc(clamp((t - L.t0) / 0.3, 0, 1));
+      const exit = isLast ? 0 : oc(clamp((t - (L.t1 - 0.22)) / 0.22, 0, 1));
       L.el.style.opacity = (enter * (1 - exit)).toFixed(3);
 
-      // 1. Chuyển động Ảnh: Ken Burns zoom + pan + Ink-Wipe reveal lúc vào cảnh
+      // 1. Chuyển động Ảnh: Ken Burns zoom + pan mượt (không dùng clip-path nặng GPU)
       if (L.imgEl) {
-        const sc = lerp(1.0, 1.095, local);
-        const tx = lerp(-18 * L.visual.panDir, 18 * L.visual.panDir, local);
-        const ty = lerp(-10, 10, local);
+        const sc = lerp(1.0, 1.09, local);
+        const tx = lerp(-16 * L.visual.panDir, 16 * L.visual.panDir, local);
+        const ty = lerp(-8, 8, local);
         L.imgEl.style.transform = 'translate(' + tx.toFixed(1) + 'px, ' + ty.toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
-        if (L.visual.motion === 'ink-reveal') {
-          const rad = lerp(18, 120, oc(clamp((t - L.t0) / 0.75, 0, 1)));
-          L.imgEl.style.clipPath = 'circle(' + rad.toFixed(1) + '% at 50% 50%)';
-        } else {
-          const wipe = lerp(24, 0, oc(clamp((t - L.t0) / 0.45, 0, 1)));
-          L.imgEl.style.clipPath = 'inset(' + wipe.toFixed(1) + '% 0% ' + wipe.toFixed(1) + '% 0%)';
-        }
       }
 
       // 2. Chuyển động Vector vẽ tay: tự vẽ từng nét liên tục (stroke-dashoffset) trong ~2.2s đầu
