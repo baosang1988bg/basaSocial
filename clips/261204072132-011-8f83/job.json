@@ -12,7 +12,7 @@
   "mode": "manual",
   "hasRef": false,
   "audio": {
-    "music": "auto",
+    "music": "none",
     "voice": "auto",
     "sfx": true
   },
@@ -27,6 +27,7 @@
   "runAt": null,
   "source": "cli",
   "createdAt": "2026-12-04T07:21:32.680Z",
-  "updatedAt": "2026-12-04T07:21:32.699Z",
-  "engine": "manual"
+  "updatedAt": "2026-12-08T16:02:19.804Z",
+  "engine": "manual",
+  "publishStatus": "unpublished"
 }

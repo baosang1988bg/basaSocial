@@ -62,7 +62,7 @@
 ## 5. Differentiation (Điểm khác biệt)
 
 1. **Chuyên môn có nguồn kiểm chứng:** Mọi mẹo in 3D của BASA3D đều dựa trên thông số thực từ **Bambu Lab Wiki**, ghi nguồn rõ ràng — không bịa số, không nói chung chung.
-2. **Nhận diện thị giác độc bản:** Phong cách giấy cắt dán (mẫu `011`) vẽ đúng linh kiện thật của máy in 3D (bánh kéo, tản nhiệt, khối nhiệt, đầu phun, tấm PEI nhám, hộp sấy) kèm **thẻ MẸO** rõ ràng, dễ lưu lại.
+2. **Nhận diện thị giác độc bản:** Phong cách giấy cắt dán (mẫu `011`) với nhân vật chính **BASA Mascot (cá Basa xanh–trắng)** (ảnh gốc tại `content/assets/mascot/`) kết hợp vẽ đúng linh kiện thật của máy in 3D (bánh kéo, tản nhiệt, khối nhiệt, đầu phun, tấm PEI nhám, hộp sấy, AMS) kèm **thẻ MẸO** rõ ràng, dễ lưu lại.
 3. **Năng lực sản xuất đa kênh bằng AI Pipeline:** Có sẵn hệ thống `LumReels` + `VieNeu` TTS + `gpt-image-bridge` giúp sản xuất video nhanh, đồng đều chất lượng.
 
 ---

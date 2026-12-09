@@ -33,9 +33,11 @@ export function createTimelineAndDirectEdit({
   let captionLayout = { offsetY: 0, scale: 1 };
   let dragSaveTimer = null;
 
+  const isClipWs = () => state.workspace === 'basa3d' || state.workspace === 'channels';
+
   // ==================== 1. TIMELINE DOCK (2 TRACKS) ====================
   function getActiveTimelineModel() {
-    if (state.workspace === 'channels' && state.selectedClip) {
+    if (isClipWs() && state.selectedClip) {
       const c = state.selectedClip;
       const dur = Math.max(5, Number(c.durationS) || 25);
       const slots = (c.timeline?.slots || []).map((s, i) => ({
@@ -332,7 +334,7 @@ export function createTimelineAndDirectEdit({
     });
 
     $('#btnTlAutoFit')?.addEventListener('click', () => {
-      if (state.workspace === 'channels') onClipAutoFit();
+      if (isClipWs()) onClipAutoFit();
       else onBookAutoFit();
     });
 

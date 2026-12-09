@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<style>
+  html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#F3ECDD; }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,0) 106px, #E59A9A 106px, #E59A9A 110px, rgba(0,0,0,0) 110px),
+      repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 56px, #D8DCE3 56px 58px),
+      #F3ECDD; }
+  #holes { position:absolute; left:26px; top:0; width:40px; height:1920px; }
+  #sv { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+  #grain { position:absolute; left:0; top:0; width:1080px; height:1920px; opacity:.5; pointer-events:none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="25" data-fps="30" data-width="1080" data-height="1920">
+  <svg id="holes" viewBox="0 0 40 1920"></svg>
+  <svg id="sv" viewBox="0 0 1080 1920"></svg>
+  <canvas id="grain" width="540" height="960"></canvas>
+</div>
+<script>
+(function(){
+const { prog, ease, lerp, clamp, rng } = VideoScene;
+const ob = ease.outBack, oc = ease.outCubic;
+const NAVY = '#26315C', RED = '#D9483B', MUST = '#E3B94A', TEAL = '#2E9B8A', CREAM = '#F3ECDD', IVORY = '#F7F3EA', BLUE = '#4FA8E0', STEEL = '#7B8794';
+const BV = "'Be Vietnam Pro', sans-serif", PF = "'Playfair Display', serif", PH = "'Patrick Hand', sans-serif";
+let el = {};
+
+function jag(pts, seed, j = 2.2, step = 16) {
+  const r = rng(seed), out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+    const n = Math.max(1, Math.ceil(L / step)), nx = -dy / L, ny = dx / L;
+    for (let k = 0; k < n; k++) { const o = (r() - 0.5) * 2 * j; out.push([(a[0] + dx * k / n + nx * o).toFixed(1), (a[1] + dy * k / n + ny * o).toFixed(1)]); }
+  }
+  return 'M' + out.map(p => p.join(',')).join('L') + 'Z';
+}
+const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+const ell = (cx, cy, rx, ry, n = 40) => Array.from({ length: n }, (_, i) => [cx + rx * Math.cos(i / n * 6.2832), cy + ry * Math.sin(i / n * 6.2832)]);
+let SEED = 113;
+function piece(pts, fill, extra = '') {
+  const d = jag(pts, SEED++);
+  return `<path d="${d}" fill="rgba(60,40,20,.1)" transform="translate(0,8)"/><path d="${d}" fill="rgba(60,40,20,.24)" transform="translate(0,5)"/><path d="${d}" fill="${fill}" ${extra}/>`;
+}
+function star(cx, cy, R, col) {
+  const p = [];
+  for (let i = 0; i < 10; i++) { const a = -1.5708 + i * 0.6283, r = i % 2 ? R * 0.45 : R; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+  return piece(p, col);
+}
+function g(id, inner, extra = '') { return `<g id="${id}" ${extra}>${inner}</g>`; }
+
+function build() {
+  let s = '';
+  // trang trí mép
+  s += g('dc0', piece(ell(40, 640, 16, 16), '#3FA9F5')) +
+       g('dc1', star(1040, 520, 26, MUST)) +
+       g('dc2', piece([[1020, 1120], [1066, 1150], [1016, 1176]], '#F29BB0')) +
+       g('dc3', star(44, 1290, 22, RED)) +
+       g('dc4', piece(ell(1046, 1400, 14, 14), '#F29BB0')) +
+       g('dc5', `<path d="M40 980 m0 0 a10 10 0 1 1 12 8 a18 18 0 1 1 -22 -16" fill="none" stroke="${NAVY}" stroke-width="5" stroke-linecap="round"/>`);
+
+  // băng tiêu đề
+  s += g('band', piece(rect(76, 120, 928, 280), NAVY) +
+    `<path d="${jag(rect(70, 112, 150, 44), 911, 3, 10)}" fill="#E8A3C0" opacity=".7" transform="rotate(-24 145 134)"/>` +
+    `<path d="${jag(rect(860, 112, 150, 44), 912, 3, 10)}" fill="${MUST}" opacity=".7" transform="rotate(22 935 134)"/>` +
+    `<text x="540" y="214" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="50" letter-spacing="8" fill="#E8B83A">LỖ VÍT IN 3D</text>` +
+    `<text x="540" y="344" text-anchor="middle" font-family="${PF}" font-weight="900" font-size="94" fill="${CREAM}">LẮP BỊ CHẬT?</text>`,
+    'transform="rotate(-1.5 540 260)"');
+
+  // ---- TRÁI: ẢNH SCREENSHOT THẬT BAMBU STUDIO (DÁN BĂNG KEO POLAROID — hạ xuống y=924 không chạm CTA)
+  s += g('bsShot',
+    `<g transform="translate(0 68) rotate(-2.5 204 996)">` +
+    piece(rect(46, 856, 316, 286), '#FFFFFF') +
+    `<path d="${jag(rect(136, 840, 136, 36), 991, 2.5, 10)}" fill="${MUST}" opacity=".82" transform="rotate(-3 204 858)"/>` +
+    `<clipPath id="clipShot"><rect x="60" y="874" width="288" height="214" rx="8"/></clipPath>` +
+    g('shotBefore',
+      `<image href="./media/xy-before.png" x="60" y="874" width="288" height="214" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipShot)"/>` +
+      `<rect x="60" y="874" width="288" height="214" rx="8" fill="none" stroke="${RED}" stroke-width="5"/>` +
+      `<text x="204" y="1126" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="29" fill="${RED}">Trước: 0 mm</text>`) +
+    g('shotAfter',
+      `<image href="./media/xy-after.png" x="60" y="874" width="288" height="214" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipShot)"/>` +
+      `<rect x="60" y="874" width="288" height="214" rx="8" fill="none" stroke="#00AE42" stroke-width="5"/>` +
+      `<text x="204" y="1126" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="29" fill="#00AE42">Sau: +0,15 mm</text>`) +
+    `</g>`);
+
+  // ---- PHẢI: THẺ ZOOM BAMBU STUDIO UI 1:1 ĐỘNG (XANH #00AE42 + CAM #E86A17 + CON TRỎ CLICK — hạ xuống y=920)
+  s += g('bsUi',
+    `<g transform="translate(0 68) rotate(1.8 869 998)">` +
+    `<rect x="690" y="852" width="358" height="296" rx="16" fill="rgba(38,49,92,.2)" transform="translate(0,9)"/>` +
+    `<rect x="690" y="852" width="358" height="296" rx="16" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="4"/>` +
+    `<path d="${jag(rect(888, 836, 134, 34), 992, 2.5, 10)}" fill="#00AE42" opacity=".78" transform="rotate(14 955 853)"/>` +
+    // Thanh Process Global + công tắc xanh Bambu Studio
+    `<rect x="706" y="868" width="114" height="40" rx="20" fill="#00AE42"/>` +
+    `<text x="763" y="898" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#FFFFFF">Global</text>` +
+    `<text x="886" y="898" text-anchor="middle" font-family="${BV}" font-weight="700" font-size="28" fill="#4B5563">Adv</text>` +
+    `<rect x="944" y="872" width="66" height="34" rx="17" fill="#00AE42"/>` +
+    `<circle cx="992" cy="889" r="13" fill="#FFFFFF"/>` +
+    // Thanh tab Quality (gạch chân xanh lá Bambu Studio)
+    `<text x="774" y="950" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="29" fill="#00AE42">Quality</text>` +
+    `<rect x="712" y="960" width="124" height="5" rx="2.5" fill="#00AE42"/>` +
+    `<text x="936" y="950" text-anchor="middle" font-family="${BV}" font-weight="700" font-size="28" fill="#9CA3AF">Others</text>` +
+    `<line x1="704" y1="966" x2="1034" y2="966" stroke="#E5E7EB" stroke-width="3"/>` +
+    // Dòng 1: X-Y hole (mặc định vs cam sau khi click)
+    g('uiHoleOff',
+      `<text x="712" y="1016" font-family="${BV}" font-weight="700" font-size="29" fill="#374151">X-Y hole</text>` +
+      `<rect x="884" y="982" width="146" height="48" rx="8" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="3"/>` +
+      `<text x="957" y="1017" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="29" fill="#374151">0 mm</text>`) +
+    g('uiHoleOn',
+      `<rect x="702" y="976" width="334" height="60" rx="10" fill="#FFF7ED" stroke="#E86A17" stroke-width="3" stroke-dasharray="8 5"/>` +
+      `<text x="714" y="1016" font-family="${BV}" font-weight="800" font-size="29" fill="#E86A17">X-Y hole</text>` +
+      `<rect x="884" y="982" width="146" height="48" rx="8" fill="#FFFFFF" stroke="#00AE42" stroke-width="4"/>` +
+      `<text x="957" y="1017" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="29" fill="#E86A17">+0,15</text>`) +
+    // Dòng 2: X-Y contour (mặc định vs cam ở Mẹo 2)
+    g('uiContOff',
+      `<text x="712" y="1084" font-family="${BV}" font-weight="700" font-size="29" fill="#374151">Contour</text>` +
+      `<rect x="884" y="1050" width="146" height="48" rx="8" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="3"/>` +
+      `<text x="957" y="1085" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="29" fill="#374151">0 mm</text>`) +
+    g('uiContOn',
+      `<rect x="702" y="1044" width="334" height="60" rx="10" fill="#FFF7ED" stroke="#E86A17" stroke-width="3" stroke-dasharray="8 5"/>` +
+      `<text x="714" y="1084" font-family="${BV}" font-weight="800" font-size="29" fill="#E86A17">Contour</text>` +
+      `<rect x="884" y="1050" width="146" height="48" rx="8" fill="#FFFFFF" stroke="#00AE42" stroke-width="4"/>` +
+      `<text x="957" y="1085" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="29" fill="#E86A17">+0,12</text>`) +
+    // Nhãn đáy: Bambu Studio · Lưu preset
+    `<text x="869" y="1136" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#00AE42">Bambu Studio</text>` +
+    // Con trỏ chuột click + vòng sóng xanh lá
+    g('bsRipple', `<circle cx="957" cy="1006" r="24" fill="none" stroke="#00AE42" stroke-width="6"/>`) +
+    g('bsCursor', `<polygon points="0,0 0,44 12,34 22,52 30,48 20,30 35,30" fill="#111827" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>`) +
+    `</g>`);
+
+  // ---- BASA MASCOT (CÁ BASA XANH–TRẮNG GIẤY CẮT DÁN) + BÀN + KHỐI TEST LỖ VÍT M6
+  let ch = '';
+  // BASA Mascot (cá Basa xanh–trắng giấy cắt dán — 5 biểu cảm + animation bộ phận + cầm bảng BASA 3D lúc kết)
+  let mRig = '';
+  // Vây đuôi bên phải (vẫy theo nhịp trong render)
+  mRig += g('mTail', piece([[656, 1204], [754, 1148], [736, 1218], [756, 1274], [662, 1252]], '#1374F6') +
+    `<path d="M672 1204 L738 1164 L724 1204 Z" fill="#38B6FF" opacity=".78"/>`);
+  // Vây lưng đỉnh đầu (nhún nhẹ theo thân)
+  mRig += g('mDorsal', piece([[494, 1122], [530, 1050], [584, 1014], [608, 1046], [602, 1126]], '#1374F6') +
+    `<path d="M512 1110 Q544 1050 584 1026 Q588 1058 568 1108 Z" fill="#38B6FF" opacity=".86"/>`);
+  // Hai vây ngực vỗ theo cảm xúc
+  mRig += g('mFinL', piece(ell(382, 1296, 42, 28, 28), '#1374F6') + `<ellipse cx="378" cy="1289" rx="20" ry="10" fill="#38B6FF" opacity=".72"/>`);
+  mRig += g('mFinR', piece(ell(698, 1296, 42, 28, 28), '#1374F6') + `<ellipse cx="702" cy="1289" rx="20" ry="10" fill="#38B6FF" opacity=".72"/>`);
+  // Thân tròn cá Basa xanh dương + chỏm sáng + mặt trắng + đốm má & vây bụng
+  mRig += piece(ell(540, 1248, 148, 140), '#1374F6');
+  mRig += `<path d="M404 1204 C434 1098, 646 1098, 676 1204 C616 1152, 464 1152, 404 1204 Z" fill="#38B6FF"/>`;
+  mRig += `<ellipse cx="540" cy="1262" rx="118" ry="110" fill="#FFFFFF"/>`;
+  mRig += `<ellipse cx="436" cy="1258" rx="15" ry="9" fill="#1374F6" opacity=".88" transform="rotate(-18 436 1258)"/>` +
+    `<ellipse cx="644" cy="1258" rx="15" ry="9" fill="#1374F6" opacity=".88" transform="rotate(18 644 1258)"/>` +
+    `<path d="M542 1306 C574 1294, 616 1304, 608 1334 C598 1358, 548 1354, 536 1330 Z" fill="#1374F6" opacity=".9"/>` +
+    `<path d="M554 1314 C576 1304, 600 1312, 594 1326 C584 1336, 560 1332, 554 1314 Z" fill="#38B6FF" opacity=".65"/>`;
+  // 1) Biểu cảm Ngạc nhiên (Surprised — Hook 0..2.9s)
+  mRig += g('mSurprised',
+    `<ellipse cx="484" cy="1218" rx="25" ry="29" fill="#0D2B6B"/><circle cx="475" cy="1207" r="9.5" fill="#FFFFFF"/><circle cx="494" cy="1228" r="4.5" fill="#FFFFFF"/>` +
+    `<ellipse cx="596" cy="1218" rx="25" ry="29" fill="#0D2B6B"/><circle cx="587" cy="1207" r="9.5" fill="#FFFFFF"/><circle cx="606" cy="1228" r="4.5" fill="#FFFFFF"/>` +
+    `<ellipse cx="458" cy="1252" rx="16" ry="9" fill="#CBE6FF"/><ellipse cx="622" cy="1252" rx="16" ry="9" fill="#CBE6FF"/>` +
+    `<ellipse cx="540" cy="1262" rx="12" ry="15" fill="#B83430" stroke="#0D2B6B" stroke-width="4"/>` +
+    `<rect x="648" y="1030" width="16" height="50" rx="8" fill="#1374F6" transform="rotate(14 656 1055)"/>` +
+    `<circle cx="646" cy="1096" r="9" fill="#30B0FF"/>`);
+  // 2) Biểu cảm Suy nghĩ / Bối rối (Thinking — Lỗi/Nguyên nhân 2.9..6.8s)
+  mRig += g('mThinking',
+    `<ellipse cx="484" cy="1218" rx="23" ry="27" fill="#0D2B6B"/><circle cx="478" cy="1205" r="8.5" fill="#FFFFFF"/><circle cx="492" cy="1224" r="4" fill="#FFFFFF"/>` +
+    `<ellipse cx="596" cy="1218" rx="23" ry="27" fill="#0D2B6B"/><circle cx="590" cy="1205" r="8.5" fill="#FFFFFF"/><circle cx="604" cy="1224" r="4" fill="#FFFFFF"/>` +
+    `<path d="M460 1184 Q482 1175 504 1186" fill="none" stroke="#0D2B6B" stroke-width="6" stroke-linecap="round"/>` +
+    `<path d="M576 1186 Q598 1175 620 1184" fill="none" stroke="#0D2B6B" stroke-width="6" stroke-linecap="round"/>` +
+    `<ellipse cx="460" cy="1248" rx="16" ry="9" fill="#CBE6FF"/><ellipse cx="620" cy="1248" rx="16" ry="9" fill="#CBE6FF"/>` +
+    `<path d="M526 1262 Q540 1248 554 1262" fill="none" stroke="#0D2B6B" stroke-width="6" stroke-linecap="round"/>` +
+    `<path d="M640 1044 C640 1024, 674 1024, 674 1044 C674 1058, 656 1060, 656 1074" fill="none" stroke="#1374F6" stroke-width="12" stroke-linecap="round"/>` +
+    `<circle cx="656" cy="1094" r="8" fill="#30B0FF"/>`);
+  // 3) Biểu cảm Tập trung quyết tâm (Working — Đang áp dụng Mẹo 1)
+  mRig += g('mWorking',
+    `<ellipse cx="484" cy="1220" rx="22" ry="25" fill="#0D2B6B"/><circle cx="476" cy="1210" r="8" fill="#FFFFFF"/>` +
+    `<ellipse cx="596" cy="1220" rx="22" ry="25" fill="#0D2B6B"/><circle cx="588" cy="1210" r="8" fill="#FFFFFF"/>` +
+    `<path d="M460 1186 L508 1198" stroke="#0D2B6B" stroke-width="8" stroke-linecap="round"/>` +
+    `<path d="M620 1186 L572 1198" stroke="#0D2B6B" stroke-width="8" stroke-linecap="round"/>` +
+    `<ellipse cx="458" cy="1246" rx="16" ry="9" fill="#F5A6BD" opacity=".7"/><ellipse cx="622" cy="1246" rx="16" ry="9" fill="#F5A6BD" opacity=".7"/>` +
+    `<path d="M518 1254 Q540 1272 562 1254" fill="none" stroke="#0D2B6B" stroke-width="7" stroke-linecap="round"/>` +
+    `<path d="M428 1110 L404 1084 M454 1094 L444 1064" stroke="#FFB236" stroke-width="10" stroke-linecap="round"/>`);
+  // 4) Biểu cảm Vui vẻ rạng rỡ (Happy — Thành công & CTA)
+  mRig += g('mHappy',
+    `<path d="M460 1220 Q484 1190 508 1220" fill="none" stroke="#0D2B6B" stroke-width="9" stroke-linecap="round"/>` +
+    `<path d="M572 1220 Q596 1190 620 1220" fill="none" stroke="#0D2B6B" stroke-width="9" stroke-linecap="round"/>` +
+    `<ellipse cx="458" cy="1242" rx="18" ry="10" fill="#F5A6BD"/><ellipse cx="622" cy="1242" rx="18" ry="10" fill="#F5A6BD"/>` +
+    `<path d="M508 1240 Q540 1288 572 1240 Z" fill="#B83430" stroke="#0D2B6B" stroke-width="4" stroke-linejoin="round"/>` +
+    `<path d="M521 1259 Q540 1278 559 1259 Q540 1252 521 1259 Z" fill="#FF8B7B"/>` +
+    `<path d="M432 1106 L406 1078 M456 1088 L444 1056" stroke="#30B0FF" stroke-width="11" stroke-linecap="round"/>` +
+    `<path d="M646 1094 L672 1068 M660 1122 L692 1110" stroke="#30B0FF" stroke-width="11" stroke-linecap="round"/>`);
+  // 5) Biểu cảm Nháy mắt chào kết (Wink — đi kèm bảng BASA 3D lúc 20..25s)
+  mRig += g('mWink',
+    `<ellipse cx="484" cy="1218" rx="24" ry="28" fill="#0D2B6B"/><circle cx="475" cy="1207" r="9" fill="#FFFFFF"/><circle cx="493" cy="1228" r="4" fill="#FFFFFF"/>` +
+    `<path d="M614 1200 Q570 1218 614 1232" fill="none" stroke="#0D2B6B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<ellipse cx="456" cy="1248" rx="18" ry="10" fill="#F5A6BD"/><ellipse cx="624" cy="1248" rx="18" ry="10" fill="#F5A6BD"/>` +
+    `<path d="M518 1248 Q540 1266 562 1248" fill="none" stroke="#0D2B6B" stroke-width="6.5" stroke-linecap="round"/>` +
+    `<path d="M416 1126 L378 1102 M404 1160 L362 1152 M436 1094 L416 1056" stroke="#FFA726" stroke-width="13" stroke-linecap="round"/>`);
+  ch += g('mRig', mRig);
+  ch += piece(rect(150, 1500, 780, 56), '#D79B47') + piece(rect(194, 1556, 34, 280), '#B57A33') + piece(rect(852, 1556, 34, 280), '#B57A33');
+
+  // Khối chi tiết in 3D trên bàn có lỗ vít M6
+  ch += piece(rect(376, 1418, 328, 82), '#4FB3E8') +
+    `<rect x="376" y="1418" width="328" height="82" fill="none" stroke="${NAVY}" stroke-width="4"/>` +
+    `<text x="434" y="1470" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="30" fill="${NAVY}">M6</text>`;
+
+  // Lỗ chật & ốc kẹt (trước khi chỉnh)
+  ch += g('tightHole',
+    `<rect x="512" y="1418" width="56" height="82" fill="${CREAM}" stroke="${RED}" stroke-width="5"/>` +
+    piece(rect(494, 1344, 92, 34), STEEL) +
+    piece(rect(504, 1378, 72, 46), '#9AA5B1') +
+    `<path d="M504 1392 H576 M504 1406 H576" stroke="${NAVY}" stroke-width="4"/>` +
+    `<path d="M482 1414 L462 1398 M598 1414 L618 1398" stroke="${RED}" stroke-width="7" stroke-linecap="round"/>`);
+
+  // Lỗ chuẩn & ốc lắp êm khít (sau khi bù XY)
+  ch += g('fitHole',
+    `<rect x="502" y="1418" width="76" height="82" fill="${CREAM}" stroke="${TEAL}" stroke-width="5"/>` +
+    piece(rect(494, 1384, 92, 34), STEEL) +
+    piece(rect(504, 1418, 72, 74), '#9AA5B1') +
+    `<path d="M504 1434 H576 M504 1450 H576 M504 1466 H576 M504 1482 H576" stroke="${NAVY}" stroke-width="4"/>` +
+    `<path d="M622 1456 L640 1474 L676 1434" fill="none" stroke="${TEAL}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`);
+
+  ch += g('shine', star(352, 1430, 15, MUST) + star(728, 1430, 15, MUST));
+  // Bảng chào kết BASA 3D (hiện ở 20..25s, đè gọn lên phía trước bàn như pose Holding Sign)
+  ch += g('mSign',
+    `<g transform="rotate(-5 540 1384)">` +
+    `<rect x="358" y="1290" width="364" height="196" rx="34" fill="rgba(38,49,92,.22)" transform="translate(0,9)"/>` +
+    `<rect x="358" y="1290" width="364" height="196" rx="34" fill="#FFFFFF" stroke="#9CC9FF" stroke-width="10"/>` +
+    `<path d="M396 1368 Q414 1336 444 1334 L444 1398 Q414 1396 396 1368 Z" fill="#1374F6"/>` +
+    `<circle cx="416" cy="1360" r="4.5" fill="#FFFFFF"/>` +
+    `<text x="540" y="1388" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="56" letter-spacing="2" fill="#1374F6">BASA</text>` +
+    `<path d="M642 1368 L678 1334 L665 1368 L678 1402 Z" fill="#1374F6"/>` +
+    `<path d="M438 1436 L494 1436 M586 1436 L642 1436" stroke="#1374F6" stroke-width="7" stroke-linecap="round"/>` +
+    `<text x="540" y="1450" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="38" letter-spacing="3" fill="#1374F6">3D</text>` +
+    `<ellipse cx="360" cy="1380" rx="28" ry="40" fill="#1374F6" transform="rotate(-14 360 1380)"/>` +
+    `<ellipse cx="354" cy="1368" rx="11" ry="18" fill="#38B6FF" opacity=".72" transform="rotate(-14 354 1368)"/>` +
+    `<ellipse cx="720" cy="1380" rx="28" ry="40" fill="#1374F6" transform="rotate(14 720 1380)"/>` +
+    `<ellipse cx="726" cy="1368" rx="11" ry="18" fill="#38B6FF" opacity=".72" transform="rotate(14 726 1368)"/>` +
+    `</g>`);
+  s += g('char', ch);
+
+  // Dải giấy lướt chuyển cảnh
+  s += g('swipe', piece(rect(0, 1720, 1080, 60), NAVY) + piece(rect(0, 1780, 1080, 26), RED));
+
+  // Con dấu đỏ
+  const stamp = (id, txt, seed) => {
+    const r = rng(seed); let sp = '';
+    for (let k = 0; k < 14; k++) { const a = r() * 6.2832, d = 310 + r() * 80; sp += `<circle cx="${(540 + Math.cos(a) * d).toFixed(0)}" cy="${(576 + Math.sin(a) * d * 0.4).toFixed(0)}" r="${(3 + r() * 8).toFixed(1)}" fill="${RED}"/>`; }
+    let ink = ''; for (let k = 0; k < 26; k++) ink += `<circle cx="${(240 + r() * 600).toFixed(0)}" cy="${(486 + r() * 180).toFixed(0)}" r="${(2 + r() * 5).toFixed(1)}" fill="${CREAM}" opacity=".85"/>`;
+    return g(id, `<g class="splat">${sp}</g><rect x="220" y="478" width="640" height="196" fill="none" stroke="${RED}" stroke-width="10"/><rect x="238" y="496" width="604" height="160" fill="none" stroke="${RED}" stroke-width="4"/>` +
+      `<text x="540" y="610" text-anchor="middle" font-family="${PF}" font-weight="900" font-size="70" fill="${RED}">${txt}</text>${ink}`);
+  };
+  s += stamp('st1', 'NHỰA CO NGÓT', 131);
+
+  // Chữ viết tay
+  const hw = (id, plain, red, y) => `<clipPath id="c${id}"><rect id="r${id}" x="0" y="${y - 70}" width="0" height="110"/></clipPath>` +
+    g(id, `<text x="540" y="${y}" text-anchor="middle" font-family="${PH}" font-size="60" fill="${NAVY}" stroke="${NAVY}" stroke-width="1.4" paint-order="stroke fill">${plain}<tspan fill="${RED}" stroke="none" font-family="${BV}" font-weight="700" font-size="52">${red}</tspan></text>`, `clip-path="url(#c${id})"`);
+  s += hw('hw1', 'lỗ in hay nhỏ hơn ', 'thiết kế', 784) +
+       hw('hw2', 'nhập đúng ', '1/2 độ lệch', 784);
+  s += `<path id="ar1" d="M320 806 C 270 920 330 1300 480 1390" fill="none" stroke="${RED}" stroke-width="6" stroke-linecap="round"/><path id="ar1h" d="M458 1394 L480 1390 L470 1370" fill="none" stroke="${RED}" stroke-width="6" stroke-linecap="round"/>`;
+
+  // 3 Thẻ MẸO
+  const card = (id, tag, small, bold) => g(id,
+    piece(rect(140, 452, 800, 250), IVORY) +
+    `<path d="${jag(rect(850, 438, 120, 40), 960 + id.length, 3, 10)}" fill="${TEAL}" opacity=".75" transform="rotate(28 910 458)"/>` +
+    piece(rect(122, 432, 184, 64), MUST) + `<text x="214" y="480" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="38" letter-spacing="3" fill="${NAVY}">${tag}</text>` +
+    piece(rect(184, 548, 92, 92), NAVY) + `<rect x="196" y="560" width="68" height="68" fill="${IVORY}"/>` +
+    `<path class="tk" d="M202 590 L226 620 L280 532" fill="none" stroke="${RED}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<text x="310" y="578" font-family="${PH}" font-size="48" fill="${NAVY}" stroke="${NAVY}" stroke-width="1" paint-order="stroke fill">${small}</text>` +
+    `<text x="310" y="650" font-family="${BV}" font-weight="800" font-size="42" fill="${NAVY}">${bold}</text>`);
+  s += card('cd1', 'MẸO 1', 'Chỉ nới lỗ bên trong', 'XY Hole Compensation') +
+       card('cd2', 'MẸO 2', 'Sửa kích thước ngoài', 'XY Contour Compensation') +
+       card('cd3', 'MẸO 3', 'Đo thước kẹp rồi nhập', '1/2 độ lệch + lưu preset');
+
+  // CTA + đoạn kết 20-25s chuẩn BASA3D
+  s += g('strip', piece(rect(250, 722, 580, 104), MUST) + `<text x="540" y="796" text-anchor="middle" font-family="${PF}" font-weight="900" font-size="60" fill="${NAVY}">Lưu lại để thử</text>`);
+  s += g('pin', `<circle cx="802" cy="740" r="20" fill="${RED}"/><circle cx="796" cy="734" r="6" fill="#F7B0A8"/>`);
+  s += g('brand', `<text x="540" y="890" text-anchor="middle" font-family="${PH}" font-size="54" fill="${NAVY}" stroke="${NAVY}" stroke-width="1" paint-order="stroke fill">theo dõi <tspan fill="${RED}" stroke="none" font-family="${BV}" font-weight="800" font-size="48">BASA3D</tspan> nhé!</text>`);
+  s += g('wish', piece(rect(150, 722, 780, 104), RED) + `<text x="540" y="794" text-anchor="middle" font-family="${PF}" font-weight="900" font-size="56" fill="#FFF8EC">Chúc bạn in thành công!</text>`);
+  return s;
+}
+
+VideoScene.define({
+  duration: 25, fps: 30, width: 1080, height: 1920,
+  setup() {
+    document.getElementById('holes').innerHTML = Array.from({ length: 14 }, (_, i) => `<circle cx="20" cy="${90 + i * 135}" r="11" fill="#E4DCCB"/>`).join('');
+    document.getElementById('sv').innerHTML = build();
+    const gc = document.getElementById('grain').getContext('2d'), r = rng(113), im = gc.createImageData(540, 960);
+    for (let i = 0; i < im.data.length; i += 4) { const v = r(); const c = v < .5 ? 60 : 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = c; im.data[i + 3] = Math.floor(Math.abs(v - .5) * 2 * 26); }
+    gc.putImageData(im, 0, 0);
+    for (const id of ['band','bsShot','shotBefore','shotAfter','bsUi','uiHoleOff','uiHoleOn','uiContOff','uiContOn','bsRipple','bsCursor','char','mRig','mTail','mDorsal','mFinL','mFinR','mSurprised','mThinking','mWorking','mHappy','mWink','mSign','tightHole','fitHole','shine','swipe','st1','hw1','hw2','rhw1','rhw2','ar1','ar1h','cd1','cd2','cd3','strip','pin','brand','wish','dc0','dc1','dc2','dc3','dc4','dc5'])
+      el[id] = document.getElementById(id);
+    el.ar1L = el.ar1.getTotalLength();
+    el.tk1 = el.cd1.querySelector('.tk'); el.tk2 = el.cd2.querySelector('.tk'); el.tk3 = el.cd3.querySelector('.tk');
+    el.tkL = el.tk1.getTotalLength();
+  },
+  render(t) {
+    const T = (e, x, y, sc = 1, rot = 0, cx = 540, cy = 960) =>
+      e.setAttribute('transform', `translate(${x} ${y}) translate(${cx} ${cy}) rotate(${rot}) scale(${sc}) translate(${-cx} ${-cy})`);
+    const show = (e, on) => { e.style.display = on ? 'inline' : 'none'; };
+
+    ['dc0','dc1','dc2','dc3','dc4','dc5'].forEach((id, i) => {
+      const bb = [[40,640],[1040,520],[1040,1150],[44,1290],[1046,1400],[40,980]][i];
+      T(el[id], 0, 0, 1, 2 * Math.sin(t * 1.3 + i), bb[0], bb[1]);
+    });
+
+    const kc = clamp(t / 0.4, 0, 1), pc = ob(kc);
+    const breath = Math.sin(t * 2.2) * 0.007;
+    T(el.char, lerp(-140, 0, pc), lerp(360, 0, pc), lerp(0.55, 1, pc) + breath, 0, 540, 1500);
+    const happy = t >= 10.6;
+    // BASA Mascot: 5 biểu cảm + animation đuôi/vây/nảy + cầm bảng BASA 3D lúc kết (20..25s)
+    const mState = t >= 20 ? 4 : (happy ? 3 : (t < 2.9 ? 0 : (t < 6.8 ? 1 : 2)));
+    show(el.mSurprised, mState === 0); show(el.mThinking, mState === 1); show(el.mWorking, mState === 2);
+    show(el.mHappy, mState === 3); show(el.mWink, mState === 4);
+    const blink = (t % 3.2) > 3.1;
+    if (mState === 3) el.mHappy.style.opacity = blink ? 0.35 : 1;
+    const fast = mState >= 3;
+    const wag = Math.sin(t * (fast ? 10 : 4.2)) * (fast ? 11 : 4.5);
+    T(el.mTail, 0, 0, 1, wag, 664, 1226);
+    T(el.mDorsal, 0, 0, 1, Math.sin(t * (fast ? 7 : 3)) * (fast ? 3.5 : 1.5), 550, 1120);
+    const flap = Math.sin(t * (fast ? 9 : 4.5)) * (fast ? 14 : 6);
+    T(el.mFinL, 0, mState === 4 ? 18 : 0, 1, mState === 4 ? -22 + flap * 0.3 : flap, 412, 1296);
+    T(el.mFinR, 0, mState === 4 ? 18 : 0, 1, mState === 4 ? 22 - flap * 0.3 : -flap, 668, 1296);
+    const bobY = mState === 3 ? -Math.abs(Math.sin(t * 5.5)) * 12 : (mState === 4 ? -14 + Math.sin(t * 4) * 5 : Math.sin(t * 2.5) * 4);
+    const tilt = mState === 1 ? -3 + Math.sin(t * 2) * 2 : (mState === 4 ? Math.sin(t * 3.5) * 2.5 : (mState === 0 ? Math.sin(t * 10) * 2 : 0));
+    T(el.mRig, 0, bobY, 1, tilt, 540, 1260);
+    const kSign = prog(t, 20.0, 0.38);
+    show(el.mSign, kSign > 0);
+    if (kSign > 0) {
+      const ps = ob(kSign);
+      T(el.mSign, 0, lerp(120, 0, ps) + Math.sin((t - 20) * 3.5) * 4, lerp(0.55, 1, ps), Math.sin((t - 20) * 3) * 2, 540, 1380);
+      el.mSign.style.opacity = clamp(kSign * 2.5, 0, 1);
+    }
+
+    // Ốc kẹt rung nhẹ trước 10.6s, sau 10.6s lắp êm vào lỗ
+    show(el.tightHole, !happy);
+    if (!happy) {
+      const shake = Math.sin(t * 14) * 3;
+      T(el.tightHole, shake, Math.abs(Math.sin(t * 5)) * -5, 1, 0, 540, 1420);
+    }
+    const kfit = prog(t, 10.6, 0.45);
+    show(el.fitHole, kfit > 0);
+    if (kfit > 0) T(el.fitHole, 0, lerp(-30, 0, oc(kfit)), 1, 0, 540, 1450);
+    const ksh = prog(t, 11.0, 0.35) * (1 - prog(t, 16.0, 0.5));
+    show(el.shine, ksh > 0.01);
+    el.shine.style.opacity = ksh * (0.75 + 0.25 * Math.sin(t * 5));
+
+    // Ảnh screenshot thật Bambu Studio (Trái): Trước (0 mm) -> Sau (+0,15 mm)
+    const ks = prog(t, 0.9, 0.35);
+    show(el.bsShot, ks > 0);
+    if (ks > 0) {
+      const ps = ob(ks);
+      const bump = t >= 7.9 && t < 8.4 ? 1 + 0.06 * Math.sin(prog(t, 7.9, 0.5) * Math.PI) : 1;
+      T(el.bsShot, lerp(-120, 0, ps), 0, ps * bump, Math.sin(t * 1.4) * 1.2, 204, 996);
+    }
+    const isAfter = t >= 7.9;
+    show(el.shotBefore, !isAfter);
+    show(el.shotAfter, isAfter);
+
+    // Thẻ Zoom Bambu Studio UI 1:1 (Phải): con trỏ click + nhảy số cam
+    const kui = prog(t, 1.6, 0.35);
+    show(el.bsUi, kui > 0);
+    if (kui > 0) {
+      const pu = ob(kui);
+      T(el.bsUi, lerp(120, 0, pu), 0, pu, Math.sin(t * 1.3 + 1) * 1.0, 869, 998);
+    }
+    const holeOn = t >= 7.9;
+    const contOn = t >= 11.4;
+    show(el.uiHoleOff, !holeOn); show(el.uiHoleOn, holeOn);
+    show(el.uiContOff, !contOn); show(el.uiContOn, contOn);
+
+    // Con trỏ chuột click vào X-Y hole (7.1..8.6s) rồi click sang Contour (10.7..12.2s)
+    const c1 = t >= 7.1 && t <= 8.6;
+    const c2 = t >= 10.7 && t <= 12.2;
+    show(el.bsCursor, c1 || c2);
+    if (c1) {
+      const k = oc(prog(t, 7.1, 0.65));
+      const press = t >= 7.8 && t <= 8.05 ? 0.85 : 1;
+      T(el.bsCursor, lerp(1030, 956, k), lerp(1110, 1006, k), press, 0, 0, 0);
+    } else if (c2) {
+      const k = oc(prog(t, 10.7, 0.6));
+      const press = t >= 11.35 && t <= 11.6 ? 0.85 : 1;
+      T(el.bsCursor, lerp(956, 956, k), lerp(1006, 1074, k), press, 0, 0, 0);
+    }
+    const r1 = prog(t, 7.85, 0.4), r2 = prog(t, 11.38, 0.4);
+    const rOn = (r1 > 0 && r1 < 1) || (r2 > 0 && r2 < 1);
+    show(el.bsRipple, rOn);
+    if (r1 > 0 && r1 < 1) {
+      T(el.bsRipple, 0, 0, 0.5 + r1 * 1.5, 0, 957, 1006);
+      el.bsRipple.style.opacity = 1 - r1;
+    } else if (r2 > 0 && r2 < 1) {
+      T(el.bsRipple, 0, 68, 0.5 + r2 * 1.5, 0, 957, 1006);
+      el.bsRipple.style.opacity = 1 - r2;
+    }
+
+    const kw = prog(t, 2.5, 0.25); show(el.swipe, kw > 0 && kw < 1); T(el.swipe, lerp(-1100, 1100, kw), 0);
+
+    {
+      const on = t >= 3.0 && t < 6.8; show(el.st1, on);
+      if (on) {
+        const k = clamp((t - 3.0) / 0.15, 0, 1), sc = lerp(1.5, 1, oc(k));
+        const sh = t - 3.0 < 0.35 ? Math.sin((t - 3.0) * 60) * 6 * (1 - (t - 3.0) / 0.35) : 0;
+        const out = prog(t, 6.5, 0.3);
+        T(el.st1, sh, -out * 30, sc * (1 - out * 0.1), -4, 540, 576);
+        el.st1.style.opacity = 1 - out;
+        el.st1.querySelector('.splat').style.opacity = t - 3.0 < 0.12 ? 0 : 1;
+      }
+    }
+
+    const write = (id, t0, t1, dur) => {
+      const on = t >= t0 && t < t1; show(el[id], on);
+      el['r' + id].setAttribute('width', (1080 * clamp((t - t0) / dur, 0, 1)).toFixed(0));
+      el[id].style.opacity = 1 - prog(t, t1 - 0.3, 0.3);
+    };
+    write('hw1', 3.5, 6.8, 0.75);
+    write('hw2', 15.0, 18.0, 0.65);
+
+    {
+      const L = el.ar1L, k = clamp((t - 4.3) / 0.3, 0, 1), on = t >= 4.3 && t < 6.8;
+      show(el.ar1, on); show(el.ar1h, on && k >= 1);
+      el.ar1.setAttribute('stroke-dasharray', L); el.ar1.setAttribute('stroke-dashoffset', (L * (1 - k)).toFixed(1));
+      const o = 1 - prog(t, 6.5, 0.3); el.ar1.style.opacity = o; el.ar1h.style.opacity = o;
+    }
+
+    const cardF = (e, tk, t0, t1) => {
+      const on = t >= t0 && t < t1; show(e, on); if (!on) return;
+      const k = oc(clamp((t - t0) / 0.35, 0, 1)), out = prog(t, t1 - 0.3, 0.3);
+      T(e, out * 1100, lerp(-120, 0, k), 1, lerp(-6, 0, k) + 1.5 * Math.sin(t * 1.2) * 0.3, 540, 576);
+      const kt = clamp((t - t0 - 0.5) / 0.25, 0, 1);
+      tk.setAttribute('stroke-dasharray', el.tkL); tk.setAttribute('stroke-dashoffset', (el.tkL * (1 - kt)).toFixed(1));
+    };
+    cardF(el.cd1, el.tk1, 6.8, 10.6);
+    cardF(el.cd2, el.tk2, 10.6, 14.2);
+    cardF(el.cd3, el.tk3, 14.2, 19.95);
+
+    const kst = oc(prog(t, 18.0, 0.3)); show(el.strip, kst > 0); T(el.strip, lerp(-900, 0, kst), 0, 1, -1.5, 540, 774);
+    const kp = prog(t, 18.6, 0.15); show(el.pin, kp > 0); T(el.pin, 0, lerp(-80, 0, kp) - (kp >= 1 ? 6 * Math.sin(clamp((t - 18.75) / 0.15, 0, 1) * Math.PI) : 0));
+    const kbr = oc(prog(t, 18.5, 0.3)); show(el.brand, kbr > 0); el.brand.style.opacity = kbr;
+
+    {
+      const ko = oc(prog(t, 20, 0.3));
+      // Ẩn gọn panel/bong bóng phụ ở cảnh kết 19.9..25s để BASA Mascot + bảng BASA 3D nổi bật, không bị chồng thông số cũ
+      const kSideOut = oc(prog(t, 19.9, 0.35));
+      const sideVis = 1 - kSideOut;
+      if (el.bsShot) {
+        if (kSideOut > 0) el.bsShot.style.opacity = sideVis.toFixed(3);
+        else el.bsShot.style.opacity = '1';
+        if (sideVis <= 0.01) show(el.bsShot, false);
+      }
+      if (el.bsUi) {
+        if (kSideOut > 0) el.bsUi.style.opacity = sideVis.toFixed(3);
+        else el.bsUi.style.opacity = '1';
+        if (sideVis <= 0.01) show(el.bsUi, false);
+      }
+      if (el.bubble) {
+        el.bubble.style.opacity = sideVis.toFixed(3);
+        if (sideVis <= 0.01) show(el.bubble, false);
+      }
+      for (const bdId of ['bd0', 'bd1', 'bd2']) {
+        if (el[bdId]) {
+          el[bdId].style.opacity = sideVis.toFixed(3);
+          if (sideVis <= 0.01) show(el[bdId], false);
+        }
+      }
+      if (ko > 0) { T(el.strip, lerp(0, 1100, ko), 0, 1, -1.5, 540, 774); el.pin.style.opacity = 1 - ko; }
+      const kw2 = oc(prog(t, 20.15, 0.35)); show(el.wish, kw2 > 0);
+      T(el.wish, lerp(-1100, 0, kw2), 0, 1 + 0.03 * Math.max(0, Math.sin((t - 20.5) * 4)) * (t > 20.5 ? Math.exp(-(t - 20.5)) : 0), 1.5, 540, 774);
+    }
+  },
+});
+})();
+</script>
+</body>
+</html>

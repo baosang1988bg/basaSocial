@@ -11,12 +11,25 @@ description: Làm trọn 1 video ngắn cho kênh BASA3D (shop đồ in 3D BASA 
 - thời lượng - mặc định: 25 giây (20 giây nội dung + 5 giây kết), khung 9:16
 
 ## Bài học từ chủ shop (bắt buộc)
-1. Phong cách đã duyệt: **giấy cắt dán, mẫu 011**. Cảnh tham khảo: `lumreels/jobs/261203094814-011-6afe/scene/index.html`
-   (clip 03 "nhựa ẩm kéo sợi"). Nếu chưa có thư mục đó trên máy thì đọc PROMPT.md của job và guidance mẫu 011.
-2. Đã bị loại: mẫu 027 3D (đầu in không giống thật), 010 game pixel (không thể hiện được mẹo), 009 bảng tài chính.
-3. Hình phải vẽ **đúng vật thật** của nghề in 3D: đầu in (bánh kéo, tản nhiệt, quạt, khối nhiệt, đầu phun), bàn in PEI,
+1. Phong cách đã duyệt: **giấy cắt dán, mẫu 011**. Cảnh tham khảo chuẩn mới (có BASA Mascot): `clips/261208085305-011-e46b/scene/index.html`
+   (clip 13 "lỗ vít in 3D lắp bị chật"). Nếu chưa có thư mục đó trên máy thì đọc PROMPT.md của job và guidance mẫu 011.
+2. **Nhân vật chính bắt buộc: BASA Mascot (cá Basa xanh–trắng)** — thay thế hoàn toàn nhân vật người nam/nữ cũ.
+   - Ảnh tham khảo gốc lưu tại: `content/assets/mascot/basa-mascot-sheet-1.jpg`, `basa-mascot-sheet-2.jpg` và `basa-mascot-holding-sign.jpg`.
+   - Đặc điểm nhận diện: thân tròn xanh dương (`#1374F6`) + chỏm sáng xanh da trời (`#38B6FF`), mặt & bụng trắng (`#FFFFFF`), vây lưng (`mDorsal`), đuôi chẻ vẫy (`mTail`), 2 vây ngực vỗ (`mFinL`, `mFinR`), đốm xanh má & vây bụng đặc trưng.
+   - **Bộ 5 biểu cảm & animation bắt buộc theo nhịp 25 giây:**
+     - `0–2,9s` (`mSurprised`): Ngạc nhiên — mắt tròn to, miệng `O`, dấu `!` xanh.
+     - `2,9–6,8s` (`mThinking`): Suy nghĩ/bối rối — mắt nhìn lên, dấu `?` xanh lắc lư.
+     - `6,8s → lúc thành công` (`mWorking`): Tập trung quyết tâm — nhíu mày dễ thương, tia cam tập trung.
+     - `lúc thành công → 20s` (`mHappy`): Vui vẻ rạng rỡ — mắt cười `^ ^`, miệng cười mở, tia xanh, nhảy nảy & vẫy đuôi nhanh.
+     - `20–25s` (`mWink` + `mSign`): **Chào kết Holding Sign** — nháy mắt phải `<`, 3 tia cam vàng bên trái, **2 vây ôm bảng logo cá `BASA — 3D —`** bật lên trước bàn!
+3. Đã bị loại: mẫu 027 3D (đầu in không giống thật), 010 game pixel (không thể hiện được mẹo), 009 bảng tài chính, và nhân vật người cũ.
+4. Hình phải vẽ **đúng vật thật** của nghề in 3D: đầu in (bánh kéo, tản nhiệt, quạt, khối nhiệt, đầu phun), bàn in PEI,
    bản in, cuộn nhựa, hộp sấy, nhiệt kế… Không dùng ẩn dụ chung chung.
-4. Mỗi clip có **thẻ MẸO** rõ ràng. Mọi con số phải có nguồn từ Bambu Lab Wiki (wiki.bambulab.com) hoặc bảng thông số
+   - **Định dạng Hybrid Bambu Studio UI (ưu tiên cho mọi clip kỹ thuật có chỉnh slicer):**
+     - **Bên trái (`bsShot`):** Ảnh screenshot thật cắt gọn từ Bambu Lab Wiki (lưu cục bộ tại `scene/media/*.png`, tự đồng bộ qua `sync-clips.mjs`) dán kiểu Polaroid nghiêng nhẹ có băng keo washi, đổi live `Trước → Sau`.
+     - **Bên phải (`bsUi`):** Thẻ **Zoom Bambu Studio UI 1:1** nền trắng, nút `Global` & gạch chân tab xanh lá Bambu (`#00AE42`), con trỏ chuột click + vòng sóng, dòng thông số vừa sửa chuyển màu cam Bambu (`#E86A17`) và nhảy giá trị (cỡ chữ `>= 28px`, `Be Vietnam Pro`, vẽ vector cho `✓`/`✕`/`→` thay vì ký tự thiếu glyph).
+     - Đặt 2 thẻ từ `y ≈ 920` trở xuống để không chạm dòng `"theo dõi BASA3D nhé!"` (`y = 890`).
+5. Mỗi clip có **thẻ MẸO** rõ ràng. Mọi con số phải có nguồn từ Bambu Lab Wiki (wiki.bambulab.com) hoặc bảng thông số
    Bambu, ghi URL trong `brief.json` (trường `sources`). Không tìm được nguồn thì bỏ con số, không bịa.
 5. Không lặp mẹo đã làm (xem `content/video-da-lam.md` và `content/basa3d-series-meo-in-3d.md`).
 6. Chữ số dùng font Be Vietnam Pro, không dùng Patrick Hand cho số. Chữ trên con dấu không được tràn khung.
@@ -36,9 +49,10 @@ description: Làm trọn 1 video ngắn cho kênh BASA3D (shop đồ in 3D BASA 
    - Kết: "theo dõi BASA3D nhé!" + dải "Lưu lại để thử".
    - Không hứa giá/khuyến mãi nếu không được giao.
 3. **Tạo job**: gọi `create_video` với `mode: "agent"`, `templateId: "011"`, `content` (kịch bản), `durationS: 25`,
-   `ratio: "9:16"`, `audio: { music: "auto", voice: "none", sfx: true }`. Đọc PROMPT trả về.
-4. **Vẽ cảnh**: viết `scene/index.html` theo PROMPT, dựa trên cảnh tham khảo của clip 03 (copy rồi sửa).
-   Viết `brief.json` (chủ đề, mẹo, `sources`) và `scene/audio.json` (nhạc + sfx, CHƯA có lời đọc).
+   `ratio: "9:16"`, `audio: { music: "none", voice: "none", sfx: true }`. Đọc PROMPT trả về. (Mặc định BASA3D **không dùng nhạc nền**, chỉ giọng đọc + SFX.)
+4. **Vẽ cảnh**: viết `scene/index.html` theo PROMPT, dựa trên cảnh tham khảo có BASA Mascot của clip 13 (`clips/261208085305-011-e46b/scene/index.html`, copy rồi sửa).
+   Viết `brief.json` (chủ đề, mẹo, `sources`) và `scene/audio.json` (KHÔNG có `music`, chỉ `sfx`, CHƯA có lời đọc).
+   **Cảnh kết (`20–25s`):** Trượt/ẩn gọn các thẻ phụ (`bsShot`, `bsUi`, bong bóng suy nghĩ) từ `19,95s` và cho `cd3` ra trước `20,0s` để lúc BASA Mascot nháy mắt ôm bảng `BASA 3D` không bị thông số/animation cũ đè phía sau.
    Gọi `submit_scene` (jobId, html, audio, brief). Lỗi kiểm tĩnh → sửa rồi gửi lại.
 5. **Kiểm hình**: gọi `preview_job`, xem lưới khung: đúng vật thật, thẻ MẸO đọc được, chữ không tràn, số đúng font.
    Sửa và gửi lại tới khi ổn.

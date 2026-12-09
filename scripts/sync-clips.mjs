@@ -53,11 +53,23 @@ function matchesFilters(id) {
 const hasScene = (dir, id) => existsSync(join(dir, id, 'scene', 'index.html'));
 const pick = (dir) => (ids.length ? ids : listDirs(dir).filter((id) => hasScene(dir, id) && matchesFilters(id)).sort());
 
+function listSyncFiles(dir) {
+  const out = [...FILES];
+  const mediaDir = join(dir, 'scene', 'media');
+  if (existsSync(mediaDir)) {
+    for (const f of readdirSync(mediaDir).sort()) {
+      const full = join(mediaDir, f);
+      if (statSync(full).isFile() && !f.endsWith('.bak')) out.push(join('scene', 'media', f));
+    }
+  }
+  return out;
+}
+
 function copyJob(id, from, to, keepBackup) {
   const src = join(from, id);
   if (!existsSync(src)) return console.log(`! ${id}: không có trong ${from}`);
   let n = 0;
-  for (const f of FILES) {
+  for (const f of listSyncFiles(src)) {
     const a = join(src, f);
     if (!existsSync(a)) continue;
     const b = join(to, id, f);
@@ -83,7 +95,8 @@ else if (cmd === 'status') {
     let sync = '-';
     if (j && c) {
       const diffs = [];
-      for (const f of FILES) {
+      const allFiles = new Set([...listSyncFiles(join(JOBS, id)), ...listSyncFiles(join(CLIPS, id))]);
+      for (const f of allFiles) {
         const a = join(JOBS, id, f), b = join(CLIPS, id, f);
         const ea = existsSync(a), eb = existsSync(b);
         if (ea !== eb || (ea && eb && !readFileSync(a).equals(readFileSync(b)))) diffs.push(f);

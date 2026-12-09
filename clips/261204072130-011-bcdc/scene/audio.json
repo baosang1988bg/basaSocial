@@ -1,23 +1,90 @@
 {
-  "music": { "style": "chill", "gain": -9, "seed": 15 },
   "sfx": [
-    { "t": 0.05, "name": "paper", "gain": -9 },
-    { "t": 0.9, "name": "pop", "gain": -10 },
-    { "t": 1.8, "name": "bubble", "gain": -10 },
-    { "t": 2.5, "name": "swipe", "gain": -10 },
-    { "t": 3.0, "name": "paper", "gain": -9 },
-    { "t": 3.5, "name": "click", "gain": -8 },
-    { "t": 7.2, "name": "paper", "gain": -9 },
-    { "t": 7.7, "name": "click", "gain": -8 },
-    { "t": 7.9, "name": "typing", "gain": -13 },
-    { "t": 11.4, "name": "paper", "gain": -9 },
-    { "t": 11.9, "name": "click", "gain": -8 },
-    { "t": 15.4, "name": "paper", "gain": -9 },
-    { "t": 15.9, "name": "error", "gain": -11 },
-    { "t": 16.0, "name": "typing", "gain": -13 },
-    { "t": 18.0, "name": "swoosh", "gain": -9 },
-    { "t": 18.6, "name": "click", "gain": -6 },
-    { "t": 18.75, "name": "success", "gain": -10 }
+    {
+      "t": 0.05,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 0.9,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 1.8,
+      "name": "bubble",
+      "gain": -10
+    },
+    {
+      "t": 2.5,
+      "name": "swipe",
+      "gain": -10
+    },
+    {
+      "t": 3,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 3.5,
+      "name": "click",
+      "gain": -8
+    },
+    {
+      "t": 7.2,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 7.7,
+      "name": "click",
+      "gain": -8
+    },
+    {
+      "t": 7.9,
+      "name": "typing",
+      "gain": -13
+    },
+    {
+      "t": 11.4,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 11.9,
+      "name": "click",
+      "gain": -8
+    },
+    {
+      "t": 15.4,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 15.9,
+      "name": "error",
+      "gain": -11
+    },
+    {
+      "t": 16,
+      "name": "typing",
+      "gain": -13
+    },
+    {
+      "t": 18,
+      "name": "swoosh",
+      "gain": -9
+    },
+    {
+      "t": 18.6,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 18.75,
+      "name": "success",
+      "gain": -10
+    }
   ],
   "voice": {
     "speaker": "Trúc Ly",
@@ -48,7 +115,7 @@
         "say": "Mẹo: đừng sấy chung pê lờ a ở sáu lăm đến bảy mươi độ kẻo bết cuộn!"
       },
       {
-        "t": 20.0,
+        "t": 20,
         "text": "Chúc các bạn in thành công! Xem thêm nhiều mẹo hay ở BASA3D nhé.",
         "say": "Chúc các bạn in thành công! Xem thêm nhiều mẹo hay ở Ba Sa Ba Đê nhé."
       }

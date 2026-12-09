@@ -423,6 +423,15 @@ test('8. Channels & BASA3D API: liệt kê kênh/clip, xem scene, sửa audio/te
   const sy = await api('POST', '/api/clips/261207100000-011-api1/sync', { direction: 'import' });
   assert.equal(sy.status, 200);
   assert.equal(sy.body.clip.syncStatus, 'OK');
+
+  // Cập nhật trạng thái đăng (Chưa đăng / Chờ check / Đã duyệt / Đã đăng) + lọc theo publishStatus
+  const stUp = await api('PATCH', '/api/clips/261207100000-011-api1/status', { publishStatus: 'approved' });
+  assert.equal(stUp.status, 200);
+  assert.equal(stUp.body.clip.publishStatus, 'approved');
+  const filtered = await api('GET', '/api/channels/clips?channel=basa3d&publishStatus=approved');
+  assert.equal(filtered.body.total, 1);
+  const badSt = await api('PATCH', '/api/clips/261207100000-011-api1/status', { publishStatus: 'invalid-st' });
+  assert.equal(badSt.status, 400);
 });
 
 test('9. CapCut API: kiểm tra status, lưu settings và xuất Bundle (.srt + manifest)', async () => {

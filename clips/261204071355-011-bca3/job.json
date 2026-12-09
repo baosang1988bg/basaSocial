@@ -12,7 +12,7 @@
   "mode": "manual",
   "hasRef": false,
   "audio": {
-    "music": "auto",
+    "music": "none",
     "voice": "auto",
     "sfx": true
   },
@@ -27,7 +27,7 @@
   "runAt": null,
   "source": "cli",
   "createdAt": "2026-12-04T07:13:55.187Z",
-  "updatedAt": "2026-12-04T07:25:34.785Z",
+  "updatedAt": "2026-12-08T16:02:19.747Z",
   "engine": "manual",
   "output": {
     "mp4": "out.mp4",
@@ -39,5 +39,6 @@
     "exported": "/Users/sangpls/Documents/AI00/BaSaSocial/videos/2026-12-04-011-vi-sao-lop-dau-khong-bam-ban-in-dau-van.mp4"
   },
   "audioStatus": "error",
-  "audioError": "Không tạo được giọng đọc (edge-tts đều lỗi):  message in self.__stream():\n  File \"/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/site-packages/edge_tts/communicate.py\", line 562, in __stream\n    raise NoAudioReceived(\nedge_tts.exceptions.NoAudioReceived: No audio was received. Please verify that your parameters are correct.\n"
+  "audioError": "Không tạo được giọng đọc (edge-tts đều lỗi):  message in self.__stream():\n  File \"/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/site-packages/edge_tts/communicate.py\", line 562, in __stream\n    raise NoAudioReceived(\nedge_tts.exceptions.NoAudioReceived: No audio was received. Please verify that your parameters are correct.\n",
+  "publishStatus": "pending-check"
 }

@@ -1,0 +1,33 @@
+{
+  "id": "261208085305-011-668c",
+  "templateId": "011",
+  "templateTitle": "Giấy cắt dán giải thích",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "CHỌN ĐẦU PHUN 0,2 · 0,4 HAY 0,6 MM?\nNhựa sợi Carbon và phát quang có hạt mài rất cứng, nhanh mòn đầu phun thường.\nMẹo 1: Đầu phun 0,2 mm (thép thường) chỉ in chi tiết PLA/ABS, cấm in nhựa Carbon, gỗ hay Glow.\nMẹo 2: Đầu phun 0,4 mm Thép tôi (Hardened Steel) là chuẩn cho PLA-CF, PETG-CF và PLA Glow (210–240°C).\nMẹo 3: Đầu phun 0,6 mm Thép tôi khuyên dùng cho nhựa PA-CF, PET-CF để giảm tối đa nguy cơ tắc.\nLưu lại để thử · theo dõi BASA3D nhé!\nChúc bạn in thành công!",
+  "durationS": 25,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "none",
+    "voice": "auto",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "waiting_agent",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-08T08:53:05.519Z",
+  "updatedAt": "2026-12-08T16:02:19.852Z",
+  "engine": "manual",
+  "publishStatus": "pending-check"
+}

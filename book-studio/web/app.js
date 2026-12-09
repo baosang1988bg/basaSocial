@@ -50,6 +50,8 @@ const state = {
 let timelineUI = null;
 let channelsUI = null;
 
+const isClipWorkspace = () => state.workspace === 'basa3d' || state.workspace === 'channels';
+
 function esc(s) {
   return String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
@@ -137,7 +139,7 @@ function initSSE() {
         } else if (job.state === 'error') {
           showToast(`❌ Lỗi render: ${job.error}`);
         }
-      } else if (state.workspace === 'channels' && job.epId === `clip:${state.selectedClipId}`) {
+      } else if (isClipWorkspace() && job.epId === `clip:${state.selectedClipId}`) {
         applyRenderJobUI(job);
         if (job.state === 'done') {
           showToast('🎬 Render xong MP4 clip! Đã bật sẵn video để bạn xem.');
@@ -373,10 +375,12 @@ async function loadSelectedEpisodeIntoEditor() {
   const rJob = await api('GET', `/api/render-jobs/${encodeURIComponent(ep.id)}`);
   applyRenderJobUI(rJob);
 
-  // Tự động sinh & nạp Live Preview 9:16 ngay lập tức!
-  await generateAndLoadLivePreview({ saveFirst: false });
+  // Nạp trạng thái media & audio trước khi tải iframe để tránh race-condition ghi đè state.audioDirty nếu người dùng sửa ngay
   updateMediaTabsForEpisode(book.id, ep, { autoSwitchToMp4: false });
   resetAudioStateForEpisode(book.id, ep);
+
+  // Tự động sinh & nạp Live Preview 9:16 ngay lập tức!
+  await generateAndLoadLivePreview({ saveFirst: false });
 }
 
 function resetAudioStateForEpisode(bookId, ep) {
@@ -399,8 +403,8 @@ function resetAudioStateForEpisode(bookId, ep) {
 }
 
 async function ensurePreviewAudio({ saveFirst = false, force = false } = {}) {
-  if (state.workspace === 'channels') {
-    return channelsUI ? channelsUI.ensureClipAudioPreview({ force }) : false;
+  if (isClipWorkspace()) {
+    return channelsUI ? channelsUI.ensureClipAudioPreview({ saveFirst, force }) : false;
   }
   const book = state.selectedBook;
   if (!book || !state.selectedEpId) return false;
@@ -557,7 +561,7 @@ function renderStoryboard() {
     .join('');
 }
 
-async function generateAndLoadLivePreview({ saveFirst = true, extraPayload = null, preserveTime = null } = {}) {
+async function generateAndLoadLivePreview({ saveFirst = true, extraPayload = null, preserveTime = null, silentToast = false } = {}) {
   const book = state.selectedBook;
   if (!book || !state.selectedEpId) return;
   const payload = { ...(saveFirst ? readEditorPayload() : {}), ...(extraPayload || {}) };
@@ -592,7 +596,7 @@ async function generateAndLoadLivePreview({ saveFirst = true, extraPayload = nul
   });
 
   if (saveFirst) {
-    showToast('⚡ Đã cập nhật Live Preview 9:16!');
+    if (!silentToast) showToast('⚡ Đã cập nhật Live Preview 9:16!');
     await refreshBackground();
     const detail = await api('GET', `/api/books/${encodeURIComponent(book.id)}`);
     state.selectedBook = detail;
@@ -713,6 +717,7 @@ function updateMediaTabsForEpisode(bookId, ep, { autoSwitchToMp4 = false } = {})
     mp4Actions.classList.remove('hidden');
     dlBtn.href = `/api/books/${encodeURIComponent(bookId)}/episodes/${encodeURIComponent(ep.id)}/media/mp4?download=1`;
     $('#previewBadge').textContent = '✅ Đã có MP4';
+    if ($('#btnGenMp4')) $('#btnGenMp4').textContent = '↻ Re-gen Video MP4';
     if (autoSwitchToMp4) switchPreviewMode('mp4');
   } else {
     mp4El.removeAttribute('src');
@@ -720,6 +725,7 @@ function updateMediaTabsForEpisode(bookId, ep, { autoSwitchToMp4 = false } = {})
     mp4Empty.classList.remove('hidden');
     mp4Actions.classList.add('hidden');
     $('#previewBadge').textContent = 'Live 0s chờ';
+    if ($('#btnGenMp4')) $('#btnGenMp4').textContent = '🎬 Gen Video MP4';
   }
 
   if (ep && ep.hasPreview) {
@@ -747,6 +753,8 @@ function applyRenderJobUI(job) {
     ? job.logs.slice(-6).join('\n')
     : 'Chọn tập rồi bấm "⚡ Xem trước ngay" hoặc "🎬 Gen Video MP4".';
   $('#btnGenMp4').disabled = job.state === 'running';
+  if ($('#btnClipGenMp4')) $('#btnClipGenMp4').disabled = job.state === 'running';
+  if ($('#btnRegenMp4')) $('#btnRegenMp4').disabled = job.state === 'running';
 }
 
 async function triggerRenderMp4() {
@@ -1023,11 +1031,72 @@ function bindEvents() {
   });
 
   // Đánh dấu cần trộn lại tiếng khi người dùng sửa kịch bản / giọng / nhạc / thời lượng
-  $('#studioForm').addEventListener('input', () => {
+  const markBookAudioDirty = (msg = '🔄 Đã đổi kịch bản/âm thanh — bấm ▶ Phát hoặc ⚡ Xem trước để trộn lại tiếng') => {
     state.audioDirty = true;
+    state.audioReady = false;
+    const statusEl = $('#audioStatusText');
+    if (statusEl) statusEl.textContent = msg;
+  };
+
+  $('#studioForm').addEventListener('input', (e) => {
+    if (['stTitle', 'stHook', 'stScript', 'stQuote', 'stCta', 'stDuration'].includes(e.target?.id)) {
+      markBookAudioDirty();
+    }
   });
-  $('#studioForm').addEventListener('change', () => {
-    state.audioDirty = true;
+
+  // Đổi nhanh các options trong form sách -> tự lưu & cập nhật Live Preview / Audio trạng thái ngay
+  $('#stTemplate').addEventListener('change', async () => {
+    if (!state.selectedBook || !state.selectedEpId) return;
+    try {
+      await generateAndLoadLivePreview({ saveFirst: true, preserveTime: state.currentTime, silentToast: true });
+      showToast('🎨 Đã đổi phong cách video & cập nhật Live Preview!');
+    } catch (err) {
+      showToast(`❌ ${err.message}`);
+    }
+  });
+
+  $('#stDuration').addEventListener('change', async () => {
+    if (!state.selectedBook || !state.selectedEpId) return;
+    markBookAudioDirty('🔄 Đã đổi thời lượng — bấm ▶ Phát hoặc ⚡ Xem trước để trộn lại tiếng');
+    try {
+      await generateAndLoadLivePreview({ saveFirst: true, preserveTime: state.currentTime, silentToast: true });
+      showToast(`⏱️ Đã cập nhật thời lượng ${state.duration}s trên Live Preview & Timeline!`);
+    } catch (err) {
+      showToast(`❌ ${err.message}`);
+    }
+  });
+
+  for (const selId of ['#stVoice', '#stMusic']) {
+    $(selId).addEventListener('change', async () => {
+      if (!state.selectedBook || !state.selectedEpId) return;
+      markBookAudioDirty('🔄 Đã đổi giọng đọc / nhạc nền — bấm ▶ Phát hoặc ⚡ Xem trước để trộn lại tiếng');
+      try {
+        await api(
+          'PATCH',
+          `/api/books/${encodeURIComponent(state.selectedBook.id)}/episodes/${encodeURIComponent(state.selectedEpId)}`,
+          { voice: $('#stVoice').value, music: $('#stMusic').value },
+        );
+        showToast('🎙️ Đã lưu tuỳ chọn giọng đọc / nhạc nền!');
+      } catch (err) {
+        showToast(`❌ ${err.message}`);
+      }
+    });
+  }
+
+  $('#stStatus').addEventListener('change', async () => {
+    if (!state.selectedBook || !state.selectedEpId) return;
+    try {
+      await api(
+        'PATCH',
+        `/api/books/${encodeURIComponent(state.selectedBook.id)}/episodes/${encodeURIComponent(state.selectedEpId)}`,
+        { status: $('#stStatus').value },
+      );
+      showToast('💾 Đã cập nhật trạng thái tập!');
+      await refreshStudioSelection({ autoSwitchToMp4: false });
+      await refreshBackground();
+    } catch (err) {
+      showToast(`❌ ${err.message}`);
+    }
   });
 
   // Nút Xem trước (có tiếng) — 1 chạm: lưu + dựng hình + trộn tiếng + phát đồng bộ!
@@ -1058,12 +1127,14 @@ function bindEvents() {
     if (ok) showToast('🔊 Đã trộn xong tiếng Preview — bấm ▶ Phát để nghe!');
   });
 
-  // Nút Gen Video MP4 (1 chạm)
+  // Nút Gen / Re-gen Video MP4 (1 chạm)
   $('#btnGenMp4').addEventListener('click', triggerRenderMp4);
-  $('#btnGenMp4FromEmpty').addEventListener('click', () => {
-    if (state.workspace === 'channels') channelsUI?.triggerClipRender();
+  const triggerActiveRenderMp4 = () => {
+    if (isClipWorkspace()) channelsUI?.triggerClipRender();
     else triggerRenderMp4();
-  });
+  };
+  $('#btnGenMp4FromEmpty').addEventListener('click', triggerActiveRenderMp4);
+  $('#btnRegenMp4')?.addEventListener('click', triggerActiveRenderMp4);
 
   // Xoá tập hiện tại
   $('#btnDeleteCurrentEp').addEventListener('click', async () => {
@@ -1097,7 +1168,7 @@ function bindEvents() {
     const btn = e.target.closest('[data-jump]');
     if (!btn) return;
     stopLivePlayback();
-    if (state.workspace === 'channels' && state.selectedClip?.timeline?.slots?.length) {
+    if (isClipWorkspace() && state.selectedClip?.timeline?.slots?.length) {
       const slots = state.selectedClip.timeline.slots;
       const idxMap = { hook: 0, body: Math.min(1, slots.length - 1), quote: Math.max(0, slots.length - 2), cta: slots.length - 1 };
       seekLiveFrame((slots[idxMap[btn.dataset.jump]]?.t0 || 0) + 0.3);
@@ -1205,12 +1276,19 @@ function bindEvents() {
     await refreshBackground();
   });
 
-  // Đổi nhanh Combo / Bố cục / Phong cách nét -> cập nhật Live Preview ngay lập tức (0.1s)
+  // Đổi nhanh Combo / Bố cục / Phong cách nét -> cập nhật Live Preview ngay lập tức (0.1s) và giữ nguyên mốc đang xem
   for (const selId of ['#stVisualCombo', '#stLayoutMode', '#stVisualStyle']) {
     $(selId).addEventListener('change', async () => {
       if (!state.selectedBook || !state.selectedEpId) return;
       try {
-        await generateAndLoadLivePreview({ saveFirst: true });
+        await generateAndLoadLivePreview({
+          saveFirst: true,
+          preserveTime: state.currentTime,
+          silentToast: selId === '#stVisualCombo',
+        });
+        if (selId === '#stVisualCombo') {
+          showToast('🎨 Đã lưu Combo — bấm "✨ Tự ghép minh hoạ cả tập" nếu muốn đổi hình toàn bộ cảnh!');
+        }
       } catch (err) {
         showToast(`❌ ${err.message}`);
       }

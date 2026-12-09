@@ -1,9 +1,4 @@
 {
-  "music": {
-    "style": "chill",
-    "gain": -9,
-    "seed": 11
-  },
   "sfx": [
     {
       "t": 0.05,
@@ -133,8 +128,7 @@
       },
       {
         "t": 11.5,
-        "text": "Mẹo một: sấy PLA 50 đến 60 độ trong 8 giờ.",
-        "say": "Mẹo một: sấy pê lờ a năm mươi đến sáu mươi độ trong tám giờ."
+        "text": "Mẹo một: sấy PLA 50 đến 55 độ trong 8 giờ."
       },
       {
         "t": 15.4,

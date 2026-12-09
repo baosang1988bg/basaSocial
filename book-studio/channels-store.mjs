@@ -8,6 +8,20 @@ import { loadVoiceSettings } from './voice-config.mjs';
 
 const SYNC_FILES = ['job.json', 'brief.json', 'PROMPT.md', 'scene/index.html', 'scene/audio.json'];
 
+export const CLIP_PUBLISH_STATUSES = [
+  { id: 'unpublished', label: 'Chưa đăng', color: 'neutral' },
+  { id: 'pending-check', label: 'Chờ check', color: 'warn' },
+  { id: 'approved', label: 'Đã duyệt', color: 'verify' },
+  { id: 'published', label: 'Đã đăng', color: 'pd' },
+];
+const VALID_PUBLISH_STATUS_IDS = new Set(CLIP_PUBLISH_STATUSES.map((s) => s.id));
+
+export function normalizePublishStatus(val, { hasMp4 = false } = {}) {
+  const clean = String(val || '').trim();
+  if (VALID_PUBLISH_STATUS_IDS.has(clean)) return clean;
+  return hasMp4 ? 'pending-check' : 'unpublished';
+}
+
 function resolvePaths(opts = {}) {
   const root = opts.repoRoot || REPO_ROOT;
   return {
@@ -74,16 +88,20 @@ function detectClipMeta(jobId, registry, paths) {
   const audio = readJsonSafe(path.join(primaryDir, 'scene', 'audio.json'));
   const tpl = String(brief?.templateId || job?.templateId || (jobId.match(/-(\d{3})-/)?.[1] ?? ''));
   const channelId =
-    brief?.channel ||
-    (tpl === '011'
-      ? 'basa3d'
-      : registry.find((c) => Array.isArray(c.templates) && c.templates.includes(tpl))?.id || 'other');
+    brief?.bookId
+      ? 'books'
+      : brief?.channel ||
+        (tpl === '011'
+          ? 'basa3d'
+          : registry.find((c) => Array.isArray(c.templates) && c.templates.includes(tpl))?.id || 'other');
 
   const title = extractClipTitle(jobId, brief, job);
   const durationS = Number(job?.durationS || brief?.durationS || 25);
 
   const inJobs = fs.existsSync(path.join(jobDir, 'scene', 'index.html'));
   const inClips = fs.existsSync(path.join(clipDir, 'scene', 'index.html'));
+  const hasMp4 = fs.existsSync(path.join(jobDir, 'out.mp4')) || fs.existsSync(path.join(clipDir, 'out.mp4'));
+  const publishStatus = normalizePublishStatus(job?.publishStatus || brief?.publishStatus, { hasMp4 });
 
   let syncStatus = 'ONLY_CLIPS';
   const syncDiffs = [];
@@ -115,12 +133,13 @@ function detectClipMeta(jobId, registry, paths) {
     inClips,
     syncStatus,
     syncDiffs,
-    hasMp4: fs.existsSync(path.join(jobDir, 'out.mp4')) || fs.existsSync(path.join(clipDir, 'out.mp4')),
+    hasMp4,
     hasPreview: fs.existsSync(path.join(jobDir, 'preview.jpg')) || fs.existsSync(path.join(clipDir, 'preview.jpg')),
     hasAudioPreview: fs.existsSync(path.join(primaryDir, 'preview-audio.wav')),
-    voiceSpeaker: audio?.voice?.speaker || job?.audio?.voice || 'none',
+    publishStatus,
+    voiceSpeaker: audio ? (audio.voice?.speaker || 'none') : (job?.audio?.voice || 'none'),
     voiceCount: Array.isArray(audio?.voice?.lines) ? audio.voice.lines.length : 0,
-    musicStyle: audio?.music?.style || job?.audio?.music || 'none',
+    musicStyle: audio ? (audio.music?.style || 'none') : (channelId === 'basa3d' ? 'none' : (job?.audio?.music || 'none')),
     updatedAt: job?.updatedAt || null,
     brief,
     job,
@@ -260,11 +279,12 @@ export function listChannels(opts = {}) {
   return { totalClips: clips.length, channels };
 }
 
-export function listChannelClips({ channel = 'all', q = '' } = {}, opts = {}) {
+export function listChannelClips({ channel = 'all', excludeChannel = '', publishStatus = 'all', q = '' } = {}, opts = {}) {
   const paths = resolvePaths(opts);
   const registry = loadChannelsRegistry(opts);
   const ids = new Set([...listSubDirs(paths.clipsDir), ...listSubDirs(paths.jobsDir)]);
   const query = String(q || '').trim().toLowerCase();
+  const excluded = new Set(String(excludeChannel || '').split(',').map((s) => s.trim()).filter(Boolean));
 
   const items = [];
   for (const id of [...ids].sort().reverse()) {
@@ -273,7 +293,10 @@ export function listChannelClips({ channel = 'all', q = '' } = {}, opts = {}) {
       fs.existsSync(path.join(paths.clipsDir, id, 'scene', 'index.html'));
     if (!hasScene) continue;
     const m = detectClipMeta(id, registry, paths);
+    if (m.channelId === 'books' && channel !== 'books') continue;
+    if (excluded.has(m.channelId)) continue;
     if (channel && channel !== 'all' && m.channelId !== channel) continue;
+    if (publishStatus && publishStatus !== 'all' && m.publishStatus !== publishStatus) continue;
     if (query && !m.title.toLowerCase().includes(query) && !m.id.toLowerCase().includes(query) && !m.channelId.toLowerCase().includes(query)) {
       continue;
     }
@@ -290,6 +313,7 @@ export function listChannelClips({ channel = 'all', q = '' } = {}, opts = {}) {
       hasMp4: m.hasMp4,
       hasPreview: m.hasPreview,
       hasAudioPreview: m.hasAudioPreview,
+      publishStatus: m.publishStatus,
       voiceSpeaker: m.voiceSpeaker,
       voiceCount: m.voiceCount,
       musicStyle: m.musicStyle,
@@ -328,10 +352,13 @@ export function getClipDetail(jobId, opts = {}) {
     hasMp4: m.hasMp4,
     hasPreview: m.hasPreview,
     hasAudioPreview: m.hasAudioPreview,
+    publishStatus: m.publishStatus,
     hasSceneBackup: fs.existsSync(`${scenePath}.bak`),
     job: m.job,
     brief: m.brief,
-    audio: m.audio || { music: { style: 'chill', gain: -10, seed: 11 }, sfx: [], voice: { speaker: 'Hải Đăng', lines: [] } },
+    audio: m.audio || (m.channelId === 'basa3d'
+      ? { sfx: [], voice: { speaker: 'Hải Đăng', lines: [] } }
+      : { music: { style: 'chill', gain: -10, seed: 11 }, sfx: [], voice: { speaker: 'Hải Đăng', lines: [] } }),
     audioMeta,
     timeline,
     textItems,
@@ -369,6 +396,36 @@ function getWritableDirs(safeId, paths, syncBoth = true) {
     if (syncBoth || !dirs.length) dirs.push(cDir);
   }
   return dirs;
+}
+
+export function updateClipStatus(jobId, publishStatus, opts = {}) {
+  const safeId = sanitizeJobId(jobId);
+  const cleanStatus = String(publishStatus || '').trim();
+  if (!VALID_PUBLISH_STATUS_IDS.has(cleanStatus)) {
+    const err = new Error(`Trạng thái không hợp lệ (${cleanStatus}). Chỉ chấp nhận: ${[...VALID_PUBLISH_STATUS_IDS].join(', ')}`);
+    err.status = 400;
+    throw err;
+  }
+  const paths = resolvePaths(opts);
+  const dirs = getWritableDirs(safeId, paths, true);
+  if (!dirs.length) return null;
+
+  const now = new Date().toISOString();
+  for (const d of dirs) {
+    const jPath = path.join(d, 'job.json');
+    const jObj = readJsonSafe(jPath);
+    if (jObj) {
+      jObj.publishStatus = cleanStatus;
+      jObj.updatedAt = now;
+      fs.writeFileSync(jPath, JSON.stringify(jObj, null, 2) + '\n', 'utf8');
+    } else {
+      const bPath = path.join(d, 'brief.json');
+      const bObj = readJsonSafe(bPath) || {};
+      bObj.publishStatus = cleanStatus;
+      fs.writeFileSync(bPath, JSON.stringify(bObj, null, 2) + '\n', 'utf8');
+    }
+  }
+  return getClipDetail(safeId, opts);
 }
 
 export function updateClipAudio(jobId, patch = {}, opts = {}) {
@@ -430,11 +487,23 @@ export function updateClipAudio(jobId, patch = {}, opts = {}) {
   const serialized = JSON.stringify(next, null, 2) + '\n';
   for (const d of dirs) {
     writeFileWithBackup(path.join(d, 'scene', 'audio.json'), serialized);
-    if (Number.isFinite(Number(patch.durationS)) && Number(patch.durationS) >= 10 && Number(patch.durationS) <= 120) {
-      const jPath = path.join(d, 'job.json');
-      const jObj = readJsonSafe(jPath);
-      if (jObj) {
+    const jPath = path.join(d, 'job.json');
+    const jObj = readJsonSafe(jPath);
+    if (jObj) {
+      let jobChanged = false;
+      if (Number.isFinite(Number(patch.durationS)) && Number(patch.durationS) >= 10 && Number(patch.durationS) <= 120) {
         jObj.durationS = Math.round(Number(patch.durationS));
+        jobChanged = true;
+      }
+      if (patch.music !== undefined) {
+        jObj.audio = { ...(jObj.audio || {}), music: next.music?.style || 'none' };
+        jobChanged = true;
+      }
+      if (patch.voice !== undefined) {
+        jObj.audio = { ...(jObj.audio || {}), voice: next.voice?.speaker && next.voice.speaker !== 'none' ? 'auto' : 'none' };
+        jobChanged = true;
+      }
+      if (jobChanged) {
         jObj.updatedAt = new Date().toISOString();
         fs.writeFileSync(jPath, JSON.stringify(jObj, null, 2) + '\n', 'utf8');
       }
@@ -530,7 +599,15 @@ export function syncClip(jobId, direction = 'export', opts = {}) {
   }
 
   let copied = 0;
-  for (const f of SYNC_FILES) {
+  const syncList = [...SYNC_FILES];
+  const mediaSrc = path.join(src, 'scene', 'media');
+  if (fs.existsSync(mediaSrc)) {
+    for (const mf of fs.readdirSync(mediaSrc).sort()) {
+      const full = path.join(mediaSrc, mf);
+      if (fs.statSync(full).isFile() && !mf.endsWith('.bak')) syncList.push(path.join('scene', 'media', mf));
+    }
+  }
+  for (const f of syncList) {
     const a = path.join(src, f);
     if (!fs.existsSync(a)) continue;
     const b = path.join(toRoot, safeId, f);
@@ -609,7 +686,12 @@ export async function renderClipWithLumReels(jobId, { baseDir, quality = 'draft'
   if (!detail) throw new Error('Không tìm thấy clip để render.');
 
   let prebuiltWav = null;
-  if ((detail.audio?.music?.style && detail.audio.music.style !== 'none') || (detail.audio?.voice?.speaker && detail.audio.voice.speaker !== 'none')) {
+  const hasAnyAudio = Boolean(
+    (detail.audio?.music?.style && detail.audio.music.style !== 'none') ||
+    (detail.audio?.voice?.speaker && detail.audio.voice.speaker !== 'none') ||
+    (Array.isArray(detail.audio?.sfx) && detail.audio.sfx.length > 0),
+  );
+  if (hasAnyAudio) {
     log('2/3 Đang trộn giọng đọc + nhạc nền + SFX...', 35);
     const mixed = await generateClipAudioPreview(safeId, { baseDir }, opts);
     prebuiltWav = mixed.wavPath;

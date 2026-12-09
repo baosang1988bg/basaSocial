@@ -1,0 +1,77 @@
+{
+  "templateId": "011",
+  "channel": "basa3d",
+  "durationS": 25,
+  "topic": "Vì sao mặt trụ in 3D có vệt sẹo dọc? Giấu Seam & bật Scarf Seam",
+  "tip": "Đổi Seam Position sang Back hoặc tự vẽ bằng Seam Painting (tránh Random dễ nổi mụn li ti), bật Scarf Joint Seam (Contour, start height 10%) cho mặt cong mịn, và giữ Seam Gap mặc định 15% cỡ đầu phun.",
+  "sources": [
+    "https://wiki.bambulab.com/en/software/bambu-studio/Seam",
+    "https://wiki.bambulab.com/en/filament-acc/filament/print-quality/seam"
+  ],
+  "slots": {
+    "tieu_de_nho": "MẶT TRỤ IN 3D",
+    "tieu_de_lon": "CÓ VỆT SẸO DỌC?",
+    "nhan_vat": "BASA Mascot (cá Basa xanh–trắng) ngồi bàn bên ống trụ in 3D có vệt sẹo dọc Z-Seam nổi rõ; sau khi chỉnh Scarf Seam, mặt trụ bóng mịn không còn vệt sẹo",
+    "dao_cu_trai": "vòng lớp cắt có chấm gờ nối → ống trụ giấu vết nối sau lưng + bút Seam Painting → mặt cắt Scarf Joint vát xéo lớp → sơ đồ Seam Gap 15%",
+    "dao_cu_phai": "bong bóng nghĩ: mẫu Random nổi mụn chấm bị gạch chéo → bảng Scarf Seam (Contour · 10%) → mặt trụ mịn sạch dấu tích xanh",
+    "con_dau": [
+      "ĐƯỜNG NỐI SEAM"
+    ],
+    "chu_viet_tay": [
+      "mặt tròn dễ lộ **vết nối lớp**",
+      "giữ Seam Gap mặc định **15%**"
+    ],
+    "meo": [
+      [
+        "MẸO 1",
+        "Giấu vết nối ra sau lưng",
+        "Seam Back / Seam Painting"
+      ],
+      [
+        "MẸO 2",
+        "Bật nối vát trên mặt cong",
+        "Scarf Seam (Contour · 10%)"
+      ],
+      [
+        "MẸO 3",
+        "Để khe bù nhựa dư mép",
+        "Seam Gap 15% cỡ đầu phun"
+      ]
+    ],
+    "cta": "Lưu lại để thử",
+    "the_ket": "Chúc bạn in thành công! · BASA3D"
+  },
+  "scenes": [
+    {
+      "from": 0,
+      "to": 6.8,
+      "y": "hook + nguyên nhân: đường nối Seam là điểm bắt đầu và kết thúc mỗi lớp, mặt tròn rất dễ lộ"
+    },
+    {
+      "from": 6.8,
+      "to": 10.6,
+      "y": "mẹo 1: đổi Seam Position sang Back hoặc vẽ Seam Painting, tránh Random gây mụn chấm"
+    },
+    {
+      "from": 10.6,
+      "to": 14.2,
+      "y": "mẹo 2: bật Scarf Joint Seam (Contour, start height 10%) vát xéo lớp cho mặt cong mịn"
+    },
+    {
+      "from": 14.2,
+      "to": 18,
+      "y": "mẹo 3: giữ Seam Gap mặc định 15% cỡ đầu phun để nhựa dư không đùn cộm mép"
+    },
+    {
+      "from": 18,
+      "to": 20,
+      "y": "CTA Lưu lại để thử · theo dõi BASA3D nhé!"
+    },
+    {
+      "from": 20,
+      "to": 25,
+      "y": "đoạn kết Chúc bạn in thành công!"
+    }
+  ],
+  "notes": "Clip 15 mở rộng series kỹ thuật BASA3D từ Bambu Lab Wiki (Seam & Scarf Seam). Mọi chữ số (3D, 10%, 15%, 1, 2, 3) dùng Be Vietnam Pro."
+}

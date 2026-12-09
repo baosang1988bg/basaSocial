@@ -1943,16 +1943,21 @@ export async function mixAudioFromJson({ workDir, outWav, metaPath, durationS, a
     musicFile = mf;
     const k = addInput(mf);
     const gain = vLabels.length ? -13 : -6;
-    chains.push(`[${k}:a]${fmt},volume=${gain}dB,apad,atrim=0:${duration.toFixed(3)}[mus]`);
+    chains.push(`[${k}:a]${fmt},volume=${gain}dB,apad=whole_dur=${duration.toFixed(3)},atrim=0:${duration.toFixed(3)}[mus]`);
     if (vLabels.length) {
-      chains.push(`${vLabels.join('')}amix=inputs=${vLabels.length}:normalize=0:duration=longest,apad,atrim=0:${duration.toFixed(3)},asplit=2[vbus][vkey]`);
+      chains.push(`${vLabels.join('')}amix=inputs=${vLabels.length}:normalize=0:duration=longest,apad=whole_dur=${duration.toFixed(3)},atrim=0:${duration.toFixed(3)},asplit=2[vbus][vkey]`);
       chains.push(`[mus][vkey]sidechaincompress=threshold=0.05:ratio=3:attack=25:release=400:makeup=1[musd]`);
       mixLabels.push('[musd]', '[vbus]');
     } else {
       mixLabels.push('[mus]');
     }
   } else if (vLabels.length) {
-    mixLabels.push(...vLabels);
+    if (vLabels.length === 1) {
+      mixLabels.push(vLabels[0]);
+    } else {
+      chains.push(`${vLabels.join('')}amix=inputs=${vLabels.length}:normalize=0:duration=longest,apad=whole_dur=${duration.toFixed(3)},atrim=0:${duration.toFixed(3)}[vbus]`);
+      mixLabels.push('[vbus]');
+    }
   }
 
   // 3. Hiệu ứng SFX LumReels
@@ -1971,9 +1976,12 @@ export async function mixAudioFromJson({ workDir, outWav, metaPath, durationS, a
     throw new Error('Cần bật ít nhất giọng đọc hoặc nhạc nền để nghe preview.');
   }
 
+  const finalMix = mixLabels.length === 1
+    ? `${mixLabels[0]}apad=whole_dur=${duration.toFixed(3)},atrim=0:${duration.toFixed(3)},alimiter=limit=0.95[out]`
+    : `${mixLabels.join('')}amix=inputs=${mixLabels.length}:normalize=0:duration=longest,apad=whole_dur=${duration.toFixed(3)},atrim=0:${duration.toFixed(3)},alimiter=limit=0.95[out]`;
   const graph = [
     ...chains,
-    `${mixLabels.join('')}amix=inputs=${mixLabels.length}:normalize=0:duration=longest,apad,atrim=0:${duration.toFixed(3)},alimiter=limit=0.95[out]`,
+    finalMix,
   ].join(';');
 
   const tmpWav = `${outWav}.tmp.wav`;

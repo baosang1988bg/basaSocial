@@ -13,6 +13,7 @@ _claude_tmp/
 *.tgz
 *.backup
 *.backup.json
+*.bak
 assets/*_log.txt
 trend-radar/data/*.json
 # Bao ve bien moi truong / token quang cao & social

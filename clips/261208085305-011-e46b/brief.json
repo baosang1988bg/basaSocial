@@ -1,0 +1,76 @@
+{
+  "templateId": "011",
+  "channel": "basa3d",
+  "durationS": 25,
+  "topic": "Lỗ vít in 3D lắp bị chật? Chỉnh XY Hole & Contour Compensation",
+  "tip": "Dùng XY Hole Compensation để chỉ nới lỗ bên trong, XY Contour Compensation để chỉnh viền ngoài; đo bằng thước kẹp và nhập đúng 1/2 độ lệch (vì đường kính tăng gấp đôi giá trị bù) rồi lưu preset.",
+  "sources": [
+    "https://wiki.bambulab.com/en/software/bambu-studio/xy-hole-contour-compensation"
+  ],
+  "slots": {
+    "tieu_de_nho": "LỖ VÍT IN 3D",
+    "tieu_de_lon": "LẮP BỊ CHẬT?",
+    "nhan_vat": "BASA Mascot (cá Basa xanh–trắng) ngồi bàn bên khối test lỗ vít M6 bị ốc kẹt chật; sau khi bù XY Hole, lỗ mở chuẩn, ốc trượt vào vừa khít",
+    "dao_cu_trai": "ốc vít M6 kẹt lỗ → sơ đồ XY Hole nới lỗ trong → sơ đồ XY Contour chỉnh viền ngoài → thước kẹp điện tử đo 5,66 mm",
+    "dao_cu_phai": "bong bóng nghĩ: nhựa co nguội hụt 0,24 mm → chia đôi 0,24 ÷ 2 = +0,12 mm → thẻ Precision Bambu Studio lưu preset",
+    "con_dau": [
+      "NHỰA CO NGÓT"
+    ],
+    "chu_viet_tay": [
+      "lỗ in hay nhỏ hơn **thiết kế**",
+      "nhập đúng **1/2 độ lệch**"
+    ],
+    "meo": [
+      [
+        "MẸO 1",
+        "Chỉ nới lỗ bên trong",
+        "XY Hole Compensation"
+      ],
+      [
+        "MẸO 2",
+        "Sửa kích thước ngoài",
+        "XY Contour Compensation"
+      ],
+      [
+        "MẸO 3",
+        "Đo thước kẹp rồi nhập",
+        "1/2 độ lệch + lưu preset"
+      ]
+    ],
+    "cta": "Lưu lại để thử",
+    "the_ket": "Chúc bạn in thành công! · BASA3D"
+  },
+  "scenes": [
+    {
+      "from": 0,
+      "to": 6.8,
+      "y": "hook + nguyên nhân: nhựa nguội co lại khiến lỗ vít nhỏ hơn thiết kế"
+    },
+    {
+      "from": 6.8,
+      "to": 10.6,
+      "y": "mẹo 1: XY Hole Compensation chỉ chỉnh lỗ bên trong, không đổi kích thước ngoài"
+    },
+    {
+      "from": 10.6,
+      "to": 14.2,
+      "y": "mẹo 2: XY Contour Compensation chỉnh viền ngoài, giữ nguyên lỗ"
+    },
+    {
+      "from": 14.2,
+      "to": 18,
+      "y": "mẹo 3: đo thước kẹp, nhập đúng 1/2 độ lệch (đường kính tăng gấp đôi) rồi lưu preset"
+    },
+    {
+      "from": 18,
+      "to": 20,
+      "y": "CTA Lưu lại để thử · theo dõi BASA3D nhé!"
+    },
+    {
+      "from": 20,
+      "to": 25,
+      "y": "đoạn kết Chúc bạn in thành công!"
+    }
+  ],
+  "notes": "Clip 13 mở rộng series kỹ thuật BASA3D từ Bambu Lab Wiki (XY Hole/Contour Compensation). Mọi chữ số (3D, M6, 5,66, -0,24, 0,24 ÷ 2, +0,12 mm, 1/2, 1, 2, 3) dùng Be Vietnam Pro."
+}

@@ -22,27 +22,53 @@ export function createChannelsAndCapCut({
   onBackToBooks,
 }) {
   let channelFilter = 'all';
+  let statusFilter = 'all';
   let channelSearch = '';
-  let channelsLoaded = false;
+  let allWorkspaceClips = [];
+  let audioUnsaved = false;
+  let pendingAudioSave = null;
+
+  const isClipWs = () => state.workspace === 'basa3d' || state.workspace === 'channels';
+
+  const STATUS_META = {
+    unpublished: { label: 'Chưa đăng', badge: 'badge-neutral' },
+    'pending-check': { label: 'Chờ check', badge: 'badge-warn' },
+    approved: { label: 'Đã duyệt', badge: 'badge-verify' },
+    published: { label: 'Đã đăng', badge: 'badge-pd' },
+  };
+
+  function statusInfo(id) {
+    return STATUS_META[id] || STATUS_META.unpublished;
+  }
 
   // ==================== 1. WORKSPACE SWITCHER ====================
   async function switchWorkspace(ws) {
-    state.workspace = ws === 'channels' ? 'channels' : 'books';
+    const nextWs = ws === 'basa3d' ? 'basa3d' : ws === 'channels' ? 'channels' : 'books';
+    const prevWs = state.workspace;
+    state.workspace = nextWs;
     stopLivePlayback();
     $$('#workspaceSwitcher .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.ws === state.workspace));
-    $('#wsSidebarBooks')?.classList.toggle('hidden', state.workspace !== 'books');
-    $('#wsEditorBooks')?.classList.toggle('hidden', state.workspace !== 'books');
-    $('#wsSidebarChannels')?.classList.toggle('hidden', state.workspace !== 'channels');
-    $('#wsEditorChannels')?.classList.toggle('hidden', state.workspace !== 'channels');
+    const inClip = isClipWs();
+    $('#wsSidebarBooks')?.classList.toggle('hidden', inClip);
+    $('#wsEditorBooks')?.classList.toggle('hidden', inClip);
+    $('#wsSidebarChannels')?.classList.toggle('hidden', !inClip);
+    $('#wsEditorChannels')?.classList.toggle('hidden', !inClip);
 
-    if (state.workspace === 'channels') {
+    if (inClip) {
       onDirectEditDisable();
       fillClipVoiceAndMusicOptions();
-      if (!channelsLoaded) {
-        await loadChannelsAndClips();
-      } else if (state.selectedClipId) {
-        await selectClip(state.selectedClipId);
+      if (prevWs !== nextWs) {
+        statusFilter = 'all';
+        channelFilter = 'all';
+        channelSearch = '';
+        if ($('#chClipSearch')) $('#chClipSearch').value = '';
       }
+      const isBasa = state.workspace === 'basa3d';
+      if ($('#chSidebarHeading')) {
+        $('#chSidebarHeading').textContent = isBasa ? '1. Video BASA3D' : '1. Kênh Faceless khác';
+      }
+      $('#chFilterSelect')?.classList.toggle('hidden', isBasa);
+      await loadChannelsAndClips({ preserveSelection: prevWs === nextWs });
     } else {
       await onBackToBooks();
     }
@@ -68,24 +94,31 @@ export function createChannelsAndCapCut({
     el.value = val;
   }
 
-  async function loadChannelsAndClips({ preserveSelection = true } = {}) {
-    const [chRes, clipsRes] = await Promise.all([
-      api('GET', '/api/channels'),
-      api('GET', `/api/channels/clips?channel=${encodeURIComponent(channelFilter)}&q=${encodeURIComponent(channelSearch)}`),
-    ]);
-    channelsLoaded = true;
-    state.channels = chRes.channels || [];
-    state.channelClips = clipsRes.clips || [];
-
-    const fSel = $('#chFilterSelect');
-    if (fSel) {
-      const prev = channelFilter;
-      fSel.innerHTML =
-        `<option value="all">Tất cả kênh (${chRes.totalClips || 0} clip)</option>` +
-        state.channels.map((c) => `<option value="${esc(c.id)}">${esc(c.name)} (${c.clipCount})</option>`).join('');
-      fSel.value = [...fSel.options].some((o) => o.value === prev) ? prev : 'all';
+  function renderStatusFilterPills() {
+    const counts = { all: allWorkspaceClips.length, unpublished: 0, 'pending-check': 0, approved: 0, published: 0 };
+    for (const c of allWorkspaceClips) {
+      const k = c.publishStatus || 'unpublished';
+      if (k in counts) counts[k]++;
     }
+    const labels = {
+      all: 'Tất cả',
+      unpublished: 'Chưa đăng',
+      'pending-check': 'Chờ check',
+      approved: 'Đã duyệt',
+      published: 'Đã đăng',
+    };
+    $$('#chStatusFilters .status-pill').forEach((btn) => {
+      const k = btn.dataset.pstatus;
+      btn.classList.toggle('active', k === statusFilter);
+      btn.textContent = `${labels[k] || k} (${counts[k] ?? 0})`;
+    });
+  }
 
+  function applyStatusFilterAndRender({ preserveSelection = true } = {}) {
+    renderStatusFilterPills();
+    state.channelClips = statusFilter === 'all'
+      ? [...allWorkspaceClips]
+      : allWorkspaceClips.filter((c) => (c.publishStatus || 'unpublished') === statusFilter);
     renderClipList();
 
     const targetId =
@@ -93,13 +126,40 @@ export function createChannelsAndCapCut({
       state.channelClips[0]?.id ||
       null;
     if (targetId) {
-      await selectClip(targetId);
-    } else {
-      state.selectedClipId = null;
-      state.selectedClip = null;
-      $('#clipHeading').textContent = 'Không có clip nào trong bộ lọc này';
-      onTimelineRefresh();
+      return selectClip(targetId);
     }
+    state.selectedClipId = null;
+    state.selectedClip = null;
+    $('#clipHeading').textContent = 'Không có clip nào trong bộ lọc này';
+    onTimelineRefresh();
+    return Promise.resolve();
+  }
+
+  async function loadChannelsAndClips({ preserveSelection = true } = {}) {
+    const isBasa = state.workspace === 'basa3d';
+    const queryUrl = isBasa
+      ? `/api/channels/clips?channel=basa3d&q=${encodeURIComponent(channelSearch)}`
+      : `/api/channels/clips?excludeChannel=basa3d&channel=${encodeURIComponent(channelFilter)}&q=${encodeURIComponent(channelSearch)}`;
+
+    const [chRes, clipsRes] = await Promise.all([
+      api('GET', '/api/channels'),
+      api('GET', queryUrl),
+    ]);
+    state.channels = chRes.channels || [];
+    allWorkspaceClips = clipsRes.clips || [];
+
+    const fSel = $('#chFilterSelect');
+    if (fSel && !isBasa) {
+      const otherChannels = state.channels.filter((c) => c.id !== 'basa3d');
+      const otherTotal = otherChannels.reduce((acc, c) => acc + (c.clipCount || 0), 0);
+      const prev = channelFilter;
+      fSel.innerHTML =
+        `<option value="all">Tất cả kênh khác (${otherTotal} clip)</option>` +
+        otherChannels.map((c) => `<option value="${esc(c.id)}">${esc(c.name)} (${c.clipCount})</option>`).join('');
+      fSel.value = [...fSel.options].some((o) => o.value === prev) ? prev : 'all';
+    }
+
+    await applyStatusFilterAndRender({ preserveSelection });
   }
 
   function renderClipList() {
@@ -112,11 +172,13 @@ export function createChannelsAndCapCut({
     el.innerHTML = state.channelClips
       .map((c) => {
         const syncIcon = c.syncStatus === 'OK' ? '✓' : c.syncStatus === 'DIFF' ? '⚠️' : c.syncStatus === 'ONLY_CLIPS' ? '📦' : '💻';
+        const st = statusInfo(c.publishStatus);
+        const musicIcon = c.musicStyle === 'none' ? '🔇' : '🎵';
         return `
         <div class="mini-item ${c.id === state.selectedClipId ? 'active' : ''}" data-clip-id="${esc(c.id)}">
           <div class="mini-title">${esc(c.title)}</div>
           <div class="mini-meta">
-            <span>${esc(c.channelId)} · mẫu ${esc(c.templateId)} · ${c.durationS}s</span>
+            <span><span class="badge ${st.badge} badge-xs">${esc(st.label)}</span> · ${c.durationS}s · ${musicIcon}</span>
             <span>${c.hasMp4 ? '🎬' : '📝'} ${syncIcon}</span>
           </div>
         </div>`;
@@ -139,6 +201,10 @@ export function createChannelsAndCapCut({
     $('#liveScrubber').value = '0';
     $('#liveTimeText').textContent = '0.0s';
 
+    // Cập nhật MP4 / 16 khung / Audio preview trước khi tải iframe để tránh race-condition nếu người dùng đổi option ngay
+    updateClipMediaTabs(detail, { autoSwitchToMp4 });
+    resetClipAudioState(detail);
+
     // Cập nhật Live Preview iframe trực tiếp từ scene/index.html viết tay!
     const frame = $('#livePreviewFrame');
     await new Promise((resolve) => {
@@ -148,10 +214,6 @@ export function createChannelsAndCapCut({
       };
       frame.src = detail.sceneUrl;
     });
-
-    // Cập nhật MP4 / 16 khung / Audio preview
-    updateClipMediaTabs(detail, { autoSwitchToMp4 });
-    resetClipAudioState(detail);
 
     const rJob = await api('GET', `/api/render-jobs/${encodeURIComponent(`clip:${detail.id}`)}`);
     applyRenderJobUI(rJob);
@@ -173,6 +235,7 @@ export function createChannelsAndCapCut({
       mp4Actions.classList.remove('hidden');
       dlBtn.href = `/api/clips/${encodeURIComponent(detail.id)}/media/mp4?download=1`;
       $('#previewBadge').textContent = '✅ Đã có MP4';
+      if ($('#btnClipGenMp4')) $('#btnClipGenMp4').textContent = '↻ Re-gen Video MP4';
       if (autoSwitchToMp4) switchPreviewMode('mp4');
     } else {
       mp4El.removeAttribute('src');
@@ -180,6 +243,7 @@ export function createChannelsAndCapCut({
       mp4Empty.classList.remove('hidden');
       mp4Actions.classList.add('hidden');
       $('#previewBadge').textContent = `Live ${detail.durationS}s`;
+      if ($('#btnClipGenMp4')) $('#btnClipGenMp4').textContent = '🎬 Gen Video MP4';
     }
 
     if (detail.hasPreview && detail.previewUrl) {
@@ -197,6 +261,7 @@ export function createChannelsAndCapCut({
     const audioEl = $('#previewAudio');
     audioEl.pause();
     state.audioDirty = false;
+    audioUnsaved = false;
     $('#audioWarningsBox').classList.add('hidden');
     $('#audioWarningsBox').innerHTML = '';
 
@@ -226,6 +291,10 @@ export function createChannelsAndCapCut({
     const [cls, txt] = syncMap[detail.syncStatus] || ['badge-neutral', detail.syncStatus];
     badge.className = `badge ${cls}`;
     badge.textContent = txt;
+
+    if ($('#clipPublishStatus')) {
+      $('#clipPublishStatus').value = detail.publishStatus || 'unpublished';
+    }
 
     ensureSel('#clipVoiceSpeaker', detail.audio?.voice?.speaker || 'none');
     ensureSel('#clipMusicStyle', detail.audio?.music?.style || 'none');
@@ -291,27 +360,89 @@ export function createChannelsAndCapCut({
       .join('');
   }
 
-  async function saveClipAudio(overrideLines = null) {
-    if (!state.selectedClipId) return;
-    const lines = overrideLines || readClipVoiceLinesFromForm();
-    const res = await api('PATCH', `/api/clips/${encodeURIComponent(state.selectedClipId)}/audio`, {
-      voice: {
-        speaker: $('#clipVoiceSpeaker').value,
-        lines,
-      },
-      music: $('#clipMusicStyle').value,
-      durationS: Number($('#clipDuration').value) || 25,
-    });
-    state.selectedClip = res.clip;
-    state.duration = res.clip.durationS;
-    state.audioDirty = true;
-    renderClipVoiceLines(res.clip.audio?.voice?.lines || []);
-    onTimelineRefresh();
-    showToast('💾 Đã lưu audio.json (có sao lưu .bak)!');
+  function getPendingSceneTextReplacements() {
+    return $$('#clipSceneTextsList .clip-line-row')
+      .map((row) => ({
+        from: row.dataset.origText,
+        to: row.querySelector('.ct-val')?.value ?? '',
+      }))
+      .filter((r) => r.from && r.from !== r.to);
   }
 
-  async function ensureClipAudioPreview({ force = false } = {}) {
+  async function flushPendingSceneTexts({ reload = true } = {}) {
     if (!state.selectedClipId) return false;
+    const replacements = getPendingSceneTextReplacements();
+    if (!replacements.length) return false;
+    const res = await api('PATCH', `/api/clips/${encodeURIComponent(state.selectedClipId)}/scene`, { replacements });
+    if (res.clip) {
+      state.selectedClip = res.clip;
+      renderClipSceneTexts(res.clip.textItems || []);
+      $('#clipRawHtml').value = res.clip.sceneHtml || '';
+    }
+    if (reload && res.sceneUrl) {
+      const frame = $('#livePreviewFrame');
+      await new Promise((resolve) => {
+        frame.onload = () => {
+          seekLiveFrame(state.currentTime || 0.8, { syncAudio: false });
+          resolve();
+        };
+        frame.src = res.sceneUrl;
+      });
+    }
+    return true;
+  }
+
+  async function saveClipAudio(overrideLines = null, { silent = false } = {}) {
+    if (!state.selectedClipId) return;
+    if (pendingAudioSave) {
+      try { await pendingAudioSave; } catch {}
+    }
+    const run = (async () => {
+      const lines = overrideLines || readClipVoiceLinesFromForm();
+      const res = await api('PATCH', `/api/clips/${encodeURIComponent(state.selectedClipId)}/audio`, {
+        voice: {
+          speaker: $('#clipVoiceSpeaker').value,
+          lines,
+        },
+        music: $('#clipMusicStyle').value,
+        durationS: Number($('#clipDuration').value) || 25,
+      });
+      state.selectedClip = res.clip;
+      state.duration = res.clip.durationS;
+      $('#liveScrubber').max = String(state.duration);
+      audioUnsaved = false;
+      state.audioDirty = true;
+      state.audioReady = false;
+      $('#audioStatusText').textContent = '🔄 Đã lưu cấu hình tiếng — bấm ▶ Phát hoặc ⚡ Xem trước để trộn lại';
+      for (const list of [allWorkspaceClips, state.channelClips]) {
+        const item = Array.isArray(list) ? list.find((c) => c.id === res.clip.id) : null;
+        if (item) {
+          item.durationS = res.clip.durationS;
+          item.voiceSpeaker = res.clip.audio?.voice?.speaker || 'none';
+          item.musicStyle = res.clip.audio?.music?.style || 'none';
+        }
+      }
+      renderClipList();
+      renderClipVoiceLines(res.clip.audio?.voice?.lines || []);
+      onTimelineRefresh();
+      if (!silent) showToast('💾 Đã lưu audio.json (có sao lưu .bak)!');
+    })();
+    pendingAudioSave = run;
+    try {
+      await run;
+    } finally {
+      if (pendingAudioSave === run) pendingAudioSave = null;
+    }
+  }
+
+  async function ensureClipAudioPreview({ saveFirst = false, force = false } = {}) {
+    if (!state.selectedClipId) return false;
+    if (pendingAudioSave) {
+      try { await pendingAudioSave; } catch {}
+    }
+    if (audioUnsaved || (saveFirst && audioUnsaved)) {
+      await saveClipAudio(null, { silent: true });
+    }
     if (state.audioReady && !state.audioDirty && !force) return true;
     if (state.audioLoading) return false;
 
@@ -352,11 +483,14 @@ export function createChannelsAndCapCut({
   async function triggerClipRender() {
     if (!state.selectedClipId) return;
     try {
+      // Luôn áp dụng chữ trên cảnh chưa lưu & lưu cấu hình âm thanh trước khi render MP4
+      await flushPendingSceneTexts({ reload: false });
+      await saveClipAudio(null, { silent: true });
       const job = await api('POST', `/api/clips/${encodeURIComponent(state.selectedClipId)}/render`, {
         quality: $('#clipRenderQuality').value,
       });
       applyRenderJobUI(job);
-      showToast('🎬 Đã bắt đầu render MP4 clip bằng LumReels...');
+      showToast('🎬 Đã lưu tuỳ chọn & bắt đầu render MP4 clip bằng LumReels...');
     } catch (err) {
       showToast(`❌ ${err.message}`);
     }
@@ -364,7 +498,7 @@ export function createChannelsAndCapCut({
 
   // ==================== 2. MODAL XUẤT CAPCUT DESKTOP ====================
   async function openCapCutModal() {
-    const isClip = state.workspace === 'channels';
+    const isClip = isClipWs();
     if (isClip && !state.selectedClip) return showToast('Hãy chọn 1 clip trước khi xuất CapCut');
     if (!isClip && (!state.selectedBook || !state.selectedEpId)) return showToast('Hãy chọn 1 tập sách trước khi xuất CapCut');
 
@@ -429,6 +563,33 @@ export function createChannelsAndCapCut({
       loadChannelsAndClips({ preserveSelection: false }).catch((err) => showToast(`❌ ${err.message}`));
     });
 
+    $('#chStatusFilters')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pstatus]');
+      if (!btn) return;
+      statusFilter = btn.dataset.pstatus;
+      applyStatusFilterAndRender({ preserveSelection: true }).catch((err) => showToast(`❌ ${err.message}`));
+    });
+
+    $('#clipPublishStatus')?.addEventListener('change', async (e) => {
+      if (!state.selectedClipId) return;
+      const nextStatus = e.target.value;
+      try {
+        const res = await api('PATCH', `/api/clips/${encodeURIComponent(state.selectedClipId)}/status`, {
+          publishStatus: nextStatus,
+        });
+        state.selectedClip = res.clip;
+        for (const list of [allWorkspaceClips, state.channelClips]) {
+          const item = Array.isArray(list) ? list.find((c) => c.id === res.clip.id) : null;
+          if (item) item.publishStatus = res.clip.publishStatus;
+        }
+        renderStatusFilterPills();
+        renderClipList();
+        showToast(`✅ Đã chuyển trạng thái sang "${statusInfo(res.clip.publishStatus).label}"!`);
+      } catch (err) {
+        showToast(`❌ ${err.message}`);
+      }
+    });
+
     let chSearchTimer;
     $('#chClipSearch')?.addEventListener('input', (e) => {
       channelSearch = e.target.value;
@@ -454,11 +615,33 @@ export function createChannelsAndCapCut({
       $$('#wsEditorChannels .cpanel').forEach((p) => p.classList.toggle('active', p.id === `cpanel-${tab}`));
     });
 
+    const markClipAudioDirty = (msg = '🔄 Đã chỉnh lời đọc/âm thanh — bấm ▶ Phát hoặc ⚡ Xem trước để trộn lại') => {
+      audioUnsaved = true;
+      state.audioDirty = true;
+      state.audioReady = false;
+      const statusEl = $('#audioStatusText');
+      if (statusEl) statusEl.textContent = msg;
+    };
+    const quickSaveClipOption = async (label) => {
+      markClipAudioDirty(`🔄 Đã đổi ${label} — đang lưu...`);
+      try {
+        await saveClipAudio(null, { silent: true });
+        showToast(`💾 Đã lưu nhanh ${label} cho clip!`);
+      } catch (err) {
+        showToast(`❌ ${err.message}`);
+      }
+    };
+    $('#clipVoiceSpeaker')?.addEventListener('change', () => quickSaveClipOption('giọng đọc'));
+    $('#clipMusicStyle')?.addEventListener('change', () => quickSaveClipOption('nhạc nền'));
+    $('#clipDuration')?.addEventListener('change', () => quickSaveClipOption('thời lượng'));
+    $('#clipVoiceLinesList')?.addEventListener('input', () => markClipAudioDirty());
+
     $('#btnClipAddVoiceLine')?.addEventListener('click', () => {
       const cur = readClipVoiceLinesFromForm();
       const lastT = cur.length ? cur[cur.length - 1].t + 2.5 : 0.3;
       cur.push({ t: Number(lastT.toFixed(1)), text: 'Câu đọc mới...' });
       renderClipVoiceLines(cur);
+      markClipAudioDirty();
     });
 
     $('#clipVoiceLinesList')?.addEventListener('click', (e) => {
@@ -475,6 +658,7 @@ export function createChannelsAndCapCut({
         const cur = readClipVoiceLinesFromForm();
         cur.splice(idx, 1);
         renderClipVoiceLines(cur);
+        markClipAudioDirty();
       }
     });
 
@@ -546,8 +730,8 @@ export function createChannelsAndCapCut({
       switchPreviewMode('live');
       stopLivePlayback();
       try {
-        if (state.audioDirty) await saveClipAudio();
-        const ok = await ensureClipAudioPreview({ force: false });
+        await flushPendingSceneTexts({ reload: true });
+        const ok = await ensureClipAudioPreview({ saveFirst: audioUnsaved, force: false });
         state.currentTime = 0;
         await startLivePlayback({ autoBuildAudio: false });
         if (ok) showToast('🔊 Đang phát Live Preview clip có tiếng!');
@@ -584,7 +768,7 @@ export function createChannelsAndCapCut({
       const orig = btn.textContent;
       btn.textContent = '⏳ Đang xuất sang CapCut...';
       try {
-        const isClip = state.workspace === 'channels';
+        const isClip = isClipWs();
         const res = await api('POST', '/api/capcut/export', {
           sourceType: isClip ? 'clip' : 'book',
           bookId: state.selectedBook?.id,
@@ -637,7 +821,11 @@ export function createChannelsAndCapCut({
         const res = await api('POST', `/api/clips/${encodeURIComponent(state.selectedClipId)}/audio/autofit`, {});
         state.selectedClip = res.clip;
         state.duration = res.clip.durationS;
+        $('#liveScrubber').max = String(state.duration);
+        audioUnsaved = false;
         state.audioDirty = true;
+        state.audioReady = false;
+        $('#audioStatusText').textContent = '🔄 Đã tự giãn mốc đọc — bấm ▶ Phát hoặc ⚡ Xem trước để trộn lại';
         renderClipEditor(res.clip);
         onTimelineRefresh();
         showToast('⚡ Đã tự giãn mốc đọc clip chống chồng câu!');

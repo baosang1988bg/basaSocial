@@ -1,0 +1,42 @@
+{
+  "id": "261208085305-011-e46b",
+  "templateId": "011",
+  "templateTitle": "Giấy cắt dán giải thích",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "LỖ VÍT IN 3D BỊ CHẬT?\nNhựa nguội co lại khiến lỗ in nhỏ hơn thiết kế, lắp ốc hay chốt rất chật.\nMẹo 1: Dùng XY Hole Compensation (chỉ chỉnh lỗ bên trong, giữ nguyên viền ngoài).\nMẹo 2: Dùng XY Contour Compensation (chỉ chỉnh kích thước ngoài, giữ nguyên lỗ).\nMẹo 3: Đo bằng thước kẹp, nhập đúng một nửa độ lệch (vì đường kính tăng gấp đôi) rồi lưu preset.\nLưu lại để thử · theo dõi BASA3D nhé!\nChúc bạn in thành công!",
+  "durationS": 25,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "none",
+    "voice": "auto",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "done",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-08T08:53:05.075Z",
+  "updatedAt": "2026-12-08T16:02:19.820Z",
+  "engine": "manual",
+  "output": {
+    "mp4": "out.mp4",
+    "preview": "preview.jpg",
+    "width": 1080,
+    "height": 1920,
+    "fps": "30/1",
+    "duration": 25,
+    "exported": "/Users/sangpls/Documents/AI00/BaSaSocial/videos/2026-12-08-011-lo-vit-in-3d-bi-chat-nhua-nguoi-co-lai-k.mp4"
+  },
+  "publishStatus": "pending-check"
+}

@@ -1,0 +1,42 @@
+{
+  "id": "261208085305-011-a34e",
+  "templateId": "011",
+  "templateTitle": "Giấy cắt dán giải thích",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "VÌ SAO MẶT TRỤ CÓ VỆT SẸO DỌC?\nĐường nối (Seam) là điểm đầu và cuối mỗi lớp in, trên mặt tròn rất dễ lộ.\nMẹo 1: Đổi Seam Position sang Back hoặc tự vẽ Seam Painting (tránh Random dễ nổi chấm).\nMẹo 2: Bật Scarf Joint Seam (Contour) vát xéo nối lớp từ 10% chiều cao lớp cho mặt cong mịn.\nMẹo 3: Giữ Seam Gap khoảng 15% cỡ đầu phun để nhựa dư không đùn cộm mép.\nLưu lại để thử · theo dõi BASA3D nhé!\nChúc bạn in thành công!",
+  "durationS": 25,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "none",
+    "voice": "auto",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "done",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-08T08:53:05.376Z",
+  "updatedAt": "2026-12-08T16:02:19.844Z",
+  "engine": "manual",
+  "output": {
+    "mp4": "out.mp4",
+    "preview": "preview.jpg",
+    "width": 1080,
+    "height": 1920,
+    "fps": "30/1",
+    "duration": 25,
+    "exported": "/Users/sangpls/Documents/AI00/BaSaSocial/videos/2026-12-08-011-vi-sao-mat-tru-co-vet-seo-doc-duong-noi-5.mp4"
+  },
+  "publishStatus": "pending-check"
+}

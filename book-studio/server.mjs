@@ -40,10 +40,12 @@ import {
 } from './video-gen.mjs';
 import { getPublicVoiceSettings, saveVoiceSettings } from './voice-config.mjs';
 import {
+  CLIP_PUBLISH_STATUSES,
   listChannels,
   listChannelClips,
   getClipDetail,
   resolveClipFile,
+  updateClipStatus,
   updateClipAudio,
   autoFitClipAudio,
   updateClipScene,
@@ -76,7 +78,9 @@ import {
 } from './hybrid-director.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(HERE, '..');
 const WEB_DIR = path.join(HERE, 'web');
+const GUIDE_ASSETS_DIR = path.join(REPO_ROOT, 'docs', 'guide-assets');
 const ENGINE_DIR = path.join(LUMREELS_DIR, 'engine');
 
 const MIME = {
@@ -198,6 +202,7 @@ export function createBookStudioServer({
       visualCombos: VISUAL_COMBOS,
       layoutModes: LAYOUT_MODES,
       visualStyles: VISUAL_STYLES,
+      clipPublishStatuses: CLIP_PUBLISH_STATUSES,
       hybridArchetypes: HYBRID_ARCHETYPES_META,
       wikimediaPresets: WIKIMEDIA_PRESETS,
       lumreelsInstalled: fs.existsSync(path.join(LUMREELS_DIR, 'cli.mjs')),
@@ -802,6 +807,8 @@ export function createBookStudioServer({
     const clips = listChannelClips(
       {
         channel: q.get('channel') || 'all',
+        excludeChannel: q.get('excludeChannel') || '',
+        publishStatus: q.get('publishStatus') || 'all',
         q: q.get('q') || '',
       },
       channelsOpts,
@@ -848,6 +855,13 @@ export function createBookStudioServer({
     const target = path.normalize(path.join(ENGINE_DIR, p.sub1, p.sub2, p.sub3));
     if (!target.startsWith(ENGINE_DIR)) return send(res, 403, { error: 'Forbidden' });
     sendFile(res, target);
+  });
+
+  route('PATCH', '/api/clips/:jobId/status', async (req, res, p) => {
+    const body = await readBody(req);
+    const updated = updateClipStatus(p.jobId, body.publishStatus, channelsOpts);
+    if (!updated) return send(res, 404, { error: 'Không tìm thấy clip' });
+    send(res, 200, { ok: true, clip: updated });
   });
 
   route('PATCH', '/api/clips/:jobId/audio', async (req, res, p) => {
@@ -1036,6 +1050,18 @@ export function createBookStudioServer({
   });
 
   function serveStatic(req, res, pathname) {
+    if (pathname.startsWith('/guide-assets/')) {
+      const rel = pathname.slice('/guide-assets/'.length);
+      const assetTarget = path.normalize(path.join(GUIDE_ASSETS_DIR, rel));
+      if (!assetTarget.startsWith(GUIDE_ASSETS_DIR) || !fs.existsSync(assetTarget) || fs.statSync(assetTarget).isDirectory()) {
+        return send(res, 404, { error: 'Không tìm thấy ảnh hướng dẫn' });
+      }
+      return sendFile(res, assetTarget);
+    }
+    if (pathname === '/guide' || pathname === '/guide/') {
+      const guideHtml = path.join(WEB_DIR, 'guide.html');
+      if (fs.existsSync(guideHtml)) return sendFile(res, guideHtml);
+    }
     if (!fs.existsSync(WEB_DIR)) {
       return send(res, 404, { error: 'Chưa có thư mục book-studio/web' });
     }
@@ -1063,7 +1089,11 @@ export function createBookStudioServer({
         const m = url.pathname.match(r.re);
         if (!m) continue;
         try {
-          await r.fn(req, res, m.groups || {}, url.searchParams);
+          const params = {};
+          for (const [k, v] of Object.entries(m.groups || {})) {
+            try { params[k] = decodeURIComponent(v); } catch { params[k] = v; }
+          }
+          await r.fn(req, res, params, url.searchParams);
         } catch (err) {
           send(res, err.status || 500, { error: err.message || 'Lỗi máy chủ' });
         }

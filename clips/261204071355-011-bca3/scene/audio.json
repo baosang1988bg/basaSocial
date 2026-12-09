@@ -1,9 +1,4 @@
 {
-  "music": {
-    "style": "chill",
-    "gain": -9,
-    "seed": 14
-  },
   "sfx": [
     {
       "t": 0.05,
@@ -133,7 +128,7 @@
         "say": "Mẹo ba: chọn bàn pê e i nhám, tự bù không phẩy không bốn li."
       },
       {
-        "t": 18.0,
+        "t": 18,
         "text": "Và cấm dùng Acetone nhé!",
         "say": "Và cấm dùng a xê tôn nhé!"
       },

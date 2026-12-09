@@ -1,0 +1,129 @@
+{
+  "sfx": [
+    {
+      "t": 0.05,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 0.9,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 1.8,
+      "name": "bubble",
+      "gain": -10
+    },
+    {
+      "t": 2.5,
+      "name": "swipe",
+      "gain": -10
+    },
+    {
+      "t": 3,
+      "name": "stamp",
+      "gain": -4
+    },
+    {
+      "t": 3.5,
+      "name": "typing",
+      "gain": -13
+    },
+    {
+      "t": 4.3,
+      "name": "swoosh",
+      "gain": -13
+    },
+    {
+      "t": 6.8,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 7.3,
+      "name": "click",
+      "gain": -8
+    },
+    {
+      "t": 10.6,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 10.9,
+      "name": "sparkle",
+      "gain": -10
+    },
+    {
+      "t": 11.1,
+      "name": "click",
+      "gain": -8
+    },
+    {
+      "t": 14.2,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 14.7,
+      "name": "click",
+      "gain": -8
+    },
+    {
+      "t": 15,
+      "name": "typing",
+      "gain": -13
+    },
+    {
+      "t": 18,
+      "name": "swoosh",
+      "gain": -9
+    },
+    {
+      "t": 18.6,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 18.75,
+      "name": "success",
+      "gain": -10
+    }
+  ],
+  "voice": {
+    "speaker": "Hải Đăng",
+    "lines": [
+      {
+        "t": 0.3,
+        "text": "Chọn đầu phun 0,2, 0,4 hay 0,6 mm?",
+        "say": "Chọn đầu phun không phẩy hai, không phẩy bốn hay không phẩy sáu li?"
+      },
+      {
+        "t": 3.2,
+        "text": "Nhựa sợi carbon và phát quang có hạt mài rất nhanh hỏng đầu thường.",
+        "say": "Nhựa sợi các bon và phát quang có hạt mài, nhanh hỏng đầu thường."
+      },
+      {
+        "t": 6.9,
+        "text": "Mẹo một: đầu 0,2 mm chỉ in chi tiết, cấm in nhựa carbon, gỗ hay Glow.",
+        "say": "Mẹo một: đầu không phẩy hai li chỉ in chi tiết, cấm in các bon, gỗ hay gờ lâu."
+      },
+      {
+        "t": 11,
+        "text": "Mẹo hai: in PLA-CF hay Glow bắt buộc dùng đầu 0,4 mm thép tôi.",
+        "say": "Mẹo hai: in pê lờ a xê ép hay gờ lâu bắt buộc dùng đầu không phẩy bốn li thép tôi."
+      },
+      {
+        "t": 14.8,
+        "text": "Mẹo ba: nhựa PA-CF hay PET-CF nên lên 0,6 mm thép tôi cho đỡ tắc.",
+        "say": "Mẹo ba: nhựa pê a xê ép hay pét xê ép nên lên không phẩy sáu li thép tôi cho đỡ tắc."
+      },
+      {
+        "t": 20,
+        "text": "Chúc các bạn in thành công! Xem thêm nhiều mẹo hay ở BASA3D nhé.",
+        "say": "Chúc các bạn in thành công! Xem thêm nhiều mẹo hay ở Ba Sa Ba Đê nhé."
+      }
+    ]
+  }
+}

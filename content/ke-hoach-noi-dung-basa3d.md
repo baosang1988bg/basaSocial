@@ -24,6 +24,7 @@ Phong cách chuẩn: **LumReels mẫu 011 (giấy cắt dán)** · **25 giây** 
 | Hạng mục | Quy chuẩn |
 |---|---|
 | Mẫu & tỉ lệ | LumReels mẫu **011** (giấy cắt dán), **9:16** (1080×1920). Không dùng mẫu 009, 010, 027. |
+| Nhân vật chính | **BASA Mascot (cá Basa xanh–trắng)** phong cách giấy cắt dán (thay thế hoàn toàn nhân vật nam/nữ cũ; ảnh mẫu tại `content/assets/mascot/`). Có 2 biểu cảm: bối rối/suy nghĩ (`eyesT`) → vui vẻ rạng rỡ (`eyesH`). |
 | Nhịp 25 giây | `0–2s`: Hook lỗi thật · `2–18s`: Nguyên nhân + 1–3 thẻ **MẸO** · `18–20s`: Dải *"Lưu lại để thử"* + *"theo dõi BASA3D nhé!"* · `20–25s`: Dải *"Chúc bạn in thành công!"* + lời đọc kết. |
 | Hình vẽ | Bắt buộc vẽ **vật thật của nghề in 3D** (đầu in, bàn PEI, bản in, cuộn nhựa, kim thông, cây support, nhiệt kế…). Không dùng ẩn dụ chung chung. |
 | Số liệu & nguồn | Mọi con số phải có nguồn từ **Bambu Lab Wiki** (`wiki.bambulab.com`) hoặc TDS chính hãng, ghi URL trong `brief.json` (`sources`). Không có nguồn thì bỏ số, không bịa. |
@@ -49,6 +50,10 @@ Phong cách chuẩn: **LumReels mẫu 011 (giấy cắt dán)** · **25 giây** 
 | **10** | B — Hiểu về in 3D | **Đừng để đồ in 3D PLA trong ô tô trời nắng!** | Hải Đăng | Đã dựng nguồn & kiểm hình (`261204072131-011-b971`) |
 | **11** | B — Hiểu về in 3D | **Cách xử lý & sơn đồ in 3D hết vân lớp** | Trúc Ly | Đã dựng nguồn & kiểm hình (`261204072132-011-8f83`) |
 | **12** | B — Đặt in BASA | **Muốn đặt in 3D làm quà tặng cần gửi gì cho shop?** | Hải Đăng | Đã dựng nguồn & kiểm hình (`261204072133-011-dc40`) |
+| **13** | A — Kỹ thuật (Wiki) | **Lỗ vít in 3D lắp bị chật? Chỉnh XY Hole & Contour Compensation** | Trúc Ly | Đã dựng nguồn & kiểm hình (`261208085305-011-e46b`, 0 lỗi font) |
+| **14** | A — Kỹ thuật (Wiki) | **In nhiều màu AMS tốn nhựa thừa? 3 mẹo giảm rác nhựa (Poop)** | Hải Đăng | Đã dựng nguồn & kiểm hình (`261208085305-011-3765`, 0 lỗi font) |
+| **15** | A — Kỹ thuật (Wiki) | **Mặt trụ in 3D có vệt sẹo dọc? Giấu Seam & bật Scarf Seam** | Trúc Ly | Đã dựng nguồn & kiểm hình (`261208085305-011-a34e`, 0 lỗi font) |
+| **16** | A — Kỹ thuật (Wiki) | **Chọn đầu phun 0,2 · 0,4 hay 0,6 mm & Nhựa Carbon bắt buộc Thép tôi** | Hải Đăng | Đã dựng nguồn & kiểm hình (`261208085305-011-668c`, 0 lỗi font) |
 
 ---
 
@@ -226,6 +231,8 @@ Khung giờ đề xuất: **Thứ 2 – Thứ 4 – Thứ 6, lúc 19:00–20:30*
 | **Tuần 2** | Clip 04 — Lớp đầu không bám bàn | Clip 05 — Chọn PLA / PETG / TPU | Clip 09 — Vì sao in 3D mất vài tiếng |
 | **Tuần 3** | Clip 06 — Xử lý tắc đầu phun | Clip 10 — Đừng để PLA trong ô tô | Clip 07 — Tăng Vỏ hay tăng Infill |
 | **Tuần 4** | Clip 08 — Gỡ support không sẹo | Clip 11 — Sơn đồ in 3D hết vân | Clip 12 — Đặt in 3D làm quà tặng |
+| **Tuần 5** *(mới)* | Clip 13 — Bù kích thước XY (lỗ vít chật) | Clip 14 — Giảm rác nhựa nhiều màu AMS | Clip 15 — Giấu vệt sẹo dọc & Scarf Seam |
+| **Tuần 6** *(mới)* | Clip 16 — Chọn đầu phun 0,2/0,4/0,6 & Thép tôi | *(Dự kiến Clip 17 — Bảo dưỡng trục Carbon & vít me Z)* | *(Dự kiến Clip 18 — Hiệu chuẩn Flow Dynamics / Flow Rate)* |
 
 ---
 

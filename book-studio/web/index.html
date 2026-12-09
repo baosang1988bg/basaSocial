@@ -24,6 +24,7 @@
 
     <div class="topbar-actions">
       <span id="conn" class="conn" title="Kết nối realtime">● Live</span>
+      <a class="btn btn-ghost" href="/guide" target="_blank" style="text-decoration:none" title="Hướng dẫn khởi động &amp; sử dụng BaSaSocial từ A–Z">📖 Hướng dẫn</a>
       <button id="btnVoiceSettings" class="btn btn-ghost" title="Cài đặt Engine Giọng đọc (VieNeu / ElevenLabs / Gemini)">🎙️ Giọng đọc</button>
       <button id="btnSync" class="btn btn-ghost" title="Đồng bộ danh mục 150 sách">↻ Đồng bộ</button>
       <button id="btnTheme" class="btn btn-ghost" title="Đổi Sáng / Tối">🌓</button>
@@ -47,7 +48,8 @@
         <aside class="studio-col studio-sidebar card">
           <div class="seg-group full-width" id="workspaceSwitcher" role="tablist" aria-label="Chuyển nguồn nội dung">
             <button class="seg-btn active" data-ws="books" type="button">📚 150 Sách</button>
-            <button class="seg-btn" data-ws="channels" type="button">🎬 Kênh &amp; BASA3D</button>
+            <button class="seg-btn" data-ws="basa3d" type="button">🦈 BASA3D</button>
+            <button class="seg-btn" data-ws="channels" type="button">📺 Kênh khác</button>
           </div>
 
           <div id="wsSidebarBooks">
@@ -73,12 +75,19 @@
 
           <div id="wsSidebarChannels" class="hidden">
             <div class="col-head">
-              <h2>1. Kênh &amp; Clip</h2>
+              <h2 id="chSidebarHeading">1. Video BASA3D</h2>
               <button id="btnReloadChannels" class="btn btn-sm btn-ghost" type="button" title="Tải lại danh sách clip">↻</button>
             </div>
             <select id="chFilterSelect" aria-label="Lọc theo kênh"></select>
+            <div id="chStatusFilters" class="status-pills" role="group" aria-label="Lọc theo trạng thái đăng">
+              <button class="status-pill active" data-pstatus="all" type="button">Tất cả</button>
+              <button class="status-pill" data-pstatus="unpublished" type="button">Chưa đăng</button>
+              <button class="status-pill" data-pstatus="pending-check" type="button">Chờ check</button>
+              <button class="status-pill" data-pstatus="approved" type="button">Đã duyệt</button>
+              <button class="status-pill" data-pstatus="published" type="button">Đã đăng</button>
+            </div>
             <input id="chClipSearch" type="search" placeholder="Tìm tên clip, jobId..." style="margin-top:6px" />
-            <div id="chClipList" class="mini-list" style="max-height:520px;margin-top:6px"></div>
+            <div id="chClipList" class="mini-list" style="max-height:480px;margin-top:6px"></div>
           </div>
         </aside>
 
@@ -196,6 +205,12 @@
                 <h2 id="clipHeading" style="margin:2px 0 0">Biên tập Clip Kênh &amp; BASA3D</h2>
               </div>
               <div class="editor-top-btns">
+                <select id="clipPublishStatus" class="clip-status-select" aria-label="Trạng thái đăng clip" title="Đổi nhanh trạng thái đăng">
+                  <option value="unpublished">⬜ Chưa đăng</option>
+                  <option value="pending-check">🟡 Chờ check</option>
+                  <option value="approved">🔵 Đã duyệt</option>
+                  <option value="published">✅ Đã đăng</option>
+                </select>
                 <span id="clipSyncBadge" class="badge badge-neutral">—</span>
                 <button id="btnClipSyncExport" class="btn btn-ghost btn-sm" type="button" title="Chép nguồn từ lumreels/jobs sang clips/ (vào git)">⬆️ Sync clips/</button>
                 <button id="btnClipSyncImport" class="btn btn-ghost btn-sm" type="button" title="Nhập từ clips/ sang lumreels/jobs">⬇️ Nhập jobs/</button>
@@ -383,9 +398,10 @@
             </div>
           </div>
 
-          <!-- Nút tải MP4 khi có file -->
+          <!-- Nút tải & Re-gen MP4 khi có file -->
           <div id="mp4Actions" class="mp4-actions hidden">
-            <a id="btnDownloadMp4" class="btn btn-primary full-width" href="#" download>⬇ Tải file Video MP4</a>
+            <a id="btnDownloadMp4" class="btn btn-primary" href="#" download>⬇ Tải MP4</a>
+            <button id="btnRegenMp4" class="btn btn-accent" type="button" title="Render lại file Video MP4 mới nhất">↻ Re-gen MP4</button>
           </div>
 
           <!-- Trạng thái render realtime -->
@@ -489,42 +505,6 @@
         </div>
         <div id="planPhasesView" class="phases-grid"></div>
       </div>
-
-      <!-- ==================== TIMELINE DOCK NGANG FULL-WIDTH (2 TRACK: CẢNH + LỜI ĐỌC) ==================== -->
-      <section id="timelineDock" class="timeline-dock card" aria-label="Thanh Timeline trực quan">
-        <div class="tl-dock-head">
-          <div class="tl-dock-title">
-            <strong>🎞️ Timeline Trực Quan</strong>
-            <span class="muted">Kéo ranh giới cảnh (Track 1) · Kéo câu đọc dời mốc <code>t</code> (Track 2)</span>
-            <span id="tlOverlapBadge" class="badge badge-pd hidden">✓ Không chồng câu</span>
-          </div>
-          <div class="tl-dock-actions">
-            <button id="btnTlAutoFit" class="btn btn-sm btn-accent" type="button" title="Tự căn giãn mốc lời đọc và cảnh theo độ dài TTS thực tế">⚡ Tự giãn chống chồng câu</button>
-            <button id="btnTlReset" class="btn btn-sm btn-ghost" type="button" title="Đặt lại nhịp chia tự động">↺ Mặc định</button>
-            <select id="tlZoomSelect" aria-label="Thu phóng Timeline">
-              <option value="1">1x</option>
-              <option value="1.5">1.5x</option>
-              <option value="2">2x</option>
-            </select>
-            <button id="btnTlToggle" class="btn btn-sm btn-ghost" type="button" title="Thu gọn / Mở rộng Timeline">▾ Thu gọn</button>
-          </div>
-        </div>
-        <div id="tlBody" class="tl-body">
-          <div class="tl-labels">
-            <div class="tl-label-ruler">Thời gian</div>
-            <div class="tl-label-row">🎬 Cảnh hình</div>
-            <div class="tl-label-row">🎙️ Lời đọc</div>
-          </div>
-          <div id="tlScrollWrap" class="tl-scroll-wrap">
-            <div id="tlCanvas" class="tl-canvas">
-              <div id="tlRuler" class="tl-ruler" title="Bấm hoặc kéo để tua khung hình"></div>
-              <div id="tlTrackScenes" class="tl-track tl-track-scenes"></div>
-              <div id="tlTrackVoice" class="tl-track tl-track-voice"></div>
-              <div id="tlPlayhead" class="tl-playhead" style="left:0%"></div>
-            </div>
-          </div>
-        </div>
-      </section>
     </section>
 
     <!-- ==================== TAB 3: KHO 150 SÁCH & HỒ SƠ ==================== -->
@@ -569,42 +549,6 @@
           <tbody></tbody>
         </table>
       </div>
-
-      <!-- ==================== TIMELINE DOCK NGANG FULL-WIDTH (2 TRACK: CẢNH + LỜI ĐỌC) ==================== -->
-      <section id="timelineDock" class="timeline-dock card" aria-label="Thanh Timeline trực quan">
-        <div class="tl-dock-head">
-          <div class="tl-dock-title">
-            <strong>🎞️ Timeline Trực Quan</strong>
-            <span class="muted">Kéo ranh giới cảnh (Track 1) · Kéo câu đọc dời mốc <code>t</code> (Track 2)</span>
-            <span id="tlOverlapBadge" class="badge badge-pd hidden">✓ Không chồng câu</span>
-          </div>
-          <div class="tl-dock-actions">
-            <button id="btnTlAutoFit" class="btn btn-sm btn-accent" type="button" title="Tự căn giãn mốc lời đọc và cảnh theo độ dài TTS thực tế">⚡ Tự giãn chống chồng câu</button>
-            <button id="btnTlReset" class="btn btn-sm btn-ghost" type="button" title="Đặt lại nhịp chia tự động">↺ Mặc định</button>
-            <select id="tlZoomSelect" aria-label="Thu phóng Timeline">
-              <option value="1">1x</option>
-              <option value="1.5">1.5x</option>
-              <option value="2">2x</option>
-            </select>
-            <button id="btnTlToggle" class="btn btn-sm btn-ghost" type="button" title="Thu gọn / Mở rộng Timeline">▾ Thu gọn</button>
-          </div>
-        </div>
-        <div id="tlBody" class="tl-body">
-          <div class="tl-labels">
-            <div class="tl-label-ruler">Thời gian</div>
-            <div class="tl-label-row">🎬 Cảnh hình</div>
-            <div class="tl-label-row">🎙️ Lời đọc</div>
-          </div>
-          <div id="tlScrollWrap" class="tl-scroll-wrap">
-            <div id="tlCanvas" class="tl-canvas">
-              <div id="tlRuler" class="tl-ruler" title="Bấm hoặc kéo để tua khung hình"></div>
-              <div id="tlTrackScenes" class="tl-track tl-track-scenes"></div>
-              <div id="tlTrackVoice" class="tl-track tl-track-voice"></div>
-              <div id="tlPlayhead" class="tl-playhead" style="left:0%"></div>
-            </div>
-          </div>
-        </div>
-      </section>
     </section>
   </main>
 

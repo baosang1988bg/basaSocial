@@ -253,6 +253,16 @@ test('6. Multi-Combo Option Select, Storyboard, hiệu ứng tự vẽ nét SVG,
   assert.equal(strokeAnim.hasSvg, true);
   assert.ok(strokeAnim.d1 < strokeAnim.d0, `Kỳ vọng stroke-dashoffset giảm khi vẽ nét (${strokeAnim.d0} -> ${strokeAnim.d1})`);
 
+  // Đổi nhanh Phong cách video (#stTemplate) -> Live Preview cập nhật ngay & DOM không trùng #timelineDock
+  const dockCount = await browser.evaluate(() => document.querySelectorAll('#timelineDock').length);
+  assert.equal(dockCount, 1, 'Chỉ được có duy nhất 1 #timelineDock trong DOM');
+
+  await browser.select('#stTemplate', '006');
+  await browser.waitFor(() => (document.querySelector('#toast')?.textContent || '').includes('phong cách video'), {
+    label: 'Đổi nhanh #stTemplate cập nhật Live Preview tức thì',
+  });
+  await browser.select('#stTemplate', '011');
+
   // Đổi Bố cục 9:16 -> fullscreen-cinematic và kiểm tra Live Preview cập nhật ngay
   await browser.select('#stLayoutMode', 'fullscreen-cinematic');
   await browser.waitFor(() => {
@@ -329,15 +339,27 @@ test('7. E2E Nâng cấp: Timeline Dock, Sửa trực tiếp 9:16, Workspace Kê
   });
   await browser.click('#btnCloseCapCutModal');
 
-  // 4. Chuyển Workspace sang Kênh & BASA3D -> tải danh sách clip thật trong clips/
-  await browser.click('#workspaceSwitcher [data-ws="channels"]');
+  // 4. Chuyển Workspace sang riêng BASA3D -> tải đúng danh sách clip BASA3D + bộ lọc trạng thái đăng
+  await browser.click('#workspaceSwitcher [data-ws="basa3d"]');
   await browser.waitFor(() => document.querySelectorAll('#chClipList [data-clip-id]').length >= 1, {
-    label: 'Workspace Kênh & BASA3D tải được danh sách clip',
+    label: 'Workspace riêng BASA3D tải được danh sách clip',
   });
   await browser.waitFor(() => {
     const win = document.querySelector('#livePreviewFrame')?.contentWindow;
     return !!(win && win.__scene && typeof win.__scene.seek === 'function');
   }, { label: 'Live Preview 9:16 chạy được scene clip BASA3D' });
+  const basaUiState = await browser.evaluate(() => ({
+    filterHidden: document.querySelector('#chFilterSelect').classList.contains('hidden'),
+    pillCount: document.querySelectorAll('#chStatusFilters .status-pill').length,
+    hasStatusSelect: !!document.querySelector('#clipPublishStatus'),
+  }));
+  assert.deepEqual(basaUiState, { filterHidden: true, pillCount: 5, hasStatusSelect: true });
+
+  // Chuyển sang Workspace Kênh khác -> tách riêng khỏi BASA3D
+  await browser.click('#workspaceSwitcher [data-ws="channels"]');
+  await browser.waitFor(() => !document.querySelector('#chFilterSelect').classList.contains('hidden'), {
+    label: 'Workspace Kênh khác hiện bộ lọc kênh',
+  });
 
   // Chuyển về lại Workspace 150 Sách
   await browser.click('#workspaceSwitcher [data-ws="books"]');

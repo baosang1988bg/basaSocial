@@ -1,0 +1,42 @@
+{
+  "id": "261208085305-011-3765",
+  "templateId": "011",
+  "templateTitle": "Giấy cắt dán giải thích",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "IN NHIỀU MÀU AMS TỐN NHỰA THỪA?\nMỗi lần đổi màu, máy cắt sợi và xả phần nhựa cũ trong đầu phun.\nMẹo 1: Hạ Flushing Volumes Multiplier từ 1,0 xuống 0,8–0,9 (giảm 10–20% nhựa xả, nhớ in thử).\nMẹo 2: Bật Flush into infill hoặc Flush into object (tránh vỏ mỏng, màu sáng kẻo lộ màu).\nMẹo 3: Xoay phần đổi màu xuống thấp hoặc in gộp nhiều bản (giảm tới ~40% nhựa tháp mồi).\nLưu lại để thử · theo dõi BASA3D nhé!\nChúc bạn in thành công!",
+  "durationS": 25,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "none",
+    "voice": "auto",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "done",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-08T08:53:05.232Z",
+  "updatedAt": "2026-12-08T16:02:19.835Z",
+  "engine": "manual",
+  "output": {
+    "mp4": "out.mp4",
+    "preview": "preview.jpg",
+    "width": 1080,
+    "height": 1920,
+    "fps": "30/1",
+    "duration": 25,
+    "exported": "/Users/sangpls/Documents/AI00/BaSaSocial/videos/2026-12-08-011-in-nhieu-mau-ams-ton-nhua-thua-moi-lan-d.mp4"
+  },
+  "publishStatus": "pending-check"
+}

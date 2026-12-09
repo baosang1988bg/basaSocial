@@ -35,5 +35,8 @@
     "assumptions": "Bambu Lab Wiki 'Printed model warping': lớp in nguội quá nhanh gây ứng suất → cong; lau bàn in trước mỗi lần in; No cooling for the first 3 layers; Textured PEI cho PLA 55–65°C; phòng <20°C tăng bàn ~10°C.",
     "checks": "tieu_de_nho 9 ≤10, tieu_de_lon 12 ≤14, dấu 11 ≤12"
   },
-  "notes": "Làm lại clip chống vênh theo phong cách giấy cắt dán (clip 03 đã duyệt): thể hiện bàn in + bản in thật."
+  "notes": "Làm lại clip chống vênh theo phong cách giấy cắt dán (clip 03 đã duyệt): thể hiện bàn in + bản in thật.",
+  "sources": [
+    "https://wiki.bambulab.com/en/knowledge-sharing/printed-model-warping"
+  ]
 }

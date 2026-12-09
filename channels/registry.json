@@ -8,7 +8,7 @@
       "templates": ["011"],
       "durationS": 25,
       "voices": ["Hải Đăng", "Trúc Ly"],
-      "music": "chill",
+      "music": "none",
       "platforms": ["TikTok VN", "Facebook Reels"],
       "contentDir": "content",
       "status": "active"

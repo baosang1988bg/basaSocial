@@ -1,0 +1,76 @@
+{
+  "templateId": "011",
+  "channel": "basa3d",
+  "durationS": 25,
+  "topic": "Chọn cỡ đầu phun 0,2 · 0,4 hay 0,6 mm & Nhựa Carbon bắt buộc Thép tôi",
+  "tip": "Đầu phun 0,2 mm (thép thường) chỉ in chi tiết PLA/ABS, cấm in nhựa sợi Carbon, gỗ hay Glow; 0,4 mm Thép tôi (Hardened Steel) là lựa chọn chuẩn cho PLA-CF, PETG-CF và PLA Glow (210–240°C); 0,6 mm Thép tôi khuyên dùng cho PA-CF, PET-CF để giảm tối đa nguy cơ tắc.",
+  "sources": [
+    "https://wiki.bambulab.com/en/general/filament-guide-material-table"
+  ],
+  "slots": {
+    "tieu_de_nho": "CHỌN CỠ ĐẦU PHUN",
+    "tieu_de_lon": "0,2 · 0,4 HAY 0,6?",
+    "nhan_vat": "BASA Mascot (cá Basa xanh–trắng) ngồi bàn bên 3 đầu phun thật (0,2 mm thép sáng, 0,4 mm & 0,6 mm thép tôi đen); đầu 0,2 mm cảnh báo đỏ với sợi carbon, hai đầu thép tôi bật dấu tích xanh",
+    "dao_cu_trai": "cuộn nhựa CF/Glow có hạt mài → đầu phun 0,2 mm gạch đỏ → đầu phun 0,4 mm thép tôi kèm khiên xanh → đầu phun 0,6 mm thép tôi lỗ rộng",
+    "dao_cu_phai": "bong bóng nghĩ: đầu inox thường bị mài mòn → PLA-CF/Glow 210–240°C bắt buộc thép tôi → PA-CF/PET-CF khuyên dùng 0,6 mm",
+    "con_dau": [
+      "HẠT MÀI MÒN"
+    ],
+    "chu_viet_tay": [
+      "sợi carbon làm mòn **đầu phun thường**",
+      "PA-CF, PET-CF nên dùng **0,6 mm**"
+    ],
+    "meo": [
+      [
+        "MẸO 1",
+        "Đầu phun siêu chi tiết",
+        "0,2 mm: CẤM CF, gỗ, Glow"
+      ],
+      [
+        "MẸO 2",
+        "In PLA-CF, PETG-CF, Glow",
+        "0,4 mm Thép tôi (210–240°C)"
+      ],
+      [
+        "MẸO 3",
+        "In nhựa kỹ thuật PA-CF",
+        "0,6 mm Thép tôi ít tắc nhất"
+      ]
+    ],
+    "cta": "Lưu lại để thử",
+    "the_ket": "Chúc bạn in thành công! · BASA3D"
+  },
+  "scenes": [
+    {
+      "from": 0,
+      "to": 6.8,
+      "y": "hook + nguyên nhân: nhựa sợi Carbon và phát quang có hạt mài rất cứng, nhanh mòn đầu thường"
+    },
+    {
+      "from": 6.8,
+      "to": 10.6,
+      "y": "mẹo 1: đầu phun 0,2 mm chỉ in chi tiết, cấm in nhựa CF, gỗ, Glow vì tắc ngay"
+    },
+    {
+      "from": 10.6,
+      "to": 14.2,
+      "y": "mẹo 2: đầu phun 0,4 mm Thép tôi là chuẩn cho PLA-CF, PETG-CF, PLA Glow (210–240°C)"
+    },
+    {
+      "from": 14.2,
+      "to": 18,
+      "y": "mẹo 3: đầu phun 0,6 mm Thép tôi khuyên dùng cho PA-CF, PET-CF để giảm tối đa nguy cơ tắc"
+    },
+    {
+      "from": 18,
+      "to": 20,
+      "y": "CTA Lưu lại để thử · theo dõi BASA3D nhé!"
+    },
+    {
+      "from": 20,
+      "to": 25,
+      "y": "đoạn kết Chúc bạn in thành công!"
+    }
+  ],
+  "notes": "Clip 16 mở rộng series kỹ thuật BASA3D từ Bambu Lab Wiki (Filament Guide Material Table). Mọi chữ số (0,2, 0,4, 0,6, 210–240°C, 1, 2, 3) dùng Be Vietnam Pro."
+}
