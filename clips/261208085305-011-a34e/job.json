@@ -27,7 +27,7 @@
   "runAt": null,
   "source": "cli",
   "createdAt": "2026-12-08T08:53:05.376Z",
-  "updatedAt": "2026-12-08T16:02:19.844Z",
+  "updatedAt": "2026-12-09T08:16:04.405Z",
   "engine": "manual",
   "output": {
     "mp4": "out.mp4",
@@ -36,7 +36,7 @@
     "height": 1920,
     "fps": "30/1",
     "duration": 25,
-    "exported": "/Users/sangpls/Documents/AI00/BaSaSocial/videos/2026-12-08-011-vi-sao-mat-tru-co-vet-seo-doc-duong-noi-5.mp4"
+    "exported": "/Users/sangpls/Documents/AI00/BaSaSocial/videos/2026-12-09-011-vi-sao-mat-tru-co-vet-seo-doc-duong-noi-3.mp4"
   },
   "publishStatus": "pending-check"
 }

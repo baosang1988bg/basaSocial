@@ -27,7 +27,7 @@
   "runAt": null,
   "source": "cli",
   "createdAt": "2026-12-03T10:14:21.173Z",
-  "updatedAt": "2026-12-08T16:02:19.731Z",
+  "updatedAt": "2026-12-09T08:22:03.688Z",
   "engine": "manual",
   "output": {
     "mp4": "out.mp4",
@@ -36,7 +36,7 @@
     "height": 1920,
     "fps": "30/1",
     "duration": 25,
-    "exported": "E:\\AOO\\BaSaSocial\\videos\\2026-12-04-011-clip-chong-cong-venh-giay-cat-dan-ban-in-2.mp4"
+    "exported": "/Users/sangpls/Documents/AI00/BaSaSocial/videos/2026-12-09-011-clip-chong-cong-venh-giay-cat-dan-ban-in-3.mp4"
   },
   "publishStatus": "pending-check"
 }

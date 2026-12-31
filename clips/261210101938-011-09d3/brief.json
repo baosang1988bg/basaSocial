@@ -1,0 +1,9 @@
+{
+  "title": "Lớp đầu không bám bàn in PEI (Format 011-story-v2)",
+  "format": "011-story-v2",
+  "durationS": 48,
+  "sources": [
+    "https://wiki.bambulab.com/en/filament-acc/acc/pei-plate-clean-guide",
+    "https://wiki.bambulab.com/en/knowledge-sharing/first-layer-not-sticking"
+  ]
+}

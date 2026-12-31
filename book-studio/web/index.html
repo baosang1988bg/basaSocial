@@ -46,9 +46,10 @@
       <div class="studio-grid">
         <!-- CỘT 1: CHỌN NGUỒN (150 SÁCH HAY HOẶC KÊNH & BASA3D) -->
         <aside class="studio-col studio-sidebar card">
-          <div class="seg-group full-width" id="workspaceSwitcher" role="tablist" aria-label="Chuyển nguồn nội dung">
+          <div class="seg-group full-width ws-switcher-4" id="workspaceSwitcher" role="tablist" aria-label="Chuyển nguồn nội dung">
             <button class="seg-btn active" data-ws="books" type="button">📚 150 Sách</button>
             <button class="seg-btn" data-ws="basa3d" type="button">🦈 BASA3D</button>
+            <button class="seg-btn" data-ws="real" type="button">🎥 Video Thật</button>
             <button class="seg-btn" data-ws="channels" type="button">📺 Kênh khác</button>
           </div>
 
@@ -79,6 +80,23 @@
               <button id="btnReloadChannels" class="btn btn-sm btn-ghost" type="button" title="Tải lại danh sách clip">↻</button>
             </div>
             <select id="chFilterSelect" aria-label="Lọc theo kênh"></select>
+            <div id="chPublishSummary" class="pub-summary-box">
+              <div class="pub-summary-top">
+                <span id="chPublishStats">Đã đăng: <strong>0 / 0</strong></span>
+                <span id="chPublishPct" class="pub-pct">0%</span>
+              </div>
+              <div class="pub-bar-track"><div id="chPublishBarFill" class="pub-bar-fill" style="width:0%"></div></div>
+              <div class="pub-quick-controls">
+                <label class="pub-hide-check" title="Ẩn các video đã đánh dấu Đã đăng khỏi danh sách">
+                  <input id="chHidePublished" type="checkbox" /> Ẩn đã đăng
+                </label>
+                <select id="chFormatFilter" class="pub-format-select" aria-label="Lọc format BASA3D">
+                  <option value="all">Mọi format</option>
+                  <option value="011-story-v2">Story v2 (48s)</option>
+                  <option value="legacy">Format 25s cũ</option>
+                </select>
+              </div>
+            </div>
             <div id="chStatusFilters" class="status-pills" role="group" aria-label="Lọc theo trạng thái đăng">
               <button class="status-pill active" data-pstatus="all" type="button">Tất cả</button>
               <button class="status-pill" data-pstatus="unpublished" type="button">Chưa đăng</button>
@@ -87,7 +105,20 @@
               <button class="status-pill" data-pstatus="published" type="button">Đã đăng</button>
             </div>
             <input id="chClipSearch" type="search" placeholder="Tìm tên clip, jobId..." style="margin-top:6px" />
-            <div id="chClipList" class="mini-list" style="max-height:480px;margin-top:6px"></div>
+            <div id="chClipList" class="mini-list" style="max-height:440px;margin-top:6px"></div>
+          </div>
+
+          <div id="wsSidebarReal" class="hidden">
+            <div class="col-head">
+              <h2>1. Video Thật BASA3D</h2>
+              <button id="btnReloadReal" class="btn btn-sm btn-ghost" type="button" title="Tải lại danh sách tập quay thật">↻</button>
+            </div>
+            <div class="real-create-row">
+              <select id="realPresetSelect" aria-label="Chọn kịch bản Playbook 10 tập"></select>
+              <button id="btnCreateRealProject" class="btn btn-sm btn-primary" type="button">+ Tạo tập</button>
+            </div>
+            <input id="realSearch" type="search" placeholder="Tìm tập Video Thật..." style="margin-top:6px" />
+            <div id="realProjectList" class="mini-list" style="max-height:460px;margin-top:6px"></div>
           </div>
         </aside>
 
@@ -217,6 +248,24 @@
               </div>
             </div>
 
+            <!-- BẢNG QUẢN LÝ ĐĂNG TẢI ĐA NỀN TẢNG -->
+            <div id="clipPublishTracker" class="publish-tracker">
+              <div class="pt-row">
+                <button id="btnClipQuickPublish" class="btn btn-sm pub-toggle-btn" type="button">○ Đánh dấu ĐÃ ĐĂNG</button>
+                <div id="clipPlatformChips" class="pt-platforms" role="group" aria-label="Nền tảng đã đăng">
+                  <button type="button" class="plat-chip" data-platform="tiktok" title="Đánh dấu đã đăng TikTok">🎵 TikTok</button>
+                  <button type="button" class="plat-chip" data-platform="facebook" title="Đánh dấu đã đăng Facebook Reels">📘 FB Reels</button>
+                  <button type="button" class="plat-chip" data-platform="youtube" title="Đánh dấu đã đăng YouTube Shorts">▶️ YT Shorts</button>
+                  <button type="button" class="plat-chip" data-platform="instagram" title="Đánh dấu đã đăng Instagram Reels">📸 IG Reels</button>
+                </div>
+                <span id="clipPublishedAtText" class="pt-date muted"></span>
+              </div>
+              <div class="pt-note-row">
+                <input id="clipPublishedNote" type="text" placeholder="Dán link bài đăng TikTok/FB hoặc ghi chú (vd: Đã lên lịch 19h T5)..." />
+                <button id="btnClipSavePubNote" class="btn btn-sm btn-ghost" type="button">💾 Lưu ghi chú</button>
+              </div>
+            </div>
+
             <div class="gen-action-bar">
               <button id="btnClipPreviewNow" class="btn btn-accent btn-lg" type="button">⚡ Xem trước (có tiếng)</button>
               <div class="render-btn-group">
@@ -249,8 +298,13 @@
                   <input id="clipDuration" type="number" min="10" max="120" value="25" />
                 </label>
               </div>
-              <div class="col-head" style="margin-bottom:6px">
-                <span class="muted">Mỗi câu có mốc <code>t</code> (kéo thả trực tiếp trên Timeline phía dưới), chữ hiển thị và cách đọc <code>say</code>.</span>
+              <div class="col-head" style="margin-bottom:6px;flex-wrap:wrap;gap:6px">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <span class="muted">Chèn cảm xúc (VieNeu v3.8):</span>
+                  <button type="button" class="btn btn-sm btn-ghost btn-clip-cue" data-cue="[cười]">😄 [cười]</button>
+                  <button type="button" class="btn btn-sm btn-ghost btn-clip-cue" data-cue="[thở dài]">😮‍💨 [thở dài]</button>
+                  <button type="button" class="btn btn-sm btn-ghost btn-clip-cue" data-cue="[hắng giọng]">🗣️ [hắng giọng]</button>
+                </div>
                 <div style="display:flex;gap:6px">
                   <button id="btnClipAddVoiceLine" class="btn btn-sm" type="button">+ Thêm câu</button>
                   <button id="btnClipSaveAudio" class="btn btn-sm btn-primary" type="button">💾 Lưu Audio</button>
@@ -283,6 +337,100 @@
               <textarea id="clipRawHtml" class="code-editor" rows="16"></textarea>
             </div>
           </div>
+
+          <!-- TRÌNH BIÊN TẬP VIDEO THẬT TỰ QUAY BASA3D -->
+          <div id="wsEditorReal" class="hidden">
+            <div class="editor-top">
+              <div>
+                <div class="kicker" id="realKicker">projects/basa3d-real/</div>
+                <h2 id="realHeading" style="margin:2px 0 0">Video Thật Tự Quay BASA3D</h2>
+              </div>
+              <div class="editor-top-btns">
+                <select id="realPublishStatus" class="clip-status-select" aria-label="Trạng thái đăng Video Thật">
+                  <option value="unpublished">⬜ Chưa đăng</option>
+                  <option value="pending-check">🟡 Chờ check</option>
+                  <option value="approved">🔵 Đã duyệt</option>
+                  <option value="published">✅ Đã đăng</option>
+                </select>
+                <button id="btnDeleteReal" class="btn btn-danger btn-sm" type="button" title="Xoá tập này">Xoá tập</button>
+              </div>
+            </div>
+
+            <div class="gen-action-bar real-action-bar">
+              <div class="real-render-opts">
+                <select id="realFormatSelect" aria-label="Format Safe Zone">
+                  <option value="tiktok">🎵 TikTok VN</option>
+                  <option value="reels">📘 FB / IG Reels</option>
+                  <option value="shorts">▶️ YouTube Shorts</option>
+                  <option value="universal">🌐 Universal (4 kênh)</option>
+                  <option value="full">📐 Full-bleed</option>
+                </select>
+                <select id="realVoiceMode" aria-label="Chế độ giọng đọc">
+                  <option value="tts">🎙️ Giọng AI (VieNeu/Edge)</option>
+                  <option value="file">🎤 Giọng thu thật (voiceover)</option>
+                  <option value="original">🔊 Giữ tiếng gốc clip</option>
+                  <option value="none">🔇 Chỉ tiếng ASMR (tắt voice)</option>
+                </select>
+                <label class="inline-mini" style="white-space:nowrap">
+                  <input id="realSafeGuide" type="checkbox" /> 📐 Lưới Safe Zone
+                </label>
+              </div>
+              <div class="render-btn-group">
+                <button id="btnSaveReal" class="btn btn-ghost" type="button">💾 Lưu</button>
+                <button id="btnRenderReal" class="btn btn-primary btn-lg" type="button">🎬 Dựng Video MP4</button>
+                <button id="btnRenderRealAll" class="btn btn-accent" type="button" title="Xuất đồng thời cả 4 nền tảng">🌐 4 kênh</button>
+              </div>
+            </div>
+
+            <div class="studio-form" style="margin-bottom:10px">
+              <label>Tiêu đề tập Video Thật
+                <input id="realTitleInput" type="text" placeholder="Ví dụ: Ren ốc in 3D quá chật? Chỉnh 2 dòng này!" />
+              </label>
+              <div id="realPropsHint" class="real-props-hint"></div>
+            </div>
+
+            <!-- KHO CLIP THÔ raw/ -->
+            <div class="col-head" style="margin-bottom:6px;flex-wrap:wrap;gap:6px">
+              <h3 class="subhead" style="margin:0">📂 1. Kho Clip Thô (<code>raw/</code>)</h3>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button id="btnFillDemoReal" class="btn btn-sm btn-ghost" type="button" title="Nạp 3 clip giả lập để test render ngay trên Web Studio">🧪 Nạp clip mẫu giả lập</button>
+                <button id="btnUploadExtraRaw" class="btn btn-sm" type="button">+ Tải thêm file</button>
+              </div>
+            </div>
+            <input id="realFileInput" type="file" class="hidden" />
+            <div id="realRawSlots"></div>
+
+            <!-- CẤU HÌNH GIỌNG & ASMR -->
+            <div class="divider"></div>
+            <div class="form-row-4" style="margin-bottom:8px">
+              <label>Giọng AI (TTS)
+                <select id="realTtsVoice">
+                  <option value="Hải Đăng">Hải Đăng (Nam)</option>
+                  <option value="Trúc Ly">Trúc Ly (Nữ)</option>
+                  <option value="edge:vi-VN-NamMinhNeural">Edge Nam Minh</option>
+                  <option value="edge:vi-VN-HoaiMyNeural">Edge Hoài My</option>
+                </select>
+              </label>
+              <label>Tốc độ đọc
+                <input id="realVoiceSpeed" type="number" step="0.02" min="0.8" max="1.35" value="1.08" />
+              </label>
+              <label>Âm lượng ASMR
+                <input id="realAsmrGain" type="number" step="0.05" min="0" max="1.5" value="0.65" />
+              </label>
+              <label style="display:flex;flex-direction:column;justify-content:center">
+                <span>Giữ tiếng thật</span>
+                <span style="margin-top:6px"><input id="realKeepAsmr" type="checkbox" checked /> Giữ ASMR clip</span>
+              </label>
+            </div>
+
+            <!-- BẢNG 7 NHỊP (BEATS) -->
+            <div class="divider"></div>
+            <div class="col-head" style="margin-bottom:8px">
+              <h3 class="subhead" style="margin:0">🎞️ 2. Kịch bản từng nhịp (7 Beats · 16–20s)</h3>
+              <button id="btnAddRealBeat" class="btn btn-sm btn-primary" type="button">+ Thêm nhịp</button>
+            </div>
+            <div id="realBeatsList" class="real-beats-list"></div>
+          </div>
         </section>
 
         <!-- CỘT 3: KHUNG PREVIEW VIDEO 9:16 TRỰC TIẾP -->
@@ -301,8 +449,23 @@
             <button class="seg-btn" data-pmode="sheet" type="button">🖼️ 16 Khung</button>
           </div>
 
+          <!-- Thanh bật lưới Safe Zone & chuyển Format đa nền tảng -->
+          <div class="safe-zone-bar" id="safeZoneBar">
+            <label class="sz-label" for="safeZoneSelect">📐 Safe Zone</label>
+            <select id="safeZoneSelect" aria-label="Khung an toàn mạng xã hội">
+              <option value="off">Tắt lưới</option>
+              <option value="tiktok" selected>🎵 TikTok (Ưu tiên)</option>
+              <option value="reels">📘 FB / IG Reels</option>
+              <option value="shorts">▶️ YouTube Shorts</option>
+              <option value="universal">🌐 Universal (4 kênh)</option>
+            </select>
+            <button id="btnApplySafeFormat" class="btn btn-sm btn-ghost" type="button" title="Áp format Safe Zone đang chọn vào clip để Re-gen MP4">Áp format</button>
+          </div>
+
           <!-- Khung điện thoại 9:16 -->
           <div class="phone-shell">
+            <!-- Lớp lưới Safe Zone mô phỏng giao diện TikTok / Reels / Shorts -->
+            <div id="safeZoneOverlay" class="safe-zone-overlay hidden" aria-hidden="true"></div>
             <!-- Mode 1: Live Scene Iframe -->
             <div id="pmode-live" class="pmode-panel active">
               <div class="iframe-viewport" id="liveViewport">
@@ -704,6 +867,27 @@
     </div>
     <form id="voiceSettingsForm" class="modal-body studio-form">
       <div id="vieneuStatusBanner" class="alert-box"></div>
+
+      <div class="divider" style="margin:4px 0"></div>
+      <h3 class="subhead" style="margin:0">🎙️ BaSaTTS PC Host &amp; Độ truyền cảm (VieNeu v3.8 · 48kHz)</h3>
+      <div class="form-row-2">
+        <label>Phong cách truyền cảm
+          <select id="vsVoicePreset">
+            <option value="expressive">🔥 Truyền cảm sôi nổi (BASA3D khuyên dùng)</option>
+            <option value="warm-story">📖 Kể chuyện trầm ấm (Sách Hay)</option>
+            <option value="neutral">⚖️ Tự nhiên chuẩn mực</option>
+          </select>
+        </label>
+        <label>Tốc độ đọc: <strong id="vsVoiceSpeedVal">1.02x</strong>
+          <input id="vsVoiceSpeed" type="range" min="0.75" max="1.35" step="0.02" value="1.02" />
+        </label>
+      </div>
+      <label>BaSaTTS PC Host URL (để dùng giọng clone <code>Adam Sang</code> từ PC xưởng) <span id="basaHostBadge" class="badge badge-neutral">Chưa kiểm tra</span>
+        <div style="display:flex;gap:6px">
+          <input id="vsBasaHost" type="text" style="flex:1" placeholder="http://localhost:7860 hoặc https://...trycloudflare.com" />
+          <button id="btnCheckBasaHost" class="btn btn-sm" type="button">Kiểm tra PC Host</button>
+        </div>
+      </label>
 
       <div class="divider" style="margin:4px 0"></div>
       <h3 class="subhead" style="margin:0">ElevenLabs (Cloud · tuỳ chọn)</h3>

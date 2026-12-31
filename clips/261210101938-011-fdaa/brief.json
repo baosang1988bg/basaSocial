@@ -1,0 +1,9 @@
+{
+  "title": "Bản in kéo sợi tơ nhện Stringing (Format 011-story-v2)",
+  "format": "011-story-v2",
+  "durationS": 48,
+  "sources": [
+    "https://wiki.bambulab.com/en/filament-acc/filament/print-quality/stringing-oozing",
+    "https://wiki.bambulab.com/en/filament-acc/filament/dry-filament"
+  ]
+}

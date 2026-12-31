@@ -76,6 +76,19 @@ import {
   listEpisodeMediaFiles,
   buildHybridEpisodePlan,
 } from './hybrid-director.mjs';
+import {
+  listRealVideos,
+  getRealVideoDetail,
+  createRealVideoProject,
+  updateRealVideoProject,
+  deleteRealVideoProject,
+  saveRealVideoRawBuffer,
+  deleteRealVideoRawFile,
+  resolveRealVideoRawFile,
+  resolveRealVideoOutputFile,
+  fillDemoClipsIntoProject,
+  renderRealVideoProject,
+} from './real-video-store.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..');
@@ -97,7 +110,12 @@ const MIME = {
   '.woff': 'font/woff',
   '.ttf': 'font/ttf',
   '.mp4': 'video/mp4',
+  '.mov': 'video/quicktime',
+  '.m4v': 'video/x-m4v',
+  '.webm': 'video/webm',
   '.wav': 'audio/wav',
+  '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
 };
 
 function send(res, code, body) {
@@ -169,15 +187,32 @@ async function readBody(req) {
   }
 }
 
+async function readRawBuffer(req, maxBytes = 350 * 1024 * 1024) {
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of req) {
+    total += chunk.length;
+    if (total > maxBytes) {
+      const err = new Error('Tệp tải lên vượt quá giới hạn 350MB');
+      err.status = 413;
+      throw err;
+    }
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
+}
+
 export function createBookStudioServer({
   baseDir,
   channelsOpts = {},
+  realVideoOpts = {},
   capcutDraftsDir,
   syncImpl = syncCatalog,
   renderImpl = renderWithLumReels,
   audioPreviewImpl = generateAudioPreview,
   clipRenderImpl = renderClipWithLumReels,
   clipAudioImpl = generateClipAudioPreview,
+  realRenderImpl = renderRealVideoProject,
   visualFetchImpl = fetch,
 } = {}) {
   const dir = () => baseDir || getBooksDir();
@@ -222,6 +257,20 @@ export function createBookStudioServer({
     const body = await readBody(req);
     const saved = saveVoiceSettings(body, dir());
     send(res, 200, { vieneuInstalled: hasLocalVieNeu(), ...saved });
+  });
+
+  route('GET', '/api/voice-settings/basatts-health', async (req, res, p, q) => {
+    const saved = getPublicVoiceSettings(dir());
+    const host = String(q.get('host') || saved.basattsHostUrl || 'http://localhost:7860').trim().replace(/\/+$/, '');
+    try {
+      const r = await fetch(`${host}/health`, { signal: AbortSignal.timeout(3000) });
+      if (!r.ok) return send(res, 200, { online: false, host, status: r.status, voices: [] });
+      const data = await r.json().catch(() => ({}));
+      const voices = Array.isArray(data.voices) ? data.voices : [];
+      send(res, 200, { online: true, host, voices });
+    } catch (err) {
+      send(res, 200, { online: false, host, error: err.message, voices: [] });
+    }
   });
 
   route('GET', '/api/overview', (req, res) => send(res, 200, getOverview(dir())));
@@ -859,7 +908,13 @@ export function createBookStudioServer({
 
   route('PATCH', '/api/clips/:jobId/status', async (req, res, p) => {
     const body = await readBody(req);
-    const updated = updateClipStatus(p.jobId, body.publishStatus, channelsOpts);
+    const hasRichPatch =
+      body &&
+      (body.publishedPlatforms !== undefined ||
+        body.publishedNote !== undefined ||
+        body.publishedAt !== undefined ||
+        body.clearPlatforms !== undefined);
+    const updated = updateClipStatus(p.jobId, hasRichPatch ? body : body.publishStatus, channelsOpts);
     if (!updated) return send(res, 404, { error: 'Không tìm thấy clip' });
     send(res, 200, { ok: true, clip: updated });
   });
@@ -981,8 +1036,143 @@ export function createBookStudioServer({
   });
 
   route('GET', '/api/clips/:jobId/media/preview.jpg', (req, res, p) => {
-    const file = resolveClipFile(p.jobId, 'preview.jpg', channelsOpts);
+    const file =
+      resolveClipFile(p.jobId, 'preview.jpg', channelsOpts) ||
+      resolveClipFile(p.jobId, path.join('scene', 'preview.jpg'), channelsOpts);
     if (!file) return send(res, 404, { error: 'Chưa có ảnh lưới 16 khung.' });
+    sendFile(res, file);
+  });
+
+  // ==================== VIDEO THẬT TỰ QUAY BASA3D (projects/basa3d-real/) ====================
+  route('GET', '/api/real-videos', (req, res) => {
+    send(res, 200, listRealVideos(realVideoOpts));
+  });
+
+  route('POST', '/api/real-videos', async (req, res) => {
+    const body = await readBody(req);
+    const created = createRealVideoProject(body, realVideoOpts);
+    send(res, 201, created);
+  });
+
+  route('GET', '/api/real-videos/:id', (req, res, p) => {
+    const detail = getRealVideoDetail(p.id, realVideoOpts);
+    if (!detail) return send(res, 404, { error: 'Không tìm thấy dự án Video Thật' });
+    send(res, 200, detail);
+  });
+
+  route('PUT', '/api/real-videos/:id', async (req, res, p) => {
+    const body = await readBody(req);
+    const updated = updateRealVideoProject(p.id, body, realVideoOpts);
+    send(res, 200, updated);
+  });
+
+  route('DELETE', '/api/real-videos/:id', (req, res, p) => {
+    const result = deleteRealVideoProject(p.id, realVideoOpts);
+    send(res, 200, result);
+  });
+
+  route('POST', '/api/real-videos/:id/upload', async (req, res, p, q) => {
+    const filename = q.get('filename') || req.headers['x-file-name'] || '';
+    const buf = await readRawBuffer(req);
+    if (!buf.length) return send(res, 400, { error: 'Tệp tải lên rỗng' });
+    const updated = saveRealVideoRawBuffer(p.id, filename, buf, realVideoOpts);
+    send(res, 200, updated);
+  });
+
+  route('POST', '/api/real-videos/:id/fill-demo', async (req, res, p) => {
+    const updated = await fillDemoClipsIntoProject(p.id, realVideoOpts);
+    send(res, 200, updated);
+  });
+
+  route('DELETE', '/api/real-videos/:id/raw/:file', (req, res, p) => {
+    const updated = deleteRealVideoRawFile(p.id, decodeURIComponent(p.file), realVideoOpts);
+    send(res, 200, updated);
+  });
+
+  route('GET', '/api/real-videos/:id/raw/:file', (req, res, p) => {
+    const file = resolveRealVideoRawFile(p.id, decodeURIComponent(p.file), realVideoOpts);
+    if (!file) return send(res, 404, { error: 'Không tìm thấy clip thô' });
+    const ext = path.extname(file).toLowerCase();
+    if (['.mp4', '.mov', '.m4v', '.webm', '.wav', '.mp3', '.m4a'].includes(ext)) {
+      return sendMediaWithRange(req, res, file, { contentType: MIME[ext] || 'application/octet-stream' });
+    }
+    sendFile(res, file);
+  });
+
+  route('POST', '/api/real-videos/:id/render', async (req, res, p) => {
+    const body = await readBody(req);
+    const detail = getRealVideoDetail(p.id, realVideoOpts);
+    if (!detail) return send(res, 404, { error: 'Không tìm thấy dự án Video Thật' });
+
+    const key = `real:${detail.id}`;
+    const current = renderJobs.get(key);
+    if (current && current.state === 'running') {
+      return send(res, 409, { error: 'Video Thật này đang được dựng, vui lòng chờ hoàn tất.', job: current });
+    }
+
+    const format = body.format || detail.safeZone || 'tiktok';
+    const voiceMode = body.voiceMode || detail.config?.audio?.voiceMode || 'tts';
+    const safeGuide = Boolean(body.safeGuide);
+    const allFormats = Boolean(body.allFormats);
+
+    const initial = emitRender(key, {
+      realId: detail.id,
+      state: 'running',
+      pct: 5,
+      logs: [`🎬 Bắt đầu dựng Video Thật (${allFormats ? '4 kênh' : format} · voice=${voiceMode}) cho "${detail.title}"...`],
+      error: null,
+    });
+
+    (async () => {
+      try {
+        const result = await realRenderImpl(
+          detail.id,
+          {
+            format,
+            voiceMode,
+            safeGuide,
+            allFormats,
+            onProgress: ({ msg, pct }) => {
+              const cur = renderJobs.get(key);
+              const logs = [...(cur?.logs || []), msg].slice(-40);
+              emitRender(key, { pct: pct ?? cur?.pct ?? 50, logs });
+            },
+          },
+          realVideoOpts,
+        );
+        const enc = encodeURIComponent(detail.id);
+        const fmtEnc = encodeURIComponent(result.format || format);
+        emitRender(key, {
+          state: 'done',
+          pct: 100,
+          format: result.format || format,
+          mp4Url: `/api/real-videos/${enc}/media/mp4?format=${fmtEnc}&v=${Date.now()}`,
+          previewUrl: result.previewPath
+            ? `/api/real-videos/${enc}/media/preview.png?format=${fmtEnc}&v=${Date.now()}`
+            : null,
+        });
+      } catch (err) {
+        const cur = renderJobs.get(key);
+        const logs = [...(cur?.logs || []), `❌ Lỗi: ${err.message}`].slice(-40);
+        emitRender(key, { state: 'error', error: err.message, logs });
+      }
+    })();
+
+    send(res, 202, initial);
+  });
+
+  route('GET', '/api/real-videos/:id/media/mp4', (req, res, p, q) => {
+    const fmt = q.get('format') || null;
+    const file = resolveRealVideoOutputFile(p.id, 'mp4', fmt, realVideoOpts);
+    if (!file) return send(res, 404, { error: 'Chưa có file MP4 — hãy bấm Dựng Video MP4 trước.' });
+    const dl = q.get('download') === '1' ? `${p.id}-${fmt || 'reel'}.mp4` : undefined;
+    sendMediaWithRange(req, res, file, { contentType: 'video/mp4', downloadName: dl });
+  });
+
+  route('GET', '/api/real-videos/:id/media/preview.png', (req, res, p, q) => {
+    const fmt = q.get('format') || null;
+    const file = resolveRealVideoOutputFile(p.id, 'preview', fmt, realVideoOpts);
+    if (!file) return send(res, 404, { error: 'Chưa có ảnh lưới 8 khung kiểm tra.' });
     sendFile(res, file);
   });
 

@@ -1,0 +1,199 @@
+{
+  "sfx": [
+    {
+      "t": 0.08,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 0.9,
+      "name": "punch",
+      "gain": -5
+    },
+    {
+      "t": 1.15,
+      "name": "error",
+      "gain": -8
+    },
+    {
+      "t": 3.45,
+      "name": "swipe",
+      "gain": -10
+    },
+    {
+      "t": 4.5,
+      "name": "hiss",
+      "gain": -11
+    },
+    {
+      "t": 6.2,
+      "name": "thud",
+      "gain": -7
+    },
+    {
+      "t": 9.4,
+      "name": "whoosh",
+      "gain": -7
+    },
+    {
+      "t": 11.4,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 13.8,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 17.5,
+      "name": "paper",
+      "gain": -8
+    },
+    {
+      "t": 18.4,
+      "name": "ding",
+      "gain": -12
+    },
+    {
+      "t": 21.9,
+      "name": "swipe",
+      "gain": -9
+    },
+    {
+      "t": 23.2,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 26.2,
+      "name": "success",
+      "gain": -11
+    },
+    {
+      "t": 30,
+      "name": "pop",
+      "gain": -7
+    },
+    {
+      "t": 31.4,
+      "name": "error",
+      "gain": -9
+    },
+    {
+      "t": 34,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 35.2,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 35.6,
+      "name": "sparkle",
+      "gain": -10
+    },
+    {
+      "t": 38.2,
+      "name": "swoosh",
+      "gain": -8
+    },
+    {
+      "t": 38.45,
+      "name": "pop",
+      "gain": -8
+    },
+    {
+      "t": 40.5,
+      "name": "pop",
+      "gain": -8
+    },
+    {
+      "t": 42.6,
+      "name": "stamp",
+      "gain": -5
+    },
+    {
+      "t": 44.7,
+      "name": "swoosh",
+      "gain": -8
+    },
+    {
+      "t": 45.2,
+      "name": "success",
+      "gain": -9
+    }
+  ],
+  "voice": {
+    "speaker": "Trúc Ly",
+    "lines": [
+      {
+        "t": 0.25,
+        "text": "Bản in 3D cứ cong vểnh góc bật khỏi bàn?",
+        "say": "Bản in ba đê cứ cong vểnh góc bật khỏi bàn?"
+      },
+      {
+        "t": 3.5,
+        "text": "Đừng vội kéo nhiệt bàn PLA lên 80 độ nhé!",
+        "say": "Đừng vội kéo nhiệt bàn pê lờ a lên tám mươi độ nhé!"
+      },
+      {
+        "t": 6.7,
+        "text": "Quá nóng làm đáy mềm chảy bè mà góc vẫn cong bung!",
+        "say": "Quá nóng làm đáy mềm chảy bè mà góc vẫn cong bung!"
+      },
+      {
+        "t": 9.6,
+        "text": "Nguyên lý nhiệt nè: quạt thổi mạnh làm lớp trên nguội nhanh và co rút.",
+        "say": "Nguyên lý nhiệt nè: quạt thổi mạnh làm lớp trên nguội nhanh và co rút."
+      },
+      {
+        "t": 13.7,
+        "text": "Lực co rút ở trên kéo giật hai góc đáy bật hẳn lên khỏi bàn.",
+        "say": "Lực co rút ở trên kéo giật hai góc đáy bật hẳn lên khỏi bàn."
+      },
+      {
+        "t": 17.7,
+        "text": "Giống băng dính dán bàn bị kéo căng hai đầu là bung mép ngay.",
+        "say": "Giống băng dính dán bàn bị kéo căng hai đầu là bung mép ngay."
+      },
+      {
+        "t": 22.1,
+        "text": "Vào Bambu Studio, tắt quạt làm mát trong 3 lớp đầu tiên.",
+        "say": "Vào Bam bu Xì tu đi ô, tắt quạt làm mát trong ba lớp đầu tiên."
+      },
+      {
+        "t": 25.8,
+        "text": "Giữ bàn PEI nhám 55 đến 65 độ cho PLA và bật Outer Brim ôm góc.",
+        "say": "Giữ bàn bey nhám năm lăm đến sáu lăm độ cho pê lờ a và bật viền bờ rim ôm góc."
+      },
+      {
+        "t": 30.2,
+        "text": "Nhưng khoan! Đặt máy trước gió máy lạnh thổi thẳng là vẫn cong ngay.",
+        "say": "Nhưng khoan! Đặt máy trước gió máy lạnh thổi thẳng là vẫn cong ngay."
+      },
+      {
+        "t": 34.2,
+        "text": "Nhớ chắn gió lùa, in ABS nhớ đóng kín cửa, còn PLA mở nhẹ nắp nhé.",
+        "say": "Nhớ chắn gió lùa, in a bê ét nhớ đóng kín cửa, còn pê lờ a mở nhẹ nắp nhé."
+      },
+      {
+        "t": 38.3,
+        "text": "Chốt lại: tắt quạt 3 lớp đầu, PEI 55 đến 65 độ và bật viền Brim.",
+        "say": "Chốt lại: tắt quạt ba lớp đầu, bey năm lăm đến sáu lăm độ và bật viền bờ rim."
+      },
+      {
+        "t": 42.6,
+        "text": "Đừng kéo bàn PLA quá nóng nhé!",
+        "say": "Đừng kéo bàn pê lờ a quá nóng nhé!"
+      },
+      {
+        "t": 44.95,
+        "text": "Lưu lại cho mẻ in tới và theo dõi BASA3D nhé!",
+        "say": "Lưu lại cho mẻ in tới và theo dõi Ba Sa Ba Đê nhé!"
+      }
+    ]
+  }
+}

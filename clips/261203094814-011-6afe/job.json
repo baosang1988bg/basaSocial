@@ -23,11 +23,11 @@
     "why": "mẫu 2D"
   },
   "guidanceLang": "auto",
-  "status": "done",
+  "status": "rendering",
   "runAt": null,
   "source": "cli",
   "createdAt": "2026-12-03T09:48:14.797Z",
-  "updatedAt": "2026-12-08T16:02:19.740Z",
+  "updatedAt": "2026-12-09T08:22:36.563Z",
   "engine": "manual",
   "output": {
     "mp4": "out.mp4",

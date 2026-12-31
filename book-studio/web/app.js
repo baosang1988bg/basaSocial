@@ -1,13 +1,14 @@
 // Book Studio Web UI — Màn hình Studio Tạo & Preview Video 9:16 trực tiếp (0 dependency).
 import { createTimelineAndDirectEdit } from './timeline-editor.js';
 import { createChannelsAndCapCut } from './channels-capcut.js';
+import { createRealVideoWorkspace } from './real-video.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 const state = {
   tab: 'studio',
-  workspace: 'books', // 'books' | 'channels'
+  workspace: 'books', // 'books' | 'basa3d' | 'real' | 'channels'
   pmode: 'live',
   options: null,
   overview: null,
@@ -30,6 +31,9 @@ const state = {
   channelClips: [],
   selectedClipId: null,
   selectedClip: null,
+  // Real-Video workspace state
+  selectedRealId: null,
+  selectedReal: null,
   activeVisualSlot: null,
   vpTab: 'sketch',
   vpLastItems: [],
@@ -49,6 +53,7 @@ const state = {
 
 let timelineUI = null;
 let channelsUI = null;
+let realVideoUI = null;
 
 const isClipWorkspace = () => state.workspace === 'basa3d' || state.workspace === 'channels';
 
@@ -146,6 +151,14 @@ function initSSE() {
           channelsUI?.selectClip(state.selectedClipId, { autoSwitchToMp4: true }).catch(() => {});
         } else if (job.state === 'error') {
           showToast(`❌ Lỗi render clip: ${job.error}`);
+        }
+      } else if (state.workspace === 'real' && job.epId === `real:${state.selectedRealId}`) {
+        applyRenderJobUI(job);
+        if (job.state === 'done') {
+          showToast('🎬 Dựng xong Video Thật MP4! Đã bật sẵn video & lưới 8 khung.');
+          realVideoUI?.loadRealVideos({ preserveSelection: true }).catch(() => {});
+        } else if (job.state === 'error') {
+          showToast(`❌ Lỗi dựng Video Thật: ${job.error}`);
         }
       }
     } catch {}
@@ -699,6 +712,78 @@ function switchPreviewMode(mode) {
   $$('.pmode-panel').forEach((p) => p.classList.toggle('active', p.id === `pmode-${mode}`));
   $('#liveControls').classList.toggle('hidden', mode !== 'live');
   if (mode !== 'live') stopLivePlayback();
+  renderSafeZoneOverlay(mode);
+}
+
+const SAFE_ZONE_SPECS = {
+  tiktok: {
+    label: 'TikTok Safe (Căn giữa)',
+    topPct: (220 / 1920) * 100,
+    bottomPct: (450 / 1920) * 100,
+    leftPct: (119 / 1080) * 100,
+    rightPct: (167 / 1080) * 100,
+    topText: 'Đang follow · Dành cho bạn · 🔍',
+    icons: ['🐟', '❤️', '💬', '🔖', '↗️', '💿'],
+    cap: ['@basa3d', 'Caption + #in3d #basa3d · 🎵 Âm thanh'],
+  },
+  reels: {
+    label: 'Reels Safe (Căn giữa)',
+    topPct: (260 / 1920) * 100,
+    bottomPct: (455 / 1920) * 100,
+    leftPct: (130 / 1080) * 100,
+    rightPct: (175 / 1080) * 100,
+    topText: 'Reels · 📷',
+    icons: ['👍', '💬', '↗️', '⋯'],
+    cap: ['BASA IN3D · Theo dõi', 'Caption FB/IG Reels · 🎵 Âm thanh'],
+  },
+  shorts: {
+    label: 'YT Shorts Safe (Căn giữa)',
+    topPct: (278 / 1920) * 100,
+    bottomPct: (470 / 1920) * 100,
+    leftPct: (140 / 1080) * 100,
+    rightPct: (192 / 1080) * 100,
+    topText: 'Shorts · 🔍 ⋮',
+    icons: ['👍', '👎', '💬', '↗️', '🔁'],
+    cap: ['@BASA3D  [Đăng ký]', 'Tiêu đề YouTube Shorts #Shorts'],
+  },
+  universal: {
+    label: 'Universal 4 kênh (Căn giữa)',
+    topPct: (262 / 1920) * 100,
+    bottomPct: (470 / 1920) * 100,
+    leftPct: (135 / 1080) * 100,
+    rightPct: (182 / 1080) * 100,
+    topText: 'Top 262px (4 kênh)',
+    icons: ['❤️', '💬', '🔖', '↗️'],
+    cap: ['Vùng Caption / CTA chung', 'An toàn TikTok · Reels · Shorts'],
+  },
+};
+
+function renderSafeZoneOverlay(activeMode = null) {
+  const ov = $('#safeZoneOverlay');
+  const sel = $('#safeZoneSelect');
+  if (!ov || !sel) return;
+  const mode = activeMode || $('.seg-btn.active[data-pmode]')?.dataset.pmode || 'live';
+  const preset = sel.value || 'off';
+  if (preset === 'off' || mode === 'sheet' || !SAFE_ZONE_SPECS[preset]) {
+    ov.classList.add('hidden');
+    ov.innerHTML = '';
+    return;
+  }
+  const s = SAFE_ZONE_SPECS[preset];
+  ov.classList.remove('hidden');
+  ov.innerHTML = `
+    <div class="sz-mask sz-top" style="height:${s.topPct.toFixed(2)}%">${esc(s.topText)}</div>
+    <div class="sz-mask sz-bottom" style="height:${s.bottomPct.toFixed(2)}%">
+      ${s.cap.map((c) => `<span class="sz-cap-line">${esc(c)}</span>`).join('')}
+    </div>
+    <div class="sz-mask sz-right" style="top:${s.topPct.toFixed(2)}%;bottom:${s.bottomPct.toFixed(2)}%;width:${s.rightPct.toFixed(2)}%">
+      ${s.icons.map((ic) => `<span class="sz-ico">${ic}</span>`).join('')}
+    </div>
+    <div class="sz-mask sz-left" style="top:${s.topPct.toFixed(2)}%;bottom:${s.bottomPct.toFixed(2)}%;width:${s.leftPct.toFixed(2)}%"></div>
+    <div class="sz-safe-box" style="top:${s.topPct.toFixed(2)}%;bottom:${s.bottomPct.toFixed(2)}%;left:${s.leftPct.toFixed(2)}%;right:${s.rightPct.toFixed(2)}%">
+      <span class="sz-safe-tag">✓ ${esc(s.label)}</span>
+    </div>
+  `;
 }
 
 function updateMediaTabsForEpisode(bookId, ep, { autoSwitchToMp4 = false } = {}) {
@@ -1127,10 +1212,46 @@ function bindEvents() {
     if (ok) showToast('🔊 Đã trộn xong tiếng Preview — bấm ▶ Phát để nghe!');
   });
 
+  // Safe Zone overlay & áp format đa nền tảng (TikTok / Reels / Shorts / Universal)
+  const szSel = $('#safeZoneSelect');
+  if (szSel) {
+    const savedSz = localStorage.getItem('basa_safe_zone') || 'tiktok';
+    if ([...szSel.options].some((o) => o.value === savedSz)) szSel.value = savedSz;
+    renderSafeZoneOverlay();
+    szSel.addEventListener('change', () => {
+      localStorage.setItem('basa_safe_zone', szSel.value);
+      renderSafeZoneOverlay();
+    });
+  }
+  $('#btnApplySafeFormat')?.addEventListener('click', async () => {
+    const preset = $('#safeZoneSelect')?.value || 'tiktok';
+    const target = preset === 'off' ? 'full' : preset;
+    if (state.workspace === 'real') {
+      if (!state.selectedRealId) return showToast('📐 Chọn 1 tập Video Thật rồi bấm Áp format Safe Zone');
+      try {
+        await realVideoUI?.applySafeFormat(target);
+      } catch (err) {
+        showToast(`❌ ${err.message}`);
+      }
+      return;
+    }
+    if (!state.selectedClipId || (state.workspace !== 'channels' && state.workspace !== 'basa3d')) {
+      return showToast('📐 Chọn 1 clip Kênh / BASA3D rồi bấm Áp format Safe Zone');
+    }
+    try {
+      await api('PATCH', `/api/clips/${encodeURIComponent(state.selectedClipId)}/scene`, { safeZone: target });
+      showToast(`📐 Đã áp format Safe Zone "${target}" cho clip — bấm Re-gen MP4 để xuất bản mới!`);
+      await channelsUI?.selectClip(state.selectedClipId);
+    } catch (err) {
+      showToast(`❌ ${err.message}`);
+    }
+  });
+
   // Nút Gen / Re-gen Video MP4 (1 chạm)
   $('#btnGenMp4').addEventListener('click', triggerRenderMp4);
   const triggerActiveRenderMp4 = () => {
-    if (isClipWorkspace()) channelsUI?.triggerClipRender();
+    if (state.workspace === 'real') realVideoUI?.triggerRender({ allFormats: false });
+    else if (isClipWorkspace()) channelsUI?.triggerClipRender();
     else triggerRenderMp4();
   };
   $('#btnGenMp4FromEmpty').addEventListener('click', triggerActiveRenderMp4);
@@ -1903,6 +2024,17 @@ function bindEvents() {
       $('#vsGmKey').value = '';
       $('#vsElVoice').value = vs.elevenlabsVoiceId || '';
       $('#vsGmPrompt').value = vs.geminiStylePrompt || '';
+      if ($('#vsBasaHost')) $('#vsBasaHost').value = vs.basattsHostUrl || 'http://localhost:7860';
+      if ($('#vsVoicePreset')) $('#vsVoicePreset').value = vs.voicePreset || 'expressive';
+      if ($('#vsVoiceSpeed')) {
+        const sp = Number(vs.voiceSpeed) || 1.02;
+        $('#vsVoiceSpeed').value = String(sp);
+        if ($('#vsVoiceSpeedVal')) $('#vsVoiceSpeedVal').textContent = `${sp.toFixed(2)}x`;
+      }
+      if ($('#basaHostBadge')) {
+        $('#basaHostBadge').textContent = 'Chưa kiểm tra';
+        $('#basaHostBadge').className = 'badge badge-neutral';
+      }
       $('#voiceModalBackdrop').classList.remove('hidden');
       $('#voiceModal').classList.remove('hidden');
     } catch (err) {
@@ -1917,10 +2049,34 @@ function bindEvents() {
   $('#btnCloseVoiceModal').addEventListener('click', closeVoiceModal);
   $('#btnCloseVoiceModal2').addEventListener('click', closeVoiceModal);
   $('#voiceModalBackdrop').addEventListener('click', closeVoiceModal);
+  $('#vsVoiceSpeed')?.addEventListener('input', (e) => {
+    if ($('#vsVoiceSpeedVal')) $('#vsVoiceSpeedVal').textContent = `${Number(e.target.value).toFixed(2)}x`;
+  });
+  $('#btnCheckBasaHost')?.addEventListener('click', async () => {
+    const host = ($('#vsBasaHost')?.value || '').trim();
+    const badge = $('#basaHostBadge');
+    if (badge) { badge.textContent = 'Đang kiểm tra...'; badge.className = 'badge badge-neutral'; }
+    try {
+      const r = await api('GET', `/api/voice-settings/basatts-health?host=${encodeURIComponent(host)}`);
+      if (r.online) {
+        if (badge) { badge.textContent = `✅ Online (${r.voices?.length || 0} giọng)`; badge.className = 'badge badge-pd'; }
+        showToast(`✅ Kết nối BaSaTTS PC Host thành công (${r.voices?.length || 0} giọng sẵn sàng)`);
+      } else {
+        if (badge) { badge.textContent = 'Offline (dùng VieNeu Local)'; badge.className = 'badge badge-verify'; }
+        showToast('⚠️ PC Host BaSaTTS đang Offline — hệ thống sẽ tự dùng VieNeu Local trên máy');
+      }
+    } catch (err) {
+      if (badge) { badge.textContent = 'Offline'; badge.className = 'badge badge-verify'; }
+      showToast(`⚠️ ${err.message}`);
+    }
+  });
   $('#voiceSettingsForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
       await api('PUT', '/api/voice-settings', {
+        basattsHostUrl: $('#vsBasaHost')?.value || 'http://localhost:7860',
+        voicePreset: $('#vsVoicePreset')?.value || 'expressive',
+        voiceSpeed: Number($('#vsVoiceSpeed')?.value || 1.02),
         elevenlabsApiKey: $('#vsElKey').value,
         elevenlabsVoiceId: $('#vsElVoice').value,
         geminiApiKey: $('#vsGmKey').value,
@@ -1951,6 +2107,16 @@ function bindEvents() {
 
 // ---------- KHỞI TẠO MODULE TIMELINE, SỬA TRỰC TIẾP 9:16, ĐA KÊNH & CAPCUT ----------
 function initExtendedModules() {
+  realVideoUI = createRealVideoWorkspace({
+    state,
+    api,
+    showToast,
+    stopLivePlayback,
+    switchPreviewMode,
+    applyRenderJobUI,
+    onDirectEditDisable: () => timelineUI?.setDirectEditMode(false),
+  });
+
   channelsUI = createChannelsAndCapCut({
     state,
     api,
@@ -1966,6 +2132,9 @@ function initExtendedModules() {
       if (state.selectedBookId) {
         await loadSelectedEpisodeIntoEditor();
       }
+    },
+    onEnterReal: async () => {
+      await realVideoUI?.enterWorkspace();
     },
   });
 

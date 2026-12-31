@@ -19,7 +19,7 @@
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="25" data-fps="30" data-width="1080" data-height="1920">
+<div id="root" data-composition-id="main" data-start="0" data-duration="25" data-fps="30" data-width="1080" data-height="1920" data-safe-zone="tiktok">
   <svg id="holes" viewBox="0 0 40 1920"></svg>
   <svg id="sv" viewBox="0 0 1080 1920"></svg>
   <canvas id="grain" width="540" height="960"></canvas>
@@ -59,10 +59,10 @@ function build() {
   let s = '';
   s += g('dc0', piece(ell(40, 640, 16, 16), '#3FA9F5')) +
        g('dc1', star(1040, 520, 26, MUST)) +
-       g('dc2', piece([[1020, 1120], [1066, 1150], [1016, 1176]], '#F29BB0')) +
-       g('dc3', star(44, 1290, 22, RED)) +
+       g('dc2', piece([[1022, 1520], [1066, 1548], [1018, 1574]], '#F29BB0')) +
+       g('dc3', star(44, 1540, 22, RED)) +
        g('dc4', piece(ell(1046, 1400, 14, 14), '#F29BB0')) +
-       g('dc5', `<path d="M40 980 m0 0 a10 10 0 1 1 12 8 a18 18 0 1 1 -22 -16" fill="none" stroke="${NAVY}" stroke-width="5" stroke-linecap="round"/>`);
+       g('dc5', `<path d="M42 540 m0 0 a10 10 0 1 1 12 8 a18 18 0 1 1 -22 -16" fill="none" stroke="${NAVY}" stroke-width="5" stroke-linecap="round"/>`);
 
   // Băng tiêu đề
   s += g('band', piece(rect(76, 120, 928, 280), NAVY) +
@@ -243,6 +243,29 @@ function build() {
   s += g('pin', `<circle cx="802" cy="740" r="20" fill="${RED}"/><circle cx="796" cy="734" r="6" fill="#F7B0A8"/>`);
   s += g('brand', `<text x="540" y="890" text-anchor="middle" font-family="${PH}" font-size="54" fill="${NAVY}" stroke="${NAVY}" stroke-width="1" paint-order="stroke fill">theo dõi <tspan fill="${RED}" stroke="none" font-family="${BV}" font-weight="800" font-size="48">BASA3D</tspan> nhé!</text>`);
   s += g('wish', piece(rect(150, 722, 780, 104), RED) + `<text x="540" y="794" text-anchor="middle" font-family="${PF}" font-weight="900" font-size="56" fill="#FFF8EC">Chúc bạn in thành công!</text>`);
+  
+  // ---- ẢNH THẬT IN 3D (POLAROID TRÁI: TRƯỚC -> SAU) ----
+  // Ảnh thật + Thẻ Bambu Studio / Thao tác nhanh đổi theo từng bước
+  s += g('realShot',
+    `<g transform="translate(0 68) rotate(-2.5 204 996)">` +
+    piece(rect(46, 856, 316, 286), '#FFFFFF') +
+    `<path d="${jag(rect(136, 840, 136, 36), 993, 2.5, 10)}" fill="${MUST}" opacity=".82" transform="rotate(-3 204 858)"/>` +
+    `<clipPath id="clipRealShot"><rect x="58" y="872" width="292" height="214" rx="8"/></clipPath>` +
+    g('rShot0', `<rect x="58" y="872" width="292" height="214" rx="8" fill="#FFFFFF"/><image href="./media/grid-real.png" x="58" y="872" width="292" height="214" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipRealShot)"/><rect x="58" y="872" width="292" height="214" rx="8" fill="none" stroke="#C9443A" stroke-width="5"/><text x="204" y="1126" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#C9443A">Grid hay va đầu phun</text>`) +
+    g('rShot1', `<rect x="58" y="872" width="292" height="214" rx="8" fill="#FFFFFF"/><image href="./media/grid-real.png" x="58" y="872" width="292" height="214" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipRealShot)"/><rect x="58" y="872" width="292" height="214" rx="8" fill="none" stroke="#E86A17" stroke-width="5"/><rect x="74" y="886" width="260" height="44" rx="10" fill="#E86A17" opacity=".94"/><text x="204" y="917" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#FFFFFF">WALL: 3–4 LỚP</text><text x="204" y="1126" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#E86A17">Tăng 3–4 lớp vỏ</text>`) +
+    g('rShot2', `<rect x="58" y="872" width="292" height="214" rx="8" fill="#FFFFFF"/><image href="./media/gyroid-real.png" x="58" y="872" width="292" height="214" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipRealShot)"/><rect x="58" y="872" width="292" height="214" rx="8" fill="none" stroke="#2D8A70" stroke-width="5"/><text x="204" y="1126" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#2D8A70">Gyroid chịu lực đều!</text>`) +
+    `</g>`);
+  s += g('bsQuick',
+    `<g transform="translate(0 68) rotate(1.6 870 998)">` +
+    piece(rect(680, 864, 380, 268), '#FFFFFF') +
+    `<path d="${jag(rect(892, 848, 128, 34), 997, 2.5, 10)}" fill="#00AE42" opacity=".82" transform="rotate(6 956 865)"/>` +
+    g('bqP0', `<rect x="696" y="882" width="134" height="38" rx="9" fill="#00AE42"/><text x="763" y="910" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#FFFFFF">Process</text><text x="844" y="910" font-family="${BV}" font-weight="800" font-size="28" fill="#1E2A4A">Strength</text><line x1="696" y1="932" x2="1044" y2="932" stroke="#E2E8F0" stroke-width="2.5"/><line x1="842" y1="932" x2="1032" y2="932" stroke="#00AE42" stroke-width="4.5" stroke-linecap="round"/><g id="bqP0_r1a"><rect x="696" y="964" width="348" height="46" rx="9" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2.5"/><text x="710" y="996" font-family="${BV}" font-weight="700" font-size="28" fill="#475569">Wall loops</text><text x="1030" y="996" text-anchor="end" font-family="${BV}" font-weight="800" font-size="28" fill="#1E2A4A">2 lớp</text></g><g id="bqP0_r1b" style="display:none"><rect x="696" y="964" width="348" height="46" rx="9" fill="#FFF6EC" stroke="#E86A17" stroke-width="3.5" stroke-dasharray="9 5"/><text x="710" y="996" font-family="${BV}" font-weight="700" font-size="28" fill="#1E2A4A">Wall loops</text><text x="1030" y="996" text-anchor="end" font-family="${BV}" font-weight="800" font-size="28" fill="#E86A17">4 lớp</text></g><rect x="696" y="1022" width="348" height="46" rx="9" fill="#F0FDF4" stroke="#00AE42" stroke-width="2.5"/><text x="710" y="1054" font-family="${BV}" font-weight="700" font-size="28" fill="#475569">Infill</text><text x="1030" y="1054" text-anchor="end" font-family="${BV}" font-weight="800" font-size="28" fill="#15803D">15% nhẹ</text><text x="870" y="1112" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#00AE42">Bambu Studio · Strength</text>`) +
+    g('bqP1', `<rect x="696" y="882" width="134" height="38" rx="9" fill="#00AE42"/><text x="763" y="910" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#FFFFFF">Process</text><text x="844" y="910" font-family="${BV}" font-weight="800" font-size="28" fill="#1E2A4A">Strength</text><line x1="696" y1="932" x2="1044" y2="932" stroke="#E2E8F0" stroke-width="2.5"/><line x1="842" y1="932" x2="1032" y2="932" stroke="#00AE42" stroke-width="4.5" stroke-linecap="round"/><rect x="696" y="964" width="348" height="46" rx="9" fill="#F0FDF4" stroke="#00AE42" stroke-width="2.5"/><text x="710" y="996" font-family="${BV}" font-weight="700" font-size="28" fill="#475569">Wall loops</text><text x="1030" y="996" text-anchor="end" font-family="${BV}" font-weight="800" font-size="28" fill="#15803D">4 lớp</text><g id="bqP1_r2a"><rect x="696" y="1022" width="348" height="46" rx="9" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2.5"/><text x="710" y="1054" font-family="${BV}" font-weight="700" font-size="28" fill="#475569">Pattern</text><text x="1030" y="1054" text-anchor="end" font-family="${BV}" font-weight="800" font-size="28" fill="#1E2A4A">Grid</text></g><g id="bqP1_r2b" style="display:none"><rect x="696" y="1022" width="348" height="46" rx="9" fill="#FFF6EC" stroke="#E86A17" stroke-width="3.5" stroke-dasharray="9 5"/><text x="710" y="1054" font-family="${BV}" font-weight="700" font-size="28" fill="#1E2A4A">Pattern</text><text x="1030" y="1054" text-anchor="end" font-family="${BV}" font-weight="800" font-size="28" fill="#E86A17">Gyroid</text></g><text x="870" y="1112" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#00AE42">Bambu Studio · Strength</text>`) +
+    g('bqRipple', `<circle cx="972" cy="988" r="24" fill="none" stroke="#00AE42" stroke-width="5"/>`) +
+    g('bqCursor', `<path d="M0 0 L0 36 L10 28 L18 44 L25 40 L17 24 L29 24 Z" fill="#1E2A4A" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"/>`) +
+    `</g>`);
+
+
   return s;
 }
 
@@ -250,7 +273,17 @@ VideoScene.define({
   duration: 25, fps: 30, width: 1080, height: 1920,
   setup() {
     document.getElementById('holes').innerHTML = Array.from({ length: 14 }, (_, i) => `<circle cx="20" cy="${90 + i * 135}" r="11" fill="#E4DCCB"/>`).join('');
-    document.getElementById('sv').innerHTML = build();
+    const SAFE_PRESETS = {
+      tiktok: { tx: 119, ty: 136, sc: 0.78 },
+      reels: { tx: 130, ty: 176, sc: 0.76 },
+      shorts: { tx: 140, ty: 196, sc: 0.74 },
+      universal: { tx: 135, ty: 178, sc: 0.75 },
+      full: { tx: 0, ty: 0, sc: 1 },
+    };
+    const rootEl = document.getElementById('root');
+    const spName = new URLSearchParams(location.search).get('safe') || rootEl?.dataset?.safeZone || 'tiktok';
+    const sp = SAFE_PRESETS[spName] || SAFE_PRESETS.tiktok;
+    document.getElementById('sv').innerHTML = `<g id="safeStage" transform="translate(${sp.tx} ${sp.ty}) scale(${sp.sc})">${build()}</g>`;
     const gc = document.getElementById('grain').getContext('2d'), r = rng(27), im = gc.createImageData(540, 960);
     for (let i = 0; i < im.data.length; i += 4) { const v = r(); const c = v < .5 ? 60 : 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = c; im.data[i + 3] = Math.floor(Math.abs(v - .5) * 2 * 26); }
     gc.putImageData(im, 0, 0);
@@ -258,6 +291,7 @@ VideoScene.define({
       el[id] = document.getElementById(id);
     el.tk1 = el.cd1.querySelector('.tk'); el.tk2 = el.cd2.querySelector('.tk');
     el.tkL = el.tk1.getTotalLength();
+    for (const rid of ["realShot","rShot0","rShot1","rShot2","bsQuick","bqCursor","bqRipple","bqP0","bqP0_r1a","bqP0_r1b","bqP1","bqP1_r2a","bqP1_r2b"]) { const rn = document.getElementById(rid); if (rn) el[rid] = rn; }
   },
   render(t) {
     const T = (e, x, y, sc = 1, rot = 0, cx = 540, cy = 960) =>
@@ -270,7 +304,9 @@ VideoScene.define({
     });
 
     const kc = clamp(t / 0.4, 0, 1), pc = ob(kc);
-    T(el.char, lerp(-140, 0, pc), lerp(360, 0, pc), lerp(0.55, 1, pc) + Math.sin(t * 2.2) * 0.007, 0, 540, 1500);
+    const kCharOut = oc(prog(t, 19.9, 0.4));
+    const charSc = lerp(0.62, 0.94, kCharOut), charDy = lerp(195, 0, kCharOut);
+    T(el.char, lerp(-140, 0, pc), lerp(360, charDy, pc), lerp(0.42, charSc, pc) + Math.sin(t * 2.2) * 0.006, 0, 540, 1500);
     const happy = t >= 7.0;
     // BASA Mascot: 5 biểu cảm + animation đuôi/vây/nảy + cầm bảng BASA 3D lúc kết (20..25s)
     const mState = t >= 20 ? 4 : (happy ? 3 : (t < 2.9 ? 0 : (t < 6.8 ? 1 : 2)));
@@ -311,9 +347,9 @@ VideoScene.define({
     prop(el.pGrid, 12.2, 15.6);
     prop(el.pGyroid, 15.6, 19.95);
 
-    [0,1,2].forEach(i => { const k = prog(t, 1.5 + i * 0.12, 0.15); show(el['bd' + i], k > 0); T(el['bd' + i], 0, 0, ob(k), 0, [650,688,726][i], [1095,1066,1036][i]); });
+    [0,1,2].forEach(i => { const k = prog(t, 1.5 + i * 0.12, 0.15); show(el['bd' + i], k > 0); T(el['bd' + i], -35, 250, ob(k) * 0.85, 0, [650,688,726][i], [1095,1066,1036][i]); });
     const kb = prog(t, 1.8, 0.35); show(el.bubble, kb > 0);
-    T(el.bubble, 0, 0, ob(kb) * (1 + 0.018 * Math.sin(t * 2.3)), 0, 850, 975);
+    T(el.bubble, -45, 155, ob(kb) * 1.46 * (1 + 0.018 * Math.sin(t * 2.3)), 0, 850, 975);
     const stB = t < 6.8 ? 0 : (t < 12.2 ? 1 : 2);
     show(el.bCost, stB === 0); show(el.bWall, stB === 1); show(el.bWave, stB === 2);
 
@@ -382,6 +418,71 @@ VideoScene.define({
       if (ko > 0) { T(el.strip, lerp(0, 1100, ko), 0, 1, -1.5, 540, 774); el.pin.style.opacity = 1 - ko; }
       const kw2 = oc(prog(t, 20.15, 0.35)); show(el.wish, kw2 > 0);
       T(el.wish, lerp(-1100, 0, kw2), 0, 1 + 0.03 * Math.max(0, Math.sin((t - 20.5) * 4)) * (t > 20.5 ? Math.exp(-(t - 20.5)) : 0), 1.5, 540, 774);
+    }
+
+    // Ảnh thật + Thẻ Bambu Studio / Thao tác nhanh đổi theo từng bước
+    if (el.realShot) {
+      for (const hid of ["pInfill","pWall","pGrid","pGyroid"]) { if (el[hid]) show(el[hid], false); }
+      const _eb = ((x)=>{const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);}), _eo = ((x)=>1-Math.pow(1-x,3));
+      const kInR = prog(t, 0.8, 0.35), psR = _eb(kInR);
+      const kOutR = _eo(prog(t, 19.9, 0.35)), visR = 1 - kOutR;
+      let lIdx = 0; if (t >= 0) lIdx = 0; if (t >= 6.8) lIdx = 1; if (t >= 12.2) lIdx = 2;
+      const rBump = 1 + (Math.exp(-Math.pow((t - 6.8) * 4.5, 2)) * 0.08 + Math.exp(-Math.pow((t - 12.2) * 4.5, 2)) * 0.08);
+      show(el.realShot, kInR > 0 && visR > 0.01);
+      if (kInR > 0 && visR > 0.01) {
+        T(el.realShot, lerp(-140, 74, psR) - lerp(0, 160, kOutR), 72, psR * 1.48 * rBump * (1 - 0.1 * kOutR), Math.sin(t * 1.4) * 1.1, 204, 1064);
+        el.realShot.style.opacity = visR.toFixed(3);
+        if (el.rShot0) show(el.rShot0, lIdx === 0); if (el.rShot1) show(el.rShot1, lIdx === 1); if (el.rShot2) show(el.rShot2, lIdx === 2);
+      }
+    }
+    if (el.bsQuick) {
+      const _eb = ((x)=>{const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);}), _eo = ((x)=>1-Math.pow(1-x,3));
+      const qStart = 6.8;
+      const kInQ = prog(t, qStart, 0.35), pq = _eb(kInQ);
+      const kOutQ = _eo(prog(t, 19.9, 0.35)), visQ = 1 - kOutQ;
+      const showQ = t >= qStart && visQ > 0.01;
+      if (el.bubble && t >= qStart) {
+        const bFade = 1 - prog(t, qStart, 0.22);
+        el.bubble.style.opacity = bFade.toFixed(3);
+        if (bFade <= 0.01) show(el.bubble, false);
+        ['bd0','bd1','bd2'].forEach(bid => { if (el[bid]) show(el[bid], bFade > 0.05); });
+      }
+      show(el.bsQuick, showQ);
+      if (showQ) {
+        let qIdx = 0; if (t >= 6.8) qIdx = 0; if (t >= 12.2) qIdx = 1;
+        const qBump = 1 + (Math.exp(-Math.pow((t - 6.8) * 4.5, 2)) * 0.06 + Math.exp(-Math.pow((t - 12.2) * 4.5, 2)) * 0.06);
+        T(el.bsQuick, lerp(140, -70, pq) + lerp(0, 160, kOutQ), 70, pq * 1.31 * qBump * (1 - 0.1 * kOutQ), Math.sin(t * 1.3 + 1) * 1.0, 870, 1066);
+        el.bsQuick.style.opacity = visQ.toFixed(3);
+        if (el.bqP0) show(el.bqP0, qIdx === 0); if (el.bqP0_r1a && el.bqP0_r1b) { const _c = t >= 7.6; show(el.bqP0_r1a, !_c); show(el.bqP0_r1b, _c); }
+    if (el.bqP1) show(el.bqP1, qIdx === 1); if (el.bqP1_r2a && el.bqP1_r2b) { const _c = t >= 13; show(el.bqP1_r2a, !_c); show(el.bqP1_r2b, _c); }
+        const qClicks = [{ tClick: 7.6, y: 990 }, { tClick: 13, y: 1046 }];
+        let curOn = false, ripOn = false, curX = 1020, curY = 1060, ripK = 0, ripY = 990;
+        for (const ev of qClicks) {
+          if (t >= ev.tClick - 0.6 && t < ev.tClick + 0.7) {
+            curOn = true;
+            const km = _eo(prog(t, ev.tClick - 0.6, 0.55));
+            const press = Math.exp(-Math.pow((t - ev.tClick) * 14, 2));
+            curX = lerp(1025, 956, km);
+            curY = lerp(ev.y + 52, ev.y, km) + press * 5;
+            if (t >= ev.tClick && t < ev.tClick + 0.55) {
+              ripOn = true;
+              ripK = prog(t, ev.tClick, 0.55);
+              ripY = ev.y;
+            }
+          }
+        }
+        if (el.bqCursor) {
+          show(el.bqCursor, curOn);
+          if (curOn) T(el.bqCursor, curX, curY, 1, 0);
+        }
+        if (el.bqRipple) {
+          show(el.bqRipple, ripOn);
+          if (ripOn) {
+            T(el.bqRipple, 0, ripY - 990, 0.4 + ripK * 1.3, 0, 962, 990);
+            el.bqRipple.style.opacity = (1 - ripK).toFixed(3);
+          }
+        }
+      }
     }
   },
 });

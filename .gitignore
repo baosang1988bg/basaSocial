@@ -20,3 +20,7 @@ trend-radar/data/*.json
 .env
 .env.*
 !.env.example
+# Video that tu quay: chi luu cau hinh reel.json trong git, bo qua clip tho & build tam
+**/.build/
+templates/basa3d-real-reel/demo/
+projects/basa3d-real/*/raw/

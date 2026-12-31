@@ -24,7 +24,7 @@ description: Sản xuất trọn 1 video ngắn dọc 9:16 cho bất kỳ kênh 
    - `scene/audio.json`:
      - Kênh có thoại (`vi`): dùng giọng VieNeu trong `channels/registry.json` (`Thiện Minh`, `Minh Đức`...), viết sẵn trường `say` cho chữ viết tắt/con số, đảm bảo tốc độ nói ≤ 4,2 từ/giây để không chồng câu.
      - Kênh tiếng Anh (`en`): dùng giọng Kokoro-82M (`am_michael`, `bm_george`, `af_heart`), tốc độ nói ≤ 3,2 từ tiếng Anh/giây.
-     - Kênh không thoại (`tin-nhan-dem`): chỉ viết `music` + `sfx`, giữ `job.json` → `audio.voice: "none"`.
+     - Kênh không thoại (`tin-nhan-dem`, `tech-de-hieu`): chỉ viết `music` + `sfx`, giữ `job.json` → `audio.voice: "none"`. Riêng `tech-de-hieu` ưu tiên làm đúng quy chuẩn trong skill `tech-faceless-video` (cảnh mẫu `clips/261210090122-009-282a/scene/index.html`).
    - Với kênh có thoại, sau khi viết xong `scene/audio.json`, đổi `job.json` → `audio.voice: "auto"`.
 5. **Kiểm chứng bắt buộc trên máy:**
    - `node engine/fontcheck.mjs jobs/<jobId>/scene` → phải đạt **FONT OK (0 cảnh báo)**.

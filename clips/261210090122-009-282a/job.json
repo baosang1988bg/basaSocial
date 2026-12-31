@@ -1,0 +1,41 @@
+{
+  "id": "261210090122-009-282a",
+  "templateId": "009",
+  "templateTitle": "Bảng terminal xanh lãi kép",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "What is an API? Explained in 20 seconds (Coffee Shop Analogy — Zero Jargon)\nHook: You use APIs 100 times a day. Think of a coffee shop.\nStep 1 (REQUEST): You (The App) tap \"Order Iced Latte\". You don't walk into the kitchen.\nStep 2 (API = WAITER): The Waiter (API) takes your order to the kitchen.\nStep 3 (SERVER = KITCHEN): The Kitchen (Server) makes your drink behind the scenes.\nStep 4 (RESPONSE): The Waiter brings it back: 200 OK — Iced Latte ready!\nFinale: An API is just the messenger between your app and the server. Save & Follow!",
+  "durationS": 22,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "chill",
+    "voice": "none",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "done",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-10T09:01:22.364Z",
+  "updatedAt": "2026-12-10T10:24:19.975Z",
+  "engine": "manual",
+  "output": {
+    "mp4": "out.mp4",
+    "preview": "preview.jpg",
+    "width": 1080,
+    "height": 1920,
+    "fps": "30/1",
+    "duration": 22,
+    "exported": "/Users/sangpls/Documents/AI00/BaSaSocial/videos/2026-12-10-009-what-is-an-api-explained-in-20-seconds-c.mp4"
+  }
+}

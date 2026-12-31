@@ -1,0 +1,55 @@
+{
+  "id": "261210101938-011-09d3",
+  "templateId": "011",
+  "templateTitle": "Giấy cắt dán giải thích",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "BASA3D-04-v2: Lớp đầu không bám bàn in PEI - Lau cồn càng lau càng trơn!",
+  "durationS": 48,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "none",
+    "voice": "Hải Đăng",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "done",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-10T10:19:38.207Z",
+  "updatedAt": "2026-12-10T12:58:25.950Z",
+  "engine": "manual",
+  "output": {
+    "mp4": "out.mp4",
+    "preview": "preview.jpg",
+    "width": 1080,
+    "height": 1920,
+    "fps": "30/1",
+    "duration": 48,
+    "exported": "/Users/sangpls/Documents/AI00/BaSaSocial/videos/2026-12-10-011-basa3d-04-v2-lop-dau-khong-bam-ban-in-pe.mp4"
+  },
+  "audioStatus": "done",
+  "audioError": null,
+  "audioVersions": [
+    {
+      "n": 1,
+      "audio": {
+        "music": "none",
+        "voice": "auto",
+        "sfx": true
+      },
+      "createdAt": "2026-12-10T10:35:43.380Z"
+    }
+  ],
+  "audioAt": "2026-12-10T11:54:01.168Z"
+}

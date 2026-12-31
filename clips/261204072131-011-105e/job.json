@@ -23,11 +23,20 @@
     "why": "mẫu 2D"
   },
   "guidanceLang": "auto",
-  "status": "waiting_agent",
+  "status": "done",
   "runAt": null,
   "source": "cli",
   "createdAt": "2026-12-04T07:21:31.428Z",
-  "updatedAt": "2026-12-08T16:02:19.777Z",
+  "updatedAt": "2026-12-09T04:31:24.715Z",
   "engine": "manual",
-  "publishStatus": "unpublished"
+  "publishStatus": "unpublished",
+  "output": {
+    "mp4": "out.mp4",
+    "preview": "preview.jpg",
+    "width": 1080,
+    "height": 1920,
+    "fps": "30/1",
+    "duration": 25,
+    "exported": "/Users/sangpls/Documents/AI00/BaSaSocial/videos/2026-12-09-011-go-support-sach-dep-khong-ro-mat-day-be.mp4"
+  }
 }

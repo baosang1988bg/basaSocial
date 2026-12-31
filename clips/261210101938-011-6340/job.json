@@ -1,0 +1,41 @@
+{
+  "id": "261210101938-011-6340",
+  "templateId": "011",
+  "templateTitle": "Giấy cắt dán giải thích",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "BASA3D-13-v2: Lỗ vít in 3D lắp bị chật - Đừng mài tay, chỉnh XY Hole!",
+  "durationS": 48,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "none",
+    "voice": "auto",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "done",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-10T10:19:38.752Z",
+  "updatedAt": "2026-12-10T13:02:10.443Z",
+  "engine": "manual",
+  "output": {
+    "mp4": "out.mp4",
+    "preview": "preview.jpg",
+    "width": 1080,
+    "height": 1920,
+    "fps": "30/1",
+    "duration": 48,
+    "exported": "/Users/sangpls/Documents/AI00/BaSaSocial/videos/2026-12-10-011-basa3d-13-v2-lo-vit-in-3d-lap-bi-chat-du.mp4"
+  }
+}

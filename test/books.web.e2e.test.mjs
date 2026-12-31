@@ -355,6 +355,27 @@ test('7. E2E Nâng cấp: Timeline Dock, Sửa trực tiếp 9:16, Workspace Kê
   }));
   assert.deepEqual(basaUiState, { filterHidden: true, pillCount: 5, hasStatusSelect: true });
 
+  // Kiểm tra thao tác tick nhanh Đã đăng + chọn nền tảng TikTok + lưu ghi chú trên Web UI
+  await browser.click('#clipPlatformChips [data-platform="tiktok"]');
+  await browser.waitFor(
+    () =>
+      document.querySelector('#clipPublishStatus')?.value === 'published' &&
+      document.querySelector('#clipPlatformChips [data-platform="tiktok"]')?.classList.contains('active'),
+    { label: 'Tick TikTok tự động đánh dấu Đã đăng và bật chip active' },
+  );
+  await browser.fill('#clipPublishedNote', 'Đã đăng TikTok tối T5');
+  await browser.click('#btnClipSavePubNote');
+  await browser.waitFor(
+    () => document.querySelector('#chPublishStats')?.textContent.includes('1 /'),
+    { label: 'Thanh tiến độ cập nhật số video đã đăng' },
+  );
+  // Bỏ đánh dấu lại để không ảnh hưởng bước sau
+  await browser.click('#btnClipQuickPublish');
+  await browser.waitFor(
+    () => document.querySelector('#clipPublishStatus')?.value === 'unpublished',
+    { label: 'Bấm nút bỏ đánh dấu trả về Chưa đăng' },
+  );
+
   // Chuyển sang Workspace Kênh khác -> tách riêng khỏi BASA3D
   await browser.click('#workspaceSwitcher [data-ws="channels"]');
   await browser.waitFor(() => !document.querySelector('#chFilterSelect').classList.contains('hidden'), {

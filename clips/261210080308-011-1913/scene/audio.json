@@ -1,0 +1,231 @@
+{
+  "sfx": [
+    {
+      "t": 0.08,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 0.9,
+      "name": "punch",
+      "gain": -5
+    },
+    {
+      "t": 1.15,
+      "name": "thud",
+      "gain": -6
+    },
+    {
+      "t": 3.5,
+      "name": "swipe",
+      "gain": -10
+    },
+    {
+      "t": 4.2,
+      "name": "click",
+      "gain": -8
+    },
+    {
+      "t": 5.1,
+      "name": "error",
+      "gain": -10
+    },
+    {
+      "t": 6.3,
+      "name": "thud",
+      "gain": -8
+    },
+    {
+      "t": 6.65,
+      "name": "thud",
+      "gain": -7
+    },
+    {
+      "t": 7,
+      "name": "thud",
+      "gain": -6
+    },
+    {
+      "t": 9.4,
+      "name": "whoosh",
+      "gain": -7
+    },
+    {
+      "t": 11.2,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 13.6,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 17.5,
+      "name": "paper",
+      "gain": -8
+    },
+    {
+      "t": 18.4,
+      "name": "ding",
+      "gain": -12
+    },
+    {
+      "t": 21.9,
+      "name": "swipe",
+      "gain": -9
+    },
+    {
+      "t": 23.2,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 25.8,
+      "name": "tick",
+      "gain": -9
+    },
+    {
+      "t": 26.2,
+      "name": "tick",
+      "gain": -9
+    },
+    {
+      "t": 26.6,
+      "name": "success",
+      "gain": -11
+    },
+    {
+      "t": 30,
+      "name": "pop",
+      "gain": -7
+    },
+    {
+      "t": 31.2,
+      "name": "thud",
+      "gain": -8
+    },
+    {
+      "t": 32.5,
+      "name": "zap",
+      "gain": -12
+    },
+    {
+      "t": 34,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 35.2,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 35.6,
+      "name": "sparkle",
+      "gain": -10
+    },
+    {
+      "t": 38.2,
+      "name": "swoosh",
+      "gain": -8
+    },
+    {
+      "t": 38.45,
+      "name": "pop",
+      "gain": -8
+    },
+    {
+      "t": 40.5,
+      "name": "pop",
+      "gain": -8
+    },
+    {
+      "t": 42.6,
+      "name": "stamp",
+      "gain": -5
+    },
+    {
+      "t": 44.7,
+      "name": "swoosh",
+      "gain": -8
+    },
+    {
+      "t": 45.2,
+      "name": "success",
+      "gain": -9
+    }
+  ],
+  "voice": {
+    "speaker": "Hải Đăng",
+    "lines": [
+      {
+        "t": 0.25,
+        "text": "Đồ in 3D cứ gãy ngang — tăng infill hay tăng lớp vỏ?",
+        "say": "Đồ in ba đê cứ gãy ngang, tăng in phiu hay tăng lớp vỏ?"
+      },
+      {
+        "t": 3.5,
+        "text": "Thấy gãy là bạn kéo infill lên 100 phần trăm ngay đúng không?",
+        "say": "Thấy gãy là bạn kéo in phiu lên một trăm phần trăm ngay đúng không?"
+      },
+      {
+        "t": 6.85,
+        "text": "In đặc ruột tốn gần gấp 3 lần nhựa mà vẫn dễ gãy!",
+        "say": "In đặc ruột tốn gần gấp ba lần nhựa mà vẫn dễ gãy!"
+      },
+      {
+        "t": 9.6,
+        "text": "Bí mật cơ học nè: khi vật bị bẻ cong, lớp vỏ ngoài gánh gần hết lực.",
+        "say": "Bí mật cơ học nè: khi vật bị bẻ cong, lớp vỏ ngoài gánh gần hết lực."
+      },
+      {
+        "t": 13.6,
+        "text": "Mép trên bị nén, mép dưới bị kéo — còn lõi giữa hầu như chẳng gánh mấy.",
+        "say": "Mép trên bị nén, mép dưới bị kéo, còn lõi giữa hầu như chẳng gánh mấy."
+      },
+      {
+        "t": 17.7,
+        "text": "Đó là lý do khung xe đạp làm bằng ống rỗng chứ không ai đúc thanh sắt đặc cả.",
+        "say": "Đó là lý do khung xe đạp làm bằng ống rỗng chứ không ai đúc thanh sắt đặc cả."
+      },
+      {
+        "t": 22.1,
+        "text": "Vào Bambu Studio, tăng lớp vỏ Wall loops từ 2 lên 4 lớp.",
+        "say": "Vào Bam bu Xì tu đi ô, tăng lớp vỏ từ hai lên bốn lớp."
+      },
+      {
+        "t": 25.6,
+        "text": "Chiếc móc lúc nãy chịu uốn khỏe hơn hẳn mà chỉ tốn thêm vài phút in.",
+        "say": "Chiếc móc lúc nãy chịu uốn khỏe hơn hẳn mà chỉ tốn thêm vài phút in."
+      },
+      {
+        "t": 30.15,
+        "text": "Nhưng khoan! Nếu đồ cần kẹp chặt hay bắt vít trực tiếp, lõi bên trong mới gánh lực.",
+        "say": "Nhưng khoan! Nếu đồ cần kẹp chặt hay bắt vít trực tiếp, lõi bên trong mới gánh lực."
+      },
+      {
+        "t": 34.15,
+        "text": "Lúc đó hãy tăng infill và chọn kiểu Gyroid để bền đều, không va đầu phun.",
+        "say": "Lúc đó hãy tăng in phiu và chọn kiểu giai roi để bền đều, không va đầu phun."
+      },
+      {
+        "t": 38.3,
+        "text": "Chốt lại: chịu uốn tăng 3 đến 4 lớp vỏ; kẹp hay bắt vít tăng infill Gyroid.",
+        "say": "Chốt lại: chịu uốn tăng ba đến bốn lớp vỏ; kẹp hay bắt vít tăng in phiu giai roi."
+      },
+      {
+        "t": 42.6,
+        "text": "In đặc 100 phần trăm — hiếm khi cần!",
+        "say": "In đặc một trăm phần trăm, hiếm khi cần!"
+      },
+      {
+        "t": 44.95,
+        "text": "Lưu lại cho mẻ in tới và theo dõi BASA3D nhé!",
+        "say": "Lưu lại cho mẻ in tới và theo dõi Ba Sa Ba Đê nhé!"
+      }
+    ],
+    "engine": "vieneu"
+  },
+  "music": null
+}

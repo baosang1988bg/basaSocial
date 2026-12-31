@@ -1,0 +1,201 @@
+{
+  "sfx": [
+    {
+      "t": 0.08,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 0.9,
+      "name": "punch",
+      "gain": -5
+    },
+    {
+      "t": 1.15,
+      "name": "error",
+      "gain": -8
+    },
+    {
+      "t": 3.45,
+      "name": "swipe",
+      "gain": -10
+    },
+    {
+      "t": 4.5,
+      "name": "hiss",
+      "gain": -11
+    },
+    {
+      "t": 6.2,
+      "name": "thud",
+      "gain": -7
+    },
+    {
+      "t": 9.4,
+      "name": "whoosh",
+      "gain": -7
+    },
+    {
+      "t": 11.4,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 13.8,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 17.5,
+      "name": "paper",
+      "gain": -8
+    },
+    {
+      "t": 18.4,
+      "name": "ding",
+      "gain": -12
+    },
+    {
+      "t": 21.9,
+      "name": "swipe",
+      "gain": -9
+    },
+    {
+      "t": 23.2,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 26.2,
+      "name": "success",
+      "gain": -11
+    },
+    {
+      "t": 30,
+      "name": "pop",
+      "gain": -7
+    },
+    {
+      "t": 31.4,
+      "name": "error",
+      "gain": -9
+    },
+    {
+      "t": 34,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 35.2,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 35.6,
+      "name": "sparkle",
+      "gain": -10
+    },
+    {
+      "t": 38.2,
+      "name": "swoosh",
+      "gain": -8
+    },
+    {
+      "t": 38.45,
+      "name": "pop",
+      "gain": -8
+    },
+    {
+      "t": 40.5,
+      "name": "pop",
+      "gain": -8
+    },
+    {
+      "t": 42.6,
+      "name": "stamp",
+      "gain": -5
+    },
+    {
+      "t": 44.7,
+      "name": "swoosh",
+      "gain": -8
+    },
+    {
+      "t": 45.2,
+      "name": "success",
+      "gain": -9
+    }
+  ],
+  "voice": {
+    "speaker": "Hải Đăng",
+    "lines": [
+      {
+        "t": 0.25,
+        "text": "In lớp đầu cứ bung mì tôm khỏi bàn PEI nhám?",
+        "say": "In lớp đầu cứ bung mì tôm khỏi bàn bey nhám?"
+      },
+      {
+        "t": 3.5,
+        "text": "Thấy tuột là bạn xịt cồn lau qua loa đúng không?",
+        "say": "Thấy tuột là bạn xịt cồn lau qua loa đúng không?"
+      },
+      {
+        "t": 6.7,
+        "text": "Cồn không sạch dầu tay, chỉ dàn mỏng ra khắp bàn thôi!",
+        "say": "Cồn không sạch dầu tay, chỉ dàn mỏng ra khắp bàn thôi!"
+      },
+      {
+        "t": 9.6,
+        "text": "Soi sát rãnh nhám PEI nè: dầu vân tay chui sâu xuống đáy rãnh.",
+        "say": "Soi sát rãnh nhám bey nè: dầu vân tay chui sâu xuống đáy rãnh."
+      },
+      {
+        "t": 13.6,
+        "text": "Nên sợi nhựa nóng chảy xuống gặp lớp dầu là trượt tuột ngay.",
+        "say": "Nên sợi nhựa nóng chảy xuống gặp lớp dầu là trượt tuột ngay."
+      },
+      {
+        "t": 17.7,
+        "text": "Giống chảo dính dầu mỡ vậy, lau khăn khô sao mà sạch hết trơn được.",
+        "say": "Giống chảo dính dầu mỡ vậy, lau khăn khô sao mà sạch hết trơn được."
+      },
+      {
+        "t": 22.1,
+        "text": "Hãy rửa tấm PEI bằng nước ấm với nước rửa chén thường.",
+        "say": "Hãy rửa tấm bey bằng nước ấm với nước rửa chén thường."
+      },
+      {
+        "t": 25.55,
+        "text": "Thử nước trải màng đều là sạch, rồi chọn Textured PEI để tự bù 0,04 mm.",
+        "say": "Thử nước trải màng đều là sạch, rồi chọn bey nhám để tự bù không phẩy không bốn mi li mét."
+      },
+      {
+        "t": 30.35,
+        "text": "Nhưng khoan! Tuyệt đối cấm dùng Acetone kẻo hỏng lớp phủ PEI ngay.",
+        "say": "Nhưng khoan! Tuyệt đối cấm dùng a xê tôn kẻo hỏng lớp phủ bey ngay."
+      },
+      {
+        "t": 34.2,
+        "text": "Tránh nước rửa chén có dưỡng da và chỉ cầm mép tấm in nhé.",
+        "say": "Tránh nước rửa chén có dưỡng da và chỉ cầm mép tấm in nhé."
+      },
+      {
+        "t": 38.3,
+        "text": "Chốt lại: rửa nước ấm rửa chén thường, chọn Textured PEI tự bù 0,04 mm.",
+        "say": "Chốt lại: rửa nước ấm rửa chén thường, chọn bey nhám tự bù không phẩy không bốn mi li mét."
+      },
+      {
+        "t": 42.6,
+        "text": "Và tuyệt đối cấm Acetone nhé!",
+        "say": "Và tuyệt đối cấm a xê tôn nhé!"
+      },
+      {
+        "t": 44.95,
+        "text": "Lưu lại cho mẻ in tới và theo dõi BASA3D nhé!",
+        "say": "Lưu lại cho mẻ in tới và theo dõi Ba Sa Ba Đê nhé!"
+      }
+    ],
+    "engine": "vieneu"
+  },
+  "music": null
+}

@@ -92,7 +92,7 @@
       {
         "t": 0.3,
         "text": "Chọn PLA, PETG hay TPU?",
-        "say": "Chọn pê lờ a, pê e tê gê hay tê pê u?"
+        "say": "Chọn pê lờ a, pét gi hay tê pê u?"
       },
       {
         "t": 3.2,
@@ -102,7 +102,7 @@
       {
         "t": 7.3,
         "text": "PETG dai, chịu 68 đến 71 độ, hợp đồ dùng.",
-        "say": "Pê e tê gê dai, chịu sáu tám đến bảy mốt độ, hợp đồ dùng."
+        "say": "Pét gi dai, chịu sáu tám đến bảy mốt độ, hợp đồ dùng."
       },
       {
         "t": 11.5,

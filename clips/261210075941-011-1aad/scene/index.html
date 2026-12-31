@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<style>
+  html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#092368; }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden; background:#092368; }
+  #sv { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+  #grain { position:absolute; left:0; top:0; width:1080px; height:1920px; opacity:.16; pointer-events:none; mix-blend-mode:overlay; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="25" data-fps="30" data-width="1080" data-height="1920" data-safe-zone="tiktok">
+  <svg id="sv" viewBox="0 0 1080 1920"></svg>
+  <canvas id="grain" width="540" height="960"></canvas>
+</div>
+<script>
+(function(){
+const { prog, ease, lerp, clamp, rng } = VideoScene;
+const ob = ease.outBack, oc = ease.outCubic, io = ease.inOutCubic || (x => x < 0.5 ? 4*x*x*x : 1 - Math.pow(-2*x+2,3)/2);
+const BV = "'Be Vietnam Pro', sans-serif";
+const MONO = "'JetBrains Mono', 'Be Vietnam Pro', monospace";
+
+const C = {
+  bpDeep: '#081F5C',
+  bpMid: '#123DA8',
+  bpLightBg: '#EDF5FF',
+  bpLightEdge: '#D7E8FF',
+  navy: '#0D2252',
+  gold: '#FACC15',
+  amber: '#F59E0B',
+  coral: '#FF5A5F',
+  cyan: '#38BDF8',
+  bambu: '#00AE42',
+  orange: '#E86A17',
+  basaBlue: '#1374F6',
+  basaSky: '#38B6FF',
+  white: '#FFFFFF'
+};
+
+let el = {};
+const g = (id, inner, extra = '') => `<g id="${id}" ${extra}>${inner}</g>`;
+
+function gridSvg(w, h, step, majorEvery, minorStroke, majorStroke, crossStroke) {
+  let out = '';
+  for (let x = 0; x <= w; x += step) {
+    const maj = (x % (step * majorEvery)) === 0;
+    out += `<line x1="${x}" y1="0" x2="${x}" y2="${h}" stroke="${maj ? majorStroke : minorStroke}" stroke-width="${maj ? 1.8 : 1}"/>`;
+  }
+  for (let y = 0; y <= h; y += step) {
+    const maj = (y % (step * majorEvery)) === 0;
+    out += `<line x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="${maj ? majorStroke : minorStroke}" stroke-width="${maj ? 1.8 : 1}"/>`;
+  }
+  for (let x = step * majorEvery; x < w; x += step * majorEvery) {
+    for (let y = step * majorEvery; y < h; y += step * majorEvery) {
+      out += `<path d="M${x-9} ${y} H${x+9} M${x} ${y-9} V${y+9}" stroke="${crossStroke}" stroke-width="2" stroke-linecap="round"/>`;
+    }
+  }
+  return out;
+}
+
+function brackets(x, y, w, h, len, color, sw = 3.5) {
+  return `<path d="M${x} ${y+len} V${y} H${x+len} M${x+w-len} ${y} H${x+w} V${y+len} M${x} ${y+h-len} V${y+h} H${x+len} M${x+w-len} ${y+h} H${x+w} V${y+h-len}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round"/>`;
+}
+
+function polygonPoints(cx, cy, r, sides, rotDeg = -90) {
+  const pts = [];
+  for (let i = 0; i < sides; i++) {
+    const a = (rotDeg + i * 360 / sides) * Math.PI / 180;
+    pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+  }
+  return pts;
+}
+
+function buildDefs() {
+  return `<defs>
+    <radialGradient id="gradDark" cx="50%" cy="44%" r="65%">
+      <stop offset="0%" stop-color="#1749C4"/>
+      <stop offset="55%" stop-color="#0E308A"/>
+      <stop offset="100%" stop-color="#071B52"/>
+    </radialGradient>
+    <radialGradient id="gradLight" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#F8FBFF"/>
+      <stop offset="65%" stop-color="#EBF4FF"/>
+      <stop offset="100%" stop-color="#D6E8FF"/>
+    </radialGradient>
+    <linearGradient id="boltMetal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="32%" stop-color="#F1F5F9"/>
+      <stop offset="68%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="brassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="50%" stop-color="#EAB308"/>
+      <stop offset="100%" stop-color="#A16207"/>
+    </linearGradient>
+    <pattern id="hatchDark" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="18" stroke="rgba(147,197,253,0.34)" stroke-width="3"/>
+    </pattern>
+    <pattern id="hatchLight" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="18" stroke="rgba(19,116,246,0.22)" stroke-width="3"/>
+    </pattern>
+    <filter id="glowGold" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#041033" flood-opacity="0.34"/>
+    </filter>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0D2252" flood-opacity="0.16"/>
+    </filter>
+    <clipPath id="clipLightBg"><rect id="rectLightBg" x="0" y="0" width="0" height="1920"/></clipPath>
+  </defs>`;
+}
+
+function buildBackground() {
+  const darkBg = g('bgDark',
+    `<rect width="1080" height="1920" fill="url(#gradDark)"/>` +
+    gridSvg(1080, 1920, 36, 5, 'rgba(147,197,253,0.10)', 'rgba(147,197,253,0.22)', 'rgba(191,219,254,0.38)') +
+    `<rect x="28" y="28" width="1024" height="1864" rx="18" fill="none" stroke="rgba(147,197,253,0.2)" stroke-width="2" stroke-dasharray="10 10"/>`
+  );
+  const lightBg = g('bgLight',
+    `<rect width="1080" height="1920" fill="url(#gradLight)"/>` +
+    gridSvg(1080, 1920, 36, 5, 'rgba(24,90,200,0.08)', 'rgba(24,90,200,0.16)', 'rgba(24,90,200,0.28)') +
+    `<rect x="28" y="28" width="1024" height="1864" rx="18" fill="none" stroke="rgba(19,116,246,0.22)" stroke-width="2" stroke-dasharray="10 10"/>`,
+    'clip-path="url(#clipLightBg)"'
+  );
+  const wipeLine = g('wipeLine',
+    `<rect x="-6" y="0" width="12" height="1920" fill="#38BDF8" opacity="0.85"/>` +
+    `<rect x="-2" y="0" width="4" height="1920" fill="#FFFFFF"/>`
+  );
+  return darkBg + lightBg + wipeLine;
+}
+
+function captionBlock(id, lines, isLight = false) {
+  let inner = '';
+  for (const ln of lines) {
+    const strokeCol = isLight ? 'none' : '#06153D';
+    const strokeW = isLight ? '0' : '12';
+    let tspans = '';
+    for (const p of ln.parts) {
+      const col = p.color || (isLight ? C.navy : C.white);
+      tspans += `<tspan fill="${col}">${p.text}</tspan>`;
+    }
+    if (ln.pill) {
+      inner += `<rect x="${ln.pill.x}" y="${ln.pill.y}" width="${ln.pill.w}" height="${ln.pill.h}" rx="18" fill="${ln.pill.bg}"/>`;
+    }
+    inner += `<text x="540" y="${ln.y}" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="${ln.size || 56}" fill="${isLight ? C.navy : C.white}" stroke="${strokeCol}" stroke-width="${strokeW}" paint-order="stroke fill" stroke-linejoin="round">${tspans}</text>`;
+  }
+  return g(id, inner);
+}
+
+function buildHeaderAndCaptions() {
+  let s = '';
+  s += g('topBadgeDark',
+    `<rect x="230" y="128" width="620" height="58" rx="29" fill="rgba(6,21,61,0.82)" stroke="rgba(147,197,253,0.5)" stroke-width="2.5"/>` +
+    `<circle cx="268" cy="157" r="9" fill="${C.gold}"/>` +
+    `<text x="556" y="168" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" letter-spacing="1.2" fill="#E0F2FE">BASA3D · MẸO IN 3D BLUEPRINT</text>`
+  );
+  s += g('topBadgeLight',
+    `<rect x="204" y="128" width="672" height="58" rx="29" fill="${C.navy}" stroke="${C.basaBlue}" stroke-width="2.5"/>` +
+    `<circle cx="240" cy="157" r="9" fill="${C.bambu}"/>` +
+    `<text x="556" y="168" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" letter-spacing="1.2" fill="#FFFFFF">BASA3D · GIẢI PHÁP BAMBU STUDIO</text>`
+  );
+
+  // Kinetic captions (all centered with generous margins inside TikTok safe zone)
+  s += captionBlock('cap1', [
+    { y: 266, size: 54, parts: [{ text: 'Vì sao ' }, { text: 'lỗ ốc in 3D', color: C.gold }] },
+    { y: 348, size: 54, pill: { x: 204, y: 292, w: 672, h: 74, bg: C.coral }, parts: [{ text: 'lúc nào cũng bị chật?', color: C.white }] }
+  ], false);
+
+  s += captionBlock('cap2', [
+    { y: 266, size: 54, parts: [{ text: 'Máy in ' }, { text: 'không hề hỏng:', color: C.cyan }] },
+    { y: 348, size: 50, parts: [{ text: '2 cái bẫy ', color: C.gold }, { text: 'làm co lỗ từ bên trong!' }] }
+  ], false);
+
+  s += captionBlock('cap3', [
+    { y: 266, size: 50, parts: [{ text: 'Thứ nhất, file ' }, { text: 'STL', color: C.gold }, { text: ' biến đường tròn' }] },
+    { y: 348, size: 50, parts: [{ text: 'thành các ' }, { text: 'cạnh đa giác', color: C.coral }, { text: ' ăn lẹm vào!' }] }
+  ], false);
+
+  s += captionBlock('cap4', [
+    { y: 266, size: 50, parts: [{ text: 'Thứ hai, đầu phun ' }, { text: '200°C', color: C.gold }, { text: ' đi vòng hẹp' }] },
+    { y: 348, size: 50, parts: [{ text: 'kéo sợi nhựa nóng ' }, { text: 'co vào tâm.', color: C.coral }] }
+  ], false);
+
+  s += captionBlock('cap5', [
+    { y: 266, size: 54, parts: [{ text: 'Đừng khoan nữa! ', color: C.coral }, { text: 'Bật ngay' }] },
+    { y: 348, size: 52, pill: { x: 184, y: 292, w: 712, h: 74, bg: C.bambu }, parts: [{ text: 'X-Y Hole: +0.20 mm', color: C.white }] }
+  ], true);
+
+  s += captionBlock('cap6', [
+    { y: 266, size: 46, parts: [{ text: 'Chỉ lỗ trong nới rộng, ', color: C.bambu }, { text: 'viền ngoài chuẩn' }] },
+    { y: 348, size: 52, parts: [{ text: 'Ốc M5 ', color: C.navy }, { text: 'vặn phát ăn ngay!', color: C.basaBlue }] }
+  ], true);
+
+  return s;
+}
+
+function buildScene1Hook() {
+  let inner = '';
+  inner += `<rect x="74" y="424" width="932" height="816" rx="26" fill="rgba(6,21,61,0.56)" stroke="rgba(147,197,253,0.45)" stroke-width="3"/>`;
+  inner += brackets(94, 444, 892, 776, 36, 'rgba(147,197,253,0.75)', 3.5);
+
+  inner += `<rect x="176" y="464" width="728" height="68" rx="34" fill="#0A1E52" stroke="${C.gold}" stroke-width="3"/>`;
+  inner += `<text x="540" y="510" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="33" fill="${C.white}"><tspan fill="${C.gold}">ỐC M5: 5.0 mm</tspan>   VS   <tspan fill="${C.coral}">LỖ IN: 4.6 mm</tspan></text>`;
+
+  // 3D printed block cross-section
+  inner += `<rect x="150" y="838" width="308" height="270" rx="8" fill="url(#hatchDark)" stroke="#93C5FD" stroke-width="4.5"/>`;
+  inner += `<rect x="622" y="838" width="308" height="270" rx="8" fill="url(#hatchDark)" stroke="#93C5FD" stroke-width="4.5"/>`;
+  inner += `<line x1="130" y1="1108" x2="950" y2="1108" stroke="rgba(147,197,253,0.6)" stroke-width="3" stroke-dasharray="12 8"/>`;
+
+  // Shrunk inner walls
+  inner += `<rect x="440" y="838" width="18" height="270" fill="${C.coral}" opacity="0.55"/>`;
+  inner += `<rect x="622" y="838" width="18" height="270" fill="${C.coral}" opacity="0.55"/>`;
+  inner += `<line x1="458" y1="838" x2="458" y2="1108" stroke="${C.coral}" stroke-width="6"/>`;
+  inner += `<line x1="622" y1="838" x2="622" y2="1108" stroke="${C.coral}" stroke-width="6"/>`;
+
+  // Ideal CAD dashed lines
+  inner += `<line x1="440" y1="790" x2="440" y2="1138" stroke="${C.cyan}" stroke-width="3" stroke-dasharray="10 8"/>`;
+  inner += `<line x1="640" y1="790" x2="640" y2="1138" stroke="${C.cyan}" stroke-width="3" stroke-dasharray="10 8"/>`;
+
+  // CAD label left (font >= 28px!)
+  inner += `<rect x="168" y="918" width="256" height="96" rx="16" fill="rgba(8,31,92,0.9)" stroke="${C.cyan}" stroke-width="2.5"/>`;
+  inner += `<text x="296" y="958" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="${C.cyan}">THIẾT KẾ CAD</text>`;
+  inner += `<text x="296" y="998" text-anchor="middle" font-family="${MONO}" font-weight="700" font-size="31" fill="${C.white}">Ø 5.0 mm</text>`;
+
+  // Actual printed label right (font >= 28px!)
+  inner += `<rect x="656" y="918" width="256" height="96" rx="16" fill="rgba(68,14,24,0.9)" stroke="${C.coral}" stroke-width="2.5"/>`;
+  inner += `<text x="784" y="958" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#FCA5A5">IN THỰC TẾ</text>`;
+  inner += `<text x="784" y="998" text-anchor="middle" font-family="${MONO}" font-weight="700" font-size="31" fill="${C.coral}">Ø 4.6 mm</text>`;
+
+  // Bottom dimension bar
+  inner += `<path d="M458 1150 H622 M474 1138 L458 1150 L474 1162 M606 1138 L622 1150 L606 1162" fill="none" stroke="${C.coral}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  inner += `<rect x="448" y="1168" width="184" height="46" rx="12" fill="${C.coral}"/>`;
+  inner += `<text x="540" y="1201" text-anchor="middle" font-family="${MONO}" font-weight="700" font-size="29" fill="${C.white}">4.6 mm!</text>`;
+
+  // Animated M5 Bolt
+  let bolt = '';
+  bolt += `<rect x="378" y="574" width="324" height="84" rx="14" fill="url(#boltMetal)" stroke="#0F172A" stroke-width="4.5"/>`;
+  bolt += `<line x1="454" y1="576" x2="454" y2="656" stroke="#64748B" stroke-width="3.5"/>`;
+  bolt += `<line x1="626" y1="576" x2="626" y2="656" stroke="#64748B" stroke-width="3.5"/>`;
+  bolt += `<rect x="430" y="592" width="220" height="48" rx="10" fill="${C.navy}" stroke="${C.gold}" stroke-width="2.5"/>`;
+  bolt += `<text x="540" y="626" text-anchor="middle" font-family="${MONO}" font-weight="700" font-size="28" fill="${C.gold}">M5 · 5.0 mm</text>`;
+  bolt += `<rect x="440" y="658" width="200" height="176" rx="6" fill="url(#boltMetal)" stroke="#0F172A" stroke-width="4.5"/>`;
+  for (let ty = 682; ty <= 812; ty += 24) {
+    bolt += `<line x1="444" y1="${ty}" x2="636" y2="${ty+8}" stroke="#475569" stroke-width="4"/>`;
+  }
+  inner += g('hookBolt', bolt);
+
+  inner += g('hookSparks',
+    `<path d="M430 822 L396 794 M424 844 L384 844 M440 806 L422 772" stroke="${C.coral}" stroke-width="7" stroke-linecap="round"/>` +
+    `<path d="M650 822 L684 794 M656 844 L696 844 M640 806 L658 772" stroke="${C.coral}" stroke-width="7" stroke-linecap="round"/>` +
+    `<circle cx="448" cy="836" r="14" fill="${C.gold}" opacity="0.9"/>` +
+    `<circle cx="632" cy="836" r="14" fill="${C.gold}" opacity="0.9"/>`
+  );
+
+  return g('s1_hook', inner);
+}
+
+function buildScene2Traps() {
+  let inner = '';
+  inner += `<rect x="74" y="424" width="932" height="816" rx="26" fill="rgba(6,21,61,0.56)" stroke="rgba(147,197,253,0.45)" stroke-width="3"/>`;
+  inner += brackets(94, 444, 892, 776, 36, 'rgba(147,197,253,0.75)', 3.5);
+
+  inner += `<rect x="242" y="464" width="596" height="60" rx="30" fill="#0A1E52" stroke="${C.cyan}" stroke-width="3"/>`;
+  inner += `<text x="540" y="505" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="31" fill="${C.white}">CẠNH NGOÀI: <tspan fill="${C.cyan}" font-family="${MONO}" font-weight="700">20.0 mm</tspan> · CHUẨN</text>`;
+
+  inner += `<rect x="320" y="610" width="440" height="440" rx="26" fill="url(#hatchDark)" stroke="${C.white}" stroke-width="5.5"/>`;
+  inner += `<path d="M320 576 H760 M320 562 V590 M760 562 V590" stroke="${C.cyan}" stroke-width="3.5"/>`;
+
+  inner += `<circle cx="540" cy="830" r="132" fill="#071B52" stroke="${C.cyan}" stroke-width="4" stroke-dasharray="12 10"/>`;
+  inner += `<circle id="s2Inner" cx="540" cy="830" r="106" fill="#05133B" stroke="${C.coral}" stroke-width="7"/>`;
+  inner += `<path d="M400 830 H680 M540 690 V970" stroke="rgba(147,197,253,0.45)" stroke-width="2" stroke-dasharray="14 8 4 8"/>`;
+
+  let arrs = '';
+  for (let i = 0; i < 8; i++) {
+    const a = i * 45 * Math.PI / 180;
+    const x1 = 540 + 184 * Math.cos(a), y1 = 830 + 184 * Math.sin(a);
+    const x2 = 540 + 124 * Math.cos(a), y2 = 830 + 124 * Math.sin(a);
+    const ax1 = x2 + 18 * Math.cos(a - 0.45), ay1 = y2 + 18 * Math.sin(a - 0.45);
+    const ax2 = x2 + 18 * Math.cos(a + 0.45), ay2 = y2 + 18 * Math.sin(a + 0.45);
+    arrs += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${C.coral}" stroke-width="6" stroke-linecap="round"/>`;
+    arrs += `<path d="M${ax1.toFixed(1)} ${ay1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${ax2.toFixed(1)} ${ay2.toFixed(1)}" fill="none" stroke="${C.coral}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  inner += g('s2Arrows', arrs);
+
+  inner += g('s2Tag1',
+    `<rect x="102" y="1090" width="416" height="114" rx="20" fill="#0A1E52" stroke="${C.gold}" stroke-width="4" filter="url(#softShadow)"/>` +
+    `<text x="310" y="1140" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="31" fill="${C.gold}">BẪY #1 · LƯỚI STL</text>` +
+    `<text x="310" y="1184" text-anchor="middle" font-family="${BV}" font-weight="700" font-size="28" fill="#E0F2FE">Cạnh thẳng đa giác</text>`
+  );
+  inner += g('s2Tag2',
+    `<rect x="562" y="1090" width="416" height="114" rx="20" fill="#3B0D18" stroke="${C.coral}" stroke-width="4" filter="url(#softShadow)"/>` +
+    `<text x="770" y="1140" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="31" fill="#FDA4AF">BẪY #2 · NHỰA 200°C</text>` +
+    `<text x="770" y="1184" text-anchor="middle" font-family="${BV}" font-weight="700" font-size="28" fill="#FFE4E6">Đầu phun kéo co lỗ</text>`
+  );
+
+  return g('s2_traps', inner);
+}
+
+function buildScene3Trap1() {
+  const cx = 540, cy = 880, R = 212;
+  const polyPts = polygonPoints(cx, cy, R, 12, -90);
+  const polyPath = 'M' + polyPts.map(p => p.map(v => v.toFixed(1)).join(',')).join('L') + 'Z';
+
+  let inner = '';
+  inner += `<rect x="74" y="424" width="932" height="816" rx="26" fill="rgba(6,21,61,0.58)" stroke="rgba(147,197,253,0.45)" stroke-width="3"/>`;
+  inner += brackets(94, 444, 892, 776, 36, 'rgba(147,197,253,0.75)', 3.5);
+
+  // Header badge (all >= 28px!)
+  inner += `<rect x="118" y="462" width="844" height="112" rx="20" fill="#071742" stroke="${C.gold}" stroke-width="3.5"/>`;
+  inner += `<text x="540" y="510" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="35" fill="${C.gold}">BẪY #1 · LƯỚI ĐA GIÁC STL</text>`;
+  inner += `<text x="540" y="552" text-anchor="middle" font-family="${BV}" font-weight="700" font-size="28" fill="#DBEAFE">KHÔNG CÓ TRÒN THẬT — CHỈ CÓ CẠNH THẲNG</text>`;
+
+  inner += `<rect x="240" y="610" width="600" height="534" rx="28" fill="url(#hatchDark)" stroke="${C.white}" stroke-width="5"/>`;
+  inner += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#07184A" stroke="${C.cyan}" stroke-width="5" stroke-dasharray="14 10"/>`;
+  inner += `<path id="s3ChordFill" d="M${cx} ${cy-R} A${R} ${R} 0 1 0 ${cx} ${cy+R} A${R} ${R} 0 1 0 ${cx} ${cy-R} Z ${polyPath}" fill="${C.coral}" fill-rule="evenodd" opacity="0.48"/>`;
+  inner += `<path id="s3Poly" d="${polyPath}" fill="#05133A" stroke="${C.gold}" stroke-width="7.5" stroke-linejoin="round"/>`;
+
+  let dots = '';
+  for (const p of polyPts) {
+    dots += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="8" fill="${C.white}" stroke="${C.gold}" stroke-width="4"/>`;
+  }
+  inner += g('s3Dots', dots);
+  inner += `<path d="M312 ${cy} H768 M${cx} 652 V1108" stroke="rgba(147,197,253,0.4)" stroke-width="2" stroke-dasharray="14 8 4 8"/>`;
+
+  // Center callout pill (all >= 28px!)
+  inner += g('s3Callout',
+    `<rect x="342" y="830" width="396" height="98" rx="18" fill="rgba(7,23,66,0.94)" stroke="${C.coral}" stroke-width="3.5"/>` +
+    `<text x="540" y="872" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="30" fill="${C.coral}">ĂN LẸM VÀO TRONG</text>` +
+    `<text x="540" y="912" text-anchor="middle" font-family="${BV}" font-weight="700" font-size="28" fill="#E0F2FE">Đường kính tự nhỏ đi</text>`
+  );
+
+  // Legend bottom (>= 28px!)
+  inner += `<circle cx="240" cy="1190" r="10" fill="none" stroke="${C.cyan}" stroke-width="4" stroke-dasharray="5 4"/>`;
+  inner += `<text x="266" y="1200" font-family="${BV}" font-weight="700" font-size="28" fill="${C.cyan}">Tròn CAD gốc</text>`;
+  inner += `<line x1="538" y1="1190" x2="582" y2="1190" stroke="${C.gold}" stroke-width="7" stroke-linecap="round"/>`;
+  inner += `<text x="598" y="1200" font-family="${BV}" font-weight="700" font-size="28" fill="${C.gold}">Cạnh đa giác STL</text>`;
+
+  return g('s3_trap1', inner);
+}
+
+function buildScene4Trap2() {
+  const cx = 540, cy = 882, R = 184;
+  let inner = '';
+  inner += `<rect x="74" y="424" width="932" height="816" rx="26" fill="rgba(6,21,61,0.58)" stroke="rgba(147,197,253,0.45)" stroke-width="3"/>`;
+  inner += brackets(94, 444, 892, 776, 36, 'rgba(147,197,253,0.75)', 3.5);
+
+  // Header badge (>= 28px!)
+  inner += `<rect x="114" y="462" width="852" height="112" rx="20" fill="#3B0D18" stroke="${C.coral}" stroke-width="3.5"/>`;
+  inner += `<text x="540" y="510" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="35" fill="#FDA4AF">BẪY #2 · NHỰA NÓNG 200°C KÉO CO</text>`;
+  inner += `<text x="540" y="552" text-anchor="middle" font-family="${BV}" font-weight="700" font-size="28" fill="#FFE4E6">ĐẦU PHUN ĐI VÒNG HẸP KÉO NHỰA VÀO TÂM</text>`;
+
+  inner += `<rect x="240" y="612" width="600" height="532" rx="28" fill="url(#hatchDark)" stroke="${C.white}" stroke-width="5"/>`;
+  inner += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#07184A" stroke="${C.cyan}" stroke-width="4" stroke-dasharray="12 10"/>`;
+
+  inner += `<circle id="s4Trail" cx="${cx}" cy="${cy}" r="${R-14}" fill="none" stroke="${C.gold}" stroke-width="20" stroke-linecap="round" filter="url(#glowGold)" transform="rotate(-90 ${cx} ${cy})"/>`;
+  inner += `<circle id="s4TrailCore" cx="${cx}" cy="${cy}" r="${R-14}" fill="none" stroke="#FEF9C3" stroke-width="7" stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})"/>`;
+
+  let pull = '';
+  for (let i = 0; i < 6; i++) {
+    const a = (i * 60 - 60) * Math.PI / 180;
+    const x1 = cx + (R - 28) * Math.cos(a), y1 = cy + (R - 28) * Math.sin(a);
+    const x2 = cx + 88 * Math.cos(a), y2 = cy + 88 * Math.sin(a);
+    const ax1 = x2 + 18 * Math.cos(a - 0.45), ay1 = y2 + 18 * Math.sin(a - 0.45);
+    const ax2 = x2 + 18 * Math.cos(a + 0.45), ay2 = y2 + 18 * Math.sin(a + 0.45);
+    pull += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${C.coral}" stroke-width="6.5" stroke-linecap="round"/>`;
+    pull += `<path d="M${ax1.toFixed(1)} ${ay1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${ax2.toFixed(1)} ${ay2.toFixed(1)}" fill="none" stroke="${C.coral}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  inner += g('s4Pull', pull);
+
+  // Center label (>= 28px!)
+  inner += `<circle cx="${cx}" cy="${cy}" r="72" fill="#3B0D18" stroke="${C.coral}" stroke-width="4"/>`;
+  inner += `<text x="${cx}" y="${cy-4}" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="28" fill="${C.white}">CO VỀ</text>`;
+  inner += `<text x="${cx}" y="${cy+30}" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="30" fill="${C.gold}">TÂM</text>`;
+
+  // Orbiting 200°C Brass Nozzle (badge >= 28px!)
+  inner += g('s4Nozzle',
+    `<circle cx="0" cy="0" r="38" fill="url(#brassGrad)" stroke="#0F172A" stroke-width="4.5" filter="url(#softShadow)"/>` +
+    `<circle cx="0" cy="0" r="14" fill="#78350F" stroke="#FEF08A" stroke-width="3"/>` +
+    `<circle cx="0" cy="0" r="6" fill="#FFFFFF"/>` +
+    `<rect x="-64" y="-88" width="128" height="44" rx="22" fill="${C.coral}" stroke="${C.white}" stroke-width="2.5"/>` +
+    `<text x="0" y="-56" text-anchor="middle" font-family="${MONO}" font-weight="700" font-size="28" fill="${C.white}">200°C</text>`
+  );
+
+  // Bottom callout (NO missing '→' glyph — use '—'!)
+  inner += `<text x="540" y="1200" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="29" fill="#FDE68A">Nhựa nóng dẻo bị kéo như dây thun — Lỗ hẹp thêm!</text>`;
+
+  return g('s4_trap2', inner);
+}
+
+function buildScene5Solution() {
+  let inner = '';
+
+  // TOP HALF: BAMBU STUDIO LIVE UI CARD
+  let ui = '';
+  ui += `<rect x="84" y="428" width="912" height="364" rx="24" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="4" filter="url(#cardShadow)"/>`;
+  ui += `<rect x="116" y="454" width="144" height="48" rx="24" fill="${C.bambu}"/>`;
+  ui += `<text x="188" y="488" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#FFFFFF">Global</text>`;
+  ui += `<text x="334" y="488" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="30" fill="${C.bambu}">Quality</text>`;
+  ui += `<rect x="276" y="502" width="116" height="6" rx="3" fill="${C.bambu}"/>`;
+  ui += `<text x="480" y="488" text-anchor="middle" font-family="${BV}" font-weight="700" font-size="28" fill="#94A3B8">Strength</text>`;
+  ui += `<rect x="698" y="454" width="268" height="48" rx="12" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="2"/>`;
+  ui += `<text x="832" y="488" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="${C.bambu}">Bambu Studio</text>`;
+  ui += `<line x1="112" y1="518" x2="968" y2="518" stroke="#E2E8F0" stroke-width="3"/>`;
+
+  ui += `<text x="122" y="558" font-family="${BV}" font-weight="800" font-size="28" letter-spacing="1" fill="#64748B">PRECISION · ĐỘ CHÍNH XÁC</text>`;
+
+  ui += g('s5HoleOff',
+    `<rect x="114" y="576" width="852" height="84" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2.5"/>` +
+    `<text x="142" y="630" font-family="${BV}" font-weight="800" font-size="34" fill="#334155">X-Y hole compensation</text>` +
+    `<rect x="744" y="590" width="198" height="56" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>` +
+    `<text x="843" y="630" text-anchor="middle" font-family="${MONO}" font-weight="700" font-size="32" fill="#64748B">0.00 mm</text>`
+  );
+  ui += g('s5HoleOn',
+    `<rect x="114" y="576" width="852" height="84" rx="14" fill="#FFF7ED" stroke="${C.orange}" stroke-width="4" stroke-dasharray="10 6"/>` +
+    `<text x="142" y="630" font-family="${BV}" font-weight="900" font-size="34" fill="${C.orange}">X-Y hole compensation</text>` +
+    `<rect x="744" y="590" width="198" height="56" rx="10" fill="#FFFFFF" stroke="${C.bambu}" stroke-width="4.5"/>` +
+    `<text x="843" y="630" text-anchor="middle" font-family="${MONO}" font-weight="800" font-size="32" fill="${C.orange}">+0.20 mm</text>`
+  );
+
+  ui += `<rect x="114" y="678" width="852" height="78" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>`;
+  ui += `<text x="142" y="728" font-family="${BV}" font-weight="700" font-size="31" fill="#64748B">X-Y contour compensation</text>`;
+  ui += `<rect x="744" y="690" width="198" height="54" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2.5"/>`;
+  ui += `<text x="843" y="728" text-anchor="middle" font-family="${MONO}" font-weight="700" font-size="30" fill="#64748B">0.00 mm</text>`;
+
+  ui += g('s5Ripple', `<circle cx="843" cy="618" r="28" fill="none" stroke="${C.bambu}" stroke-width="7"/>`);
+  ui += g('s5Cursor', `<polygon points="0,0 0,50 14,38 26,60 36,55 24,33 42,33" fill="#0F172A" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"/>`);
+  inner += g('s5UiCard', ui);
+
+  // BOTTOM HALF: LIVE LIGHT BLUEPRINT DIAGRAM
+  let bp = '';
+  bp += `<rect x="84" y="816" width="912" height="430" rx="24" fill="#FFFFFF" stroke="#93C5FD" stroke-width="4" filter="url(#cardShadow)"/>`;
+  bp += brackets(104, 836, 872, 390, 28, '#3B82F6', 3);
+
+  bp += `<rect x="195" y="902" width="280" height="280" rx="20" fill="url(#hatchLight)" stroke="${C.navy}" stroke-width="5"/>`;
+  bp += `<path d="M195 878 H475 M195 866 V890 M475 866 V890" stroke="${C.basaBlue}" stroke-width="3"/>`;
+  bp += `<text x="335" y="864" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="${C.basaBlue}">20.0 mm · GIỮ NGUYÊN</text>`;
+
+  bp += `<circle cx="335" cy="1042" r="84" fill="#EFF6FF" stroke="#93C5FD" stroke-width="3" stroke-dasharray="8 6"/>`;
+  bp += `<circle id="s5HoleCircle" cx="335" cy="1042" r="64" fill="#FFFFFF" stroke="${C.coral}" stroke-width="7"/>`;
+
+  let outArr = '';
+  for (let i = 0; i < 8; i++) {
+    const a = i * 45 * Math.PI / 180;
+    const x1 = 335 + 42 * Math.cos(a), y1 = 1042 + 42 * Math.sin(a);
+    const x2 = 335 + 75 * Math.cos(a), y2 = 1042 + 75 * Math.sin(a);
+    const ax1 = x2 - 14 * Math.cos(a - 0.48), ay1 = y2 - 14 * Math.sin(a - 0.48);
+    const ax2 = x2 - 14 * Math.cos(a + 0.48), ay2 = y2 - 14 * Math.sin(a + 0.48);
+    outArr += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${C.bambu}" stroke-width="5" stroke-linecap="round"/>`;
+    outArr += `<path d="M${ax1.toFixed(1)} ${ay1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${ax2.toFixed(1)} ${ay2.toFixed(1)}" fill="none" stroke="${C.bambu}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  bp += g('s5OutArrows', outArr);
+
+  bp += g('s5StatBefore',
+    `<rect x="526" y="886" width="434" height="130" rx="18" fill="#FEF2F2" stroke="${C.coral}" stroke-width="3.5"/>` +
+    `<text x="743" y="936" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="30" fill="${C.coral}">LỖ TRONG ĐANG CHẬT</text>` +
+    `<text x="743" y="986" text-anchor="middle" font-family="${MONO}" font-weight="700" font-size="33" fill="#991B1B">Ø 4.6 mm (Kẹt ốc)</text>`
+  );
+  bp += g('s5StatAfter',
+    `<rect x="526" y="886" width="434" height="130" rx="18" fill="#ECFDF5" stroke="${C.bambu}" stroke-width="4"/>` +
+    `<text x="743" y="936" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="30" fill="${C.bambu}">CHỈ NỚI LỖ TRONG</text>` +
+    `<text x="743" y="986" text-anchor="middle" font-family="${MONO}" font-weight="800" font-size="33" fill="#065F46">Ø 5.0 mm (+0.20 mm)</text>`
+  );
+
+  bp += `<rect x="526" y="1044" width="434" height="126" rx="18" fill="#EFF6FF" stroke="${C.basaBlue}" stroke-width="3.5"/>`;
+  bp += `<text x="743" y="1094" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="29" fill="${C.navy}">CẠNH NGOÀI GIỮ NGUYÊN</text>`;
+  bp += `<text x="743" y="1142" text-anchor="middle" font-family="${MONO}" font-weight="700" font-size="31" fill="${C.basaBlue}">20.0 mm · KHÔNG LỆCH</text>`;
+
+  inner += g('s5BpCard', bp);
+  return g('s5_fix', inner);
+}
+
+function buildScene6Result() {
+  let inner = '';
+
+  // LEFT CARD: Cross-section fit
+  let left = '';
+  left += `<rect x="68" y="446" width="408" height="778" rx="24" fill="#FFFFFF" stroke="${C.bambu}" stroke-width="4.5" filter="url(#cardShadow)"/>`;
+  left += brackets(86, 464, 372, 742, 26, '#86EFAC', 3);
+
+  left += `<rect x="100" y="486" width="344" height="58" rx="29" fill="${C.bambu}"/>`;
+  left += `<text x="272" y="525" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="29" fill="#FFFFFF">KHÍT CHUẨN 5.0 mm</text>`;
+
+  left += `<rect x="102" y="844" width="94" height="248" rx="6" fill="url(#hatchLight)" stroke="${C.navy}" stroke-width="4"/>`;
+  left += `<rect x="348" y="844" width="94" height="248" rx="6" fill="url(#hatchLight)" stroke="${C.navy}" stroke-width="4"/>`;
+  left += `<line x1="196" y1="844" x2="196" y2="1092" stroke="${C.bambu}" stroke-width="7"/>`;
+  left += `<line x1="348" y1="844" x2="348" y2="1092" stroke="${C.bambu}" stroke-width="7"/>`;
+
+  let bolt = '';
+  bolt += `<rect x="156" y="764" width="232" height="74" rx="12" fill="url(#boltMetal)" stroke="#0F172A" stroke-width="4"/>`;
+  bolt += `<rect x="184" y="779" width="176" height="44" rx="8" fill="${C.navy}"/>`;
+  bolt += `<text x="272" y="811" text-anchor="middle" font-family="${MONO}" font-weight="700" font-size="28" fill="${C.gold}">M5 · 5.0</text>`;
+  bolt += `<rect x="204" y="838" width="136" height="218" rx="6" fill="url(#boltMetal)" stroke="#0F172A" stroke-width="4"/>`;
+  for (let ty = 864; ty <= 1036; ty += 24) {
+    bolt += `<line x1="208" y1="${ty}" x2="336" y2="${ty+8}" stroke="#475569" stroke-width="3.5"/>`;
+  }
+  left += g('s6Bolt', bolt);
+
+  left += g('s6Check',
+    `<circle cx="272" cy="1152" r="38" fill="${C.bambu}"/>` +
+    `<path d="M254 1152 L267 1166 L293 1138" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`
+  );
+  inner += g('s6Left', left);
+
+  // RIGHT CARD: 3-Row Quick Rules Board (all fonts >= 28px, NO '→' glyph!)
+  let right = '';
+  right += `<rect x="502" y="446" width="510" height="778" rx="26" fill="${C.navy}" stroke="#3B82F6" stroke-width="4.5" filter="url(#cardShadow)"/>`;
+  right += `<rect x="524" y="476" width="466" height="62" rx="14" fill="#173A8A"/>`;
+  right += `<text x="757" y="518" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="29" fill="${C.gold}">BẢNG CHỈNH NHANH · LƯU LẠI</text>`;
+
+  const ruleRow = (id, y, accent, badge, badgeW, title, value) => g(id,
+    `<rect x="524" y="${y}" width="466" height="194" rx="20" fill="#102966" stroke="${accent}" stroke-width="3.5"/>` +
+    `<rect x="548" y="${y+18}" width="${badgeW}" height="44" rx="12" fill="${accent}"/>` +
+    `<text x="${548 + badgeW/2}" y="${y+50}" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="28" fill="${C.navy}">${badge}</text>` +
+    `<text x="548" y="${y+112}" font-family="${BV}" font-weight="900" font-size="33" fill="${C.white}">${title}</text>` +
+    `<text x="548" y="${y+162}" font-family="${BV}" font-weight="800" font-size="29" fill="${accent}">${value}</text>`
+  );
+
+  right += ruleRow('s6R1', 564, '#4ADE80', 'LỖ CHẬT', 166, 'X-Y Hole Comp.', '+0.15 đến +0.20 mm');
+  right += ruleRow('s6R2', 782, C.gold, 'VIỀN LỆCH', 194, 'X-Y Contour Comp.', 'Chỉnh riêng viền ngoài');
+  right += ruleRow('s6R3', 1000, C.cyan, 'ĐO CHUẨN', 194, 'Thước kẹp điện tử', 'Nhập 1/2 độ lệch đo');
+  inner += g('s6Right', right);
+
+  return g('s6_result', inner);
+}
+
+function buildScene7Outro() {
+  let inner = '';
+  inner += g('s7Banner',
+    `<rect x="114" y="214" width="852" height="122" rx="26" fill="${C.navy}" stroke="${C.basaBlue}" stroke-width="4.5" filter="url(#cardShadow)"/>` +
+    `<text x="540" y="294" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="56" fill="${C.white}">Chúc bạn in thành công!</text>`
+  );
+  inner += g('s7SavePill',
+    `<rect x="166" y="370" width="748" height="72" rx="36" fill="${C.gold}" stroke="${C.navy}" stroke-width="4"/>` +
+    `<text x="540" y="418" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="32" fill="${C.navy}">Lưu lại để thử · Gửi bạn hay khoan lỗ!</text>`
+  );
+  inner += g('s7Follow',
+    `<rect x="104" y="1376" width="872" height="106" rx="28" fill="#FFFFFF" stroke="${C.basaBlue}" stroke-width="4.5" filter="url(#cardShadow)"/>` +
+    `<text x="540" y="1444" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="41" fill="${C.navy}">Theo dõi <tspan fill="${C.basaBlue}">BASA3D</tspan> xem thêm mẹo hay!</text>`
+  );
+  return g('s7_outro', inner);
+}
+
+function buildBottomHud() {
+  // Bottom-left technical progress & watermark HUD (all fonts >= 28px, NO '→'!)
+  let inner = '';
+  inner += g('hudDark',
+    `<rect x="68" y="1336" width="526" height="244" rx="22" fill="rgba(6,21,61,0.78)" stroke="rgba(147,197,253,0.45)" stroke-width="2.5"/>` +
+    `<text x="98" y="1388" font-family="${MONO}" font-weight="700" font-size="28" fill="${C.cyan}">@BASA3D · BLUEPRINT</text>` +
+    `<line x1="98" y1="1408" x2="564" y2="1408" stroke="rgba(147,197,253,0.28)" stroke-width="2"/>` +
+    `<text id="hudDarkStep" x="98" y="1462" font-family="${BV}" font-weight="900" font-size="33" fill="${C.white}">01 · Phát hiện lỗ chật</text>` +
+    `<text id="hudDarkSub" x="98" y="1510" font-family="${BV}" font-weight="700" font-size="28" fill="#BFDBFE">Ốc M5 (5.0 mm) kẹt lỗ 4.6</text>` +
+    `<rect x="98" y="1540" width="466" height="14" rx="7" fill="rgba(147,197,253,0.22)"/>` +
+    `<rect id="hudBarDark" x="98" y="1540" width="80" height="14" rx="7" fill="${C.gold}"/>`
+  );
+  inner += g('hudLight',
+    `<rect x="68" y="1336" width="526" height="244" rx="22" fill="#FFFFFF" stroke="#93C5FD" stroke-width="3.5" filter="url(#cardShadow)"/>` +
+    `<text x="98" y="1388" font-family="${MONO}" font-weight="700" font-size="28" fill="${C.basaBlue}">@BASA3D · BAMBU STUDIO</text>` +
+    `<line x1="98" y1="1408" x2="564" y2="1408" stroke="#E2E8F0" stroke-width="2"/>` +
+    `<text id="hudLightStep" x="98" y="1462" font-family="${BV}" font-weight="900" font-size="33" fill="${C.navy}">05 · Bù lỗ X-Y +0.20 mm</text>` +
+    `<text id="hudLightSub" x="98" y="1510" font-family="${BV}" font-weight="700" font-size="28" fill="${C.bambu}">Tab Quality · Precision</text>` +
+    `<rect x="98" y="1540" width="466" height="14" rx="7" fill="#E2E8F0"/>` +
+    `<rect id="hudBarLight" x="98" y="1540" width="240" height="14" rx="7" fill="${C.bambu}"/>`
+  );
+  return g('bottomHud', inner);
+}
+
+function buildBasaMascot() {
+  let mRig = '';
+  mRig += g('mTail',
+    `<path d="M656 1204 L754 1148 L736 1218 L756 1274 L662 1252 Z" fill="${C.basaBlue}" stroke="#0D2B6B" stroke-width="6" stroke-linejoin="round"/>` +
+    `<path d="M674 1206 L738 1166 L724 1206 Z" fill="${C.basaSky}" opacity=".85"/>`
+  );
+  mRig += g('mDorsal',
+    `<path d="M494 1122 Q524 1044 584 1014 Q612 1046 602 1126 Z" fill="${C.basaBlue}" stroke="#0D2B6B" stroke-width="6" stroke-linejoin="round"/>` +
+    `<path d="M512 1110 Q544 1050 584 1026 Q588 1058 568 1108 Z" fill="${C.basaSky}" opacity=".9"/>`
+  );
+  mRig += g('mFinL',
+    `<ellipse cx="382" cy="1296" rx="44" ry="30" fill="${C.basaBlue}" stroke="#0D2B6B" stroke-width="6"/>` +
+    `<ellipse cx="378" cy="1289" rx="20" ry="10" fill="${C.basaSky}" opacity=".8"/>`
+  );
+  mRig += g('mFinR',
+    `<ellipse cx="698" cy="1296" rx="44" ry="30" fill="${C.basaBlue}" stroke="#0D2B6B" stroke-width="6"/>` +
+    `<ellipse cx="702" cy="1289" rx="20" ry="10" fill="${C.basaSky}" opacity=".8"/>`
+  );
+  mRig += `<ellipse cx="540" cy="1248" rx="148" ry="140" fill="${C.basaBlue}" stroke="#0D2B6B" stroke-width="7" filter="url(#softShadow)"/>`;
+  mRig += `<path d="M404 1204 C434 1098, 646 1098, 676 1204 C616 1152, 464 1152, 404 1204 Z" fill="${C.basaSky}"/>`;
+  mRig += `<ellipse cx="540" cy="1262" rx="118" ry="110" fill="#FFFFFF"/>`;
+  mRig += `<ellipse cx="436" cy="1258" rx="15" ry="9" fill="${C.basaBlue}" opacity=".88" transform="rotate(-18 436 1258)"/>` +
+    `<ellipse cx="644" cy="1258" rx="15" ry="9" fill="${C.basaBlue}" opacity=".88" transform="rotate(18 644 1258)"/>` +
+    `<path d="M542 1306 C574 1294, 616 1304, 608 1334 C598 1358, 548 1354, 536 1330 Z" fill="${C.basaBlue}" opacity=".9"/>` +
+    `<path d="M554 1314 C576 1304, 600 1312, 594 1326 C584 1336, 560 1332, 554 1314 Z" fill="${C.basaSky}" opacity=".65"/>`;
+
+  mRig += g('mSurprised',
+    `<ellipse cx="484" cy="1218" rx="25" ry="29" fill="#0D2B6B"/><circle cx="475" cy="1207" r="9.5" fill="#FFFFFF"/><circle cx="494" cy="1228" r="4.5" fill="#FFFFFF"/>` +
+    `<ellipse cx="596" cy="1218" rx="25" ry="29" fill="#0D2B6B"/><circle cx="587" cy="1207" r="9.5" fill="#FFFFFF"/><circle cx="606" cy="1228" r="4.5" fill="#FFFFFF"/>` +
+    `<ellipse cx="458" cy="1252" rx="16" ry="9" fill="#CBE6FF"/><ellipse cx="622" cy="1252" rx="16" ry="9" fill="#CBE6FF"/>` +
+    `<ellipse cx="540" cy="1262" rx="13" ry="16" fill="#B83430" stroke="#0D2B6B" stroke-width="4"/>` +
+    `<rect x="652" y="1028" width="18" height="54" rx="9" fill="${C.gold}" stroke="#0D2B6B" stroke-width="3" transform="rotate(14 661 1055)"/>` +
+    `<circle cx="650" cy="1100" r="10" fill="${C.gold}" stroke="#0D2B6B" stroke-width="3"/>`
+  );
+  mRig += g('mThinking',
+    `<ellipse cx="484" cy="1218" rx="23" ry="27" fill="#0D2B6B"/><circle cx="478" cy="1205" r="8.5" fill="#FFFFFF"/><circle cx="492" cy="1224" r="4" fill="#FFFFFF"/>` +
+    `<ellipse cx="596" cy="1218" rx="23" ry="27" fill="#0D2B6B"/><circle cx="590" cy="1205" r="8.5" fill="#FFFFFF"/><circle cx="604" cy="1224" r="4" fill="#FFFFFF"/>` +
+    `<path d="M460 1184 Q482 1175 504 1186" fill="none" stroke="#0D2B6B" stroke-width="6.5" stroke-linecap="round"/>` +
+    `<path d="M576 1186 Q598 1175 620 1184" fill="none" stroke="#0D2B6B" stroke-width="6.5" stroke-linecap="round"/>` +
+    `<ellipse cx="460" cy="1248" rx="16" ry="9" fill="#CBE6FF"/><ellipse cx="620" cy="1248" rx="16" ry="9" fill="#CBE6FF"/>` +
+    `<path d="M524 1262 Q540 1248 556 1262" fill="none" stroke="#0D2B6B" stroke-width="6.5" stroke-linecap="round"/>` +
+    `<path d="M644 1044 C644 1022, 680 1022, 680 1044 C680 1058, 661 1060, 661 1076" fill="none" stroke="${C.gold}" stroke-width="13" stroke-linecap="round"/>` +
+    `<circle cx="661" cy="1098" r="9" fill="${C.gold}"/>`
+  );
+  mRig += g('mWorking',
+    `<ellipse cx="484" cy="1220" rx="22" ry="25" fill="#0D2B6B"/><circle cx="476" cy="1210" r="8" fill="#FFFFFF"/>` +
+    `<ellipse cx="596" cy="1220" rx="22" ry="25" fill="#0D2B6B"/><circle cx="588" cy="1210" r="8" fill="#FFFFFF"/>` +
+    `<path d="M460 1186 L508 1198" stroke="#0D2B6B" stroke-width="8.5" stroke-linecap="round"/>` +
+    `<path d="M620 1186 L572 1198" stroke="#0D2B6B" stroke-width="8.5" stroke-linecap="round"/>` +
+    `<ellipse cx="458" cy="1246" rx="16" ry="9" fill="#F5A6BD" opacity=".75"/><ellipse cx="622" cy="1246" rx="16" ry="9" fill="#F5A6BD" opacity=".75"/>` +
+    `<path d="M518 1254 Q540 1272 562 1254" fill="none" stroke="#0D2B6B" stroke-width="7" stroke-linecap="round"/>` +
+    `<path d="M426 1110 L402 1084 M454 1094 L444 1064" stroke="${C.gold}" stroke-width="10" stroke-linecap="round"/>`
+  );
+  mRig += g('mHappy',
+    `<path d="M460 1220 Q484 1190 508 1220" fill="none" stroke="#0D2B6B" stroke-width="9" stroke-linecap="round"/>` +
+    `<path d="M572 1220 Q596 1190 620 1220" fill="none" stroke="#0D2B6B" stroke-width="9" stroke-linecap="round"/>` +
+    `<ellipse cx="458" cy="1242" rx="18" ry="10" fill="#F5A6BD"/><ellipse cx="622" cy="1242" rx="18" ry="10" fill="#F5A6BD"/>` +
+    `<path d="M508 1240 Q540 1288 572 1240 Z" fill="#B83430" stroke="#0D2B6B" stroke-width="4" stroke-linejoin="round"/>` +
+    `<path d="M521 1259 Q540 1278 559 1259 Q540 1252 521 1259 Z" fill="#FF8B7B"/>` +
+    `<path d="M432 1106 L406 1078 M456 1088 L444 1056" stroke="${C.basaSky}" stroke-width="11" stroke-linecap="round"/>` +
+    `<path d="M646 1094 L672 1068 M660 1122 L692 1110" stroke="${C.basaSky}" stroke-width="11" stroke-linecap="round"/>`
+  );
+  mRig += g('mWink',
+    `<ellipse cx="484" cy="1218" rx="24" ry="28" fill="#0D2B6B"/><circle cx="475" cy="1207" r="9" fill="#FFFFFF"/><circle cx="493" cy="1228" r="4" fill="#FFFFFF"/>` +
+    `<path d="M614 1200 Q570 1218 614 1232" fill="none" stroke="#0D2B6B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<ellipse cx="456" cy="1248" rx="18" ry="10" fill="#F5A6BD"/><ellipse cx="624" cy="1248" rx="18" ry="10" fill="#F5A6BD"/>` +
+    `<path d="M518 1248 Q540 1266 562 1248" fill="none" stroke="#0D2B6B" stroke-width="6.5" stroke-linecap="round"/>` +
+    `<path d="M416 1126 L378 1102 M404 1160 L362 1152 M436 1094 L416 1056" stroke="#FFA726" stroke-width="13" stroke-linecap="round"/>`
+  );
+
+  const mSign = g('mSign',
+    `<g transform="rotate(-3 540 1420)">` +
+    `<rect x="348" y="1320" width="384" height="202" rx="34" fill="#FFFFFF" stroke="#9CC9FF" stroke-width="10" filter="url(#cardShadow)"/>` +
+    `<path d="M390 1400 Q408 1368 438 1366 L438 1430 Q408 1428 390 1400 Z" fill="${C.basaBlue}"/>` +
+    `<circle cx="410" cy="1392" r="4.5" fill="#FFFFFF"/>` +
+    `<text x="540" y="1420" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="58" letter-spacing="2" fill="${C.basaBlue}">BASA</text>` +
+    `<path d="M646 1400 L682 1366 L669 1400 L682 1434 Z" fill="${C.basaBlue}"/>` +
+    `<path d="M438 1468 L494 1468 M586 1468 L642 1468" stroke="${C.basaBlue}" stroke-width="7" stroke-linecap="round"/>` +
+    `<text x="540" y="1482" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="38" letter-spacing="3" fill="${C.basaBlue}">3D</text>` +
+    `<ellipse cx="350" cy="1412" rx="28" ry="40" fill="${C.basaBlue}" stroke="#0D2B6B" stroke-width="5" transform="rotate(-14 350 1412)"/>` +
+    `<ellipse cx="344" cy="1400" rx="11" ry="18" fill="${C.basaSky}" opacity=".75" transform="rotate(-14 344 1400)"/>` +
+    `<ellipse cx="730" cy="1412" rx="28" ry="40" fill="${C.basaBlue}" stroke="#0D2B6B" stroke-width="5" transform="rotate(14 730 1412)"/>` +
+    `<ellipse cx="736" cy="1400" rx="11" ry="18" fill="${C.basaSky}" opacity=".75" transform="rotate(14 736 1400)"/>` +
+    `</g>`
+  );
+
+  const pointer = g('pointerStick',
+    `<line id="ptrShadow" x1="680" y1="1500" x2="540" y2="860" stroke="rgba(4,16,51,0.35)" stroke-width="15" stroke-linecap="round"/>` +
+    `<line id="ptrOuter" x1="680" y1="1500" x2="540" y2="860" stroke="#0D2B6B" stroke-width="14" stroke-linecap="round"/>` +
+    `<line id="ptrInner" x1="680" y1="1500" x2="540" y2="860" stroke="#E89A4B" stroke-width="8.5" stroke-linecap="round"/>` +
+    `<circle id="ptrRing" cx="540" cy="860" r="22" fill="none" stroke="${C.gold}" stroke-width="4" opacity="0.7"/>` +
+    `<circle id="ptrTip" cx="540" cy="860" r="12" fill="#FF6B2B" stroke="#FFFFFF" stroke-width="3.5"/>`
+  );
+
+  return pointer + g('mascotWrap', g('mRig', mRig) + mSign);
+}
+
+function buildStage() {
+  return buildHeaderAndCaptions() +
+    buildScene1Hook() +
+    buildScene2Traps() +
+    buildScene3Trap1() +
+    buildScene4Trap2() +
+    buildScene5Solution() +
+    buildScene6Result() +
+    buildScene7Outro() +
+    buildBottomHud() +
+    buildBasaMascot();
+}
+
+VideoScene.define({
+  duration: 25, fps: 30, width: 1080, height: 1920,
+  setup() {
+    const SAFE_PRESETS = {
+      tiktok: { tx: 108, ty: 140, sc: 0.76 },
+      reels: { tx: 120, ty: 176, sc: 0.74 },
+      shorts: { tx: 118, ty: 194, sc: 0.72 },
+      universal: { tx: 118, ty: 180, sc: 0.73 },
+      full: { tx: 0, ty: 0, sc: 1 },
+    };
+    const rootEl = document.getElementById('root');
+    const spName = new URLSearchParams(location.search).get('safe') || rootEl?.dataset?.safeZone || 'tiktok';
+    const sp = SAFE_PRESETS[spName] || SAFE_PRESETS.tiktok;
+
+    document.getElementById('sv').innerHTML =
+      buildDefs() +
+      buildBackground() +
+      `<g id="safeStage" transform="translate(${sp.tx} ${sp.ty}) scale(${sp.sc})">${buildStage()}</g>`;
+
+    const gc = document.getElementById('grain').getContext('2d'), r = rng(2026), im = gc.createImageData(540, 960);
+    for (let i = 0; i < im.data.length; i += 4) {
+      const v = r(); const c = v < 0.5 ? 40 : 255;
+      im.data[i] = im.data[i+1] = im.data[i+2] = c;
+      im.data[i+3] = Math.floor(Math.abs(v - 0.5) * 2 * 30);
+    }
+    gc.putImageData(im, 0, 0);
+
+    const ids = [
+      'rectLightBg','wipeLine','topBadgeDark','topBadgeLight',
+      'cap1','cap2','cap3','cap4','cap5','cap6',
+      's1_hook','hookBolt','hookSparks',
+      's2_traps','s2Inner','s2Arrows','s2Tag1','s2Tag2',
+      's3_trap1','s3Poly','s3ChordFill','s3Dots','s3Callout',
+      's4_trap2','s4Trail','s4TrailCore','s4Pull','s4Nozzle',
+      's5_fix','s5UiCard','s5BpCard','s5HoleOff','s5HoleOn','s5Ripple','s5Cursor','s5HoleCircle','s5OutArrows','s5StatBefore','s5StatAfter',
+      's6_result','s6Left','s6Right','s6Bolt','s6Check','s6R1','s6R2','s6R3',
+      's7_outro','s7Banner','s7SavePill','s7Follow',
+      'bottomHud','hudDark','hudLight','hudDarkStep','hudDarkSub','hudBarDark','hudLightStep','hudLightSub','hudBarLight',
+      'pointerStick','ptrShadow','ptrOuter','ptrInner','ptrRing','ptrTip',
+      'mascotWrap','mRig','mTail','mDorsal','mFinL','mFinR','mSurprised','mThinking','mWorking','mHappy','mWink','mSign'
+    ];
+    for (const id of ids) el[id] = document.getElementById(id);
+    el.s3PolyL = el.s3Poly.getTotalLength();
+    el.s4TrailL = 2 * Math.PI * (184 - 14);
+  },
+
+  render(t) {
+    const T = (e, x, y, sc = 1, rot = 0, cx = 540, cy = 960) =>
+      e.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) translate(${cx} ${cy}) rotate(${rot.toFixed(2)}) scale(${sc.toFixed(4)}) translate(${-cx} ${-cy})`);
+    const show = (e, on) => { e.style.display = on ? 'inline' : 'none'; };
+
+    // ---- 1. DARK -> LIGHT BLUEPRINT BACKGROUND FLIP (12.45s .. 12.88s) ----
+    const kFlip = io(prog(t, 12.45, 0.43));
+    const wipeX = 1080 * kFlip;
+    el.rectLightBg.setAttribute('width', wipeX.toFixed(1));
+    show(el.wipeLine, kFlip > 0.005 && kFlip < 0.995);
+    if (kFlip > 0.005 && kFlip < 0.995) {
+      el.wipeLine.setAttribute('transform', `translate(${wipeX.toFixed(1)} 0)`);
+    }
+
+    const isLight = t >= 12.6;
+    const isOutro = t >= 20.4;
+    show(el.topBadgeDark, !isLight);
+    show(el.topBadgeLight, isLight && !isOutro);
+
+    // ---- 2. KINETIC CAPTIONS (ZERO BLANK GAPS! First frame 100% visible, tight crossfade) ----
+    const animCap = (e, t0, t1, instantStart = false) => {
+      const ov = 0.08;
+      const on = t >= (instantStart ? 0 : t0 - ov) && t < t1 + ov;
+      show(e, on);
+      if (!on) return;
+      const kIn = instantStart ? 1 : ob(prog(t, t0 - ov, 0.24));
+      const kOut = oc(prog(t, t1 - ov, 0.16));
+      const y = lerp(24, 0, kIn) - kOut * 18;
+      const sc = lerp(0.95, 1, kIn);
+      T(e, 0, y, sc, 0, 540, 290);
+      const opIn = instantStart ? 1 : clamp(prog(t, t0 - ov, 0.14), 0, 1);
+      e.style.opacity = (opIn * (1 - kOut)).toFixed(3);
+    };
+    animCap(el.cap1, 0.0, 3.2, true);
+    animCap(el.cap2, 3.2, 6.2);
+    animCap(el.cap3, 6.2, 9.4);
+    animCap(el.cap4, 9.4, 12.6);
+    animCap(el.cap5, 12.6, 17.2);
+    animCap(el.cap6, 17.2, 20.4);
+
+    // Zero-gap scene switcher (overlaps 0.08s at cuts, frame 0 is immediately crisp!)
+    const animScene = (e, t0, t1, instantStart = false) => {
+      const ov = 0.08;
+      const on = t >= (instantStart ? 0 : t0 - ov) && t < t1 + ov;
+      show(e, on);
+      if (!on) return 0;
+      const kIn = instantStart ? 1 : oc(prog(t, t0 - ov, 0.24));
+      const kOut = oc(prog(t, t1 - ov, 0.16));
+      const sc = lerp(0.96, 1, kIn) * lerp(1, 0.97, kOut);
+      const y = lerp(26, 0, kIn) - kOut * 18;
+      T(e, 0, y, sc, 0, 540, 830);
+      const opIn = instantStart ? 1 : clamp(prog(t, t0 - ov, 0.14), 0, 1);
+      e.style.opacity = (opIn * (1 - kOut)).toFixed(3);
+      return 1;
+    };
+
+    // ---- 3. SCENE 1: HOOK (0.0 .. 3.2s) ----
+    if (animScene(el.s1_hook, 0.0, 3.2, true)) {
+      let boltY = 0, shakeX = 0, sparksOn = false;
+      if (t < 0.75) {
+        boltY = lerp(-24, 4, oc(prog(t, 0.0, 0.75)));
+      } else if (t < 1.5) {
+        boltY = 4 - Math.sin(prog(t, 0.75, 0.75) * Math.PI) * 30;
+        shakeX = Math.sin(t * 58) * 7 * (1 - prog(t, 0.75, 0.45));
+        sparksOn = t < 1.25;
+      } else if (t < 2.2) {
+        boltY = lerp(-22, 4, oc(prog(t, 1.5, 0.35)));
+        if (t >= 1.85) {
+          shakeX = Math.sin(t * 62) * 8 * (1 - prog(t, 1.85, 0.3));
+          sparksOn = true;
+        }
+      } else {
+        boltY = 4 + Math.sin(t * 7) * 3;
+        shakeX = Math.sin(t * 28) * 2.5;
+        sparksOn = Math.sin(t * 14) > 0.2;
+      }
+      T(el.hookBolt, shakeX, boltY, 1, 0, 540, 720);
+      show(el.hookSparks, sparksOn);
+    }
+
+    // ---- 4. SCENE 2: TWO HIDDEN TRAPS (3.2 .. 6.2s) ----
+    if (animScene(el.s2_traps, 3.2, 6.2)) {
+      const shrink = oc(prog(t, 3.45, 0.85));
+      el.s2Inner.setAttribute('r', lerp(130, 102, shrink).toFixed(1));
+      const pulse = 1 - 0.05 * Math.sin(t * 7);
+      T(el.s2Arrows, 0, 0, pulse, 0, 540, 830);
+      const kT1 = ob(prog(t, 4.0, 0.35));
+      const kT2 = ob(prog(t, 4.55, 0.35));
+      show(el.s2Tag1, kT1 > 0);
+      if (kT1 > 0) T(el.s2Tag1, 0, lerp(44, 0, kT1), lerp(0.84, 1, kT1), 0, 310, 1147);
+      show(el.s2Tag2, kT2 > 0);
+      if (kT2 > 0) T(el.s2Tag2, 0, lerp(44, 0, kT2), lerp(0.84, 1, kT2), 0, 770, 1147);
+    }
+
+    // ---- 5. SCENE 3: TRAP #1 STL POLYGON CHORDS (6.2 .. 9.4s) ----
+    if (animScene(el.s3_trap1, 6.2, 9.4)) {
+      const kDraw = oc(prog(t, 6.3, 1.3));
+      el.s3Poly.setAttribute('stroke-dasharray', el.s3PolyL.toFixed(1));
+      el.s3Poly.setAttribute('stroke-dashoffset', (el.s3PolyL * (1 - kDraw)).toFixed(1));
+      el.s3ChordFill.style.opacity = (0.48 * oc(prog(t, 7.05, 0.55))).toFixed(3);
+      el.s3Dots.style.opacity = oc(prog(t, 6.85, 0.45)).toFixed(3);
+      const kCall = ob(prog(t, 7.4, 0.35));
+      show(el.s3Callout, kCall > 0);
+      if (kCall > 0) T(el.s3Callout, 0, 0, lerp(0.75, 1, kCall), 0, 540, 880);
+    }
+
+    // ---- 6. SCENE 4: TRAP #2 200°C MELTED FILAMENT PULL (9.4 .. 12.6s) ----
+    if (animScene(el.s4_trap2, 9.4, 12.6)) {
+      const kLoop = clamp(prog(t, 9.5, 2.2), 0, 1);
+      const ang = (-90 + kLoop * 360) * Math.PI / 180;
+      const cx = 540, cy = 882, rPath = 170;
+      const nx = cx + rPath * Math.cos(ang), ny = cy + rPath * Math.sin(ang);
+      el.s4Nozzle.setAttribute('transform', `translate(${nx.toFixed(1)} ${ny.toFixed(1)})`);
+
+      const L = el.s4TrailL;
+      const drawn = L * kLoop;
+      el.s4Trail.setAttribute('stroke-dasharray', `${drawn.toFixed(1)} ${L.toFixed(1)}`);
+      el.s4TrailCore.setAttribute('stroke-dasharray', `${drawn.toFixed(1)} ${L.toFixed(1)}`);
+
+      const pullSc = 1 - 0.08 * Math.sin(t * 8);
+      T(el.s4Pull, 0, 0, pullSc, 0, cx, cy);
+      el.s4Pull.style.opacity = clamp(prog(t, 9.95, 0.5), 0, 1).toFixed(3);
+    }
+
+    // ---- 7. SCENE 5: SOLUTION — BAMBU STUDIO + LIVE EXPANSION (12.6 .. 17.2s) ----
+    if (animScene(el.s5_fix, 12.6, 17.2)) {
+      const clicked = t >= 14.0;
+      show(el.s5HoleOff, !clicked);
+      show(el.s5HoleOn, clicked);
+      show(el.s5StatBefore, !clicked);
+      show(el.s5StatAfter, clicked);
+
+      const cOn = t >= 13.05 && t <= 15.15;
+      show(el.s5Cursor, cOn);
+      if (cOn) {
+        const kMove = oc(prog(t, 13.05, 0.78));
+        const press = (t >= 13.92 && t <= 14.18) ? 0.84 : 1;
+        const cOut = 1 - prog(t, 14.8, 0.35);
+        T(el.s5Cursor, lerp(940, 845, kMove), lerp(760, 624, kMove), press, 0, 0, 0);
+        el.s5Cursor.style.opacity = cOut.toFixed(3);
+      }
+      const kRip = prog(t, 13.98, 0.45);
+      show(el.s5Ripple, kRip > 0 && kRip < 1);
+      if (kRip > 0 && kRip < 1) {
+        T(el.s5Ripple, 0, 0, 0.45 + kRip * 1.7, 0, 843, 618);
+        el.s5Ripple.style.opacity = (1 - kRip).toFixed(3);
+      }
+
+      const kExp = ob(prog(t, 14.05, 0.55));
+      const rNow = lerp(64, 84, kExp);
+      el.s5HoleCircle.setAttribute('r', rNow.toFixed(1));
+      el.s5HoleCircle.setAttribute('stroke', clicked ? C.bambu : C.coral);
+      show(el.s5OutArrows, kExp > 0.05);
+      if (kExp > 0.05) {
+        T(el.s5OutArrows, 0, 0, lerp(0.65, 1 + 0.04 * Math.sin(t * 7), clamp(kExp, 0, 1)), 0, 335, 1042);
+        el.s5OutArrows.style.opacity = clamp(kExp * 1.4, 0, 1).toFixed(3);
+      }
+    }
+
+    // ---- 8. SCENE 6: RESULT BOLT FIT + 3-ROW RULES CARD (17.2 .. 20.4s) ----
+    if (animScene(el.s6_result, 17.2, 20.4)) {
+      const kDrop = oc(prog(t, 17.28, 0.62));
+      T(el.s6Bolt, 0, lerp(-164, 0, kDrop), 1, 0, 272, 920);
+      const kChk = ob(prog(t, 17.78, 0.35));
+      show(el.s6Check, kChk > 0);
+      if (kChk > 0) T(el.s6Check, 0, 0, lerp(0.3, 1, kChk), 0, 272, 1152);
+
+      const popRow = (rowEl, t0, cy) => {
+        const k = ob(prog(t, t0, 0.35));
+        show(rowEl, k > 0);
+        if (k > 0) T(rowEl, 0, lerp(36, 0, k), lerp(0.92, 1, k), 0, 757, cy);
+      };
+      popRow(el.s6R1, 17.3, 661);
+      popRow(el.s6R2, 17.95, 879);
+      popRow(el.s6R3, 18.6, 1097);
+    }
+
+    // ---- 9. SCENE 7: OUTRO HOLDING SIGN (20.4 .. 25.0s) ----
+    const kOutOn = prog(t, 20.38, 0.32);
+    show(el.s7_outro, kOutOn > 0);
+    if (kOutOn > 0) {
+      const pb = ob(prog(t, 20.38, 0.4));
+      T(el.s7Banner, 0, lerp(-70, 0, pb), lerp(0.88, 1, pb), 0, 540, 275);
+      const ps = ob(prog(t, 20.65, 0.38));
+      T(el.s7SavePill, 0, lerp(-44, 0, ps), lerp(0.88, 1, ps), 0, 540, 406);
+      const pf = ob(prog(t, 20.9, 0.4));
+      T(el.s7Follow, 0, lerp(60, 0, pf), lerp(0.9, 1, pf), 0, 540, 1429);
+    }
+
+    // ---- 10. BOTTOM-LEFT TECHNICAL HUD (0 .. 20.25s) ----
+    const hudVis = 1 - oc(prog(t, 19.95, 0.3));
+    show(el.bottomHud, hudVis > 0.01);
+    if (hudVis > 0.01) {
+      el.bottomHud.style.opacity = hudVis.toFixed(3);
+      show(el.hudDark, !isLight);
+      show(el.hudLight, isLight);
+      if (!isLight) {
+        let stepTxt = '01 · Phát hiện lỗ chật', subTxt = 'Ốc M5 (5.0 mm) kẹt lỗ 4.6';
+        if (t >= 3.2 && t < 6.2) { stepTxt = '02 · 2 nguyên nhân ẩn'; subTxt = 'Lưới STL & Nhựa nóng 200°C'; }
+        else if (t >= 6.2 && t < 9.4) { stepTxt = '03 · Bẫy #1: Đa giác STL'; subTxt = 'Cạnh thẳng cắt lẹm lỗ tròn'; }
+        else if (t >= 9.4) { stepTxt = '04 · Bẫy #2: Kéo nhựa nóng'; subTxt = 'Đầu phun 200°C kéo vào tâm'; }
+        el.hudDarkStep.textContent = stepTxt;
+        el.hudDarkSub.textContent = subTxt;
+        el.hudBarDark.setAttribute('width', (clamp(t / 20, 0.07, 1) * 466).toFixed(1));
+      } else {
+        let stepTxt = '05 · Bù lỗ X-Y +0.20 mm', subTxt = 'Tab Quality · Precision';
+        if (t >= 17.2) { stepTxt = '06 · Lắp khít & Lưu bảng'; subTxt = 'Viền ngoài 20.0 mm giữ nguyên'; }
+        el.hudLightStep.textContent = stepTxt;
+        el.hudLightSub.textContent = subTxt;
+        el.hudBarLight.setAttribute('width', (clamp(t / 20, 0.07, 1) * 466).toFixed(1));
+      }
+    }
+
+    // ---- 11. BASA MASCOT + DYNAMIC POINTER STICK ----
+    // Immediately present at t=0 (crisp first frame!), glides to center hero for outro!
+    const kOutroMove = io(prog(t, 20.1, 0.55));
+    const mBaseX = lerp(255, 0, kOutroMove);
+    const mBaseY = lerp(230, -340, kOutroMove);
+    const mSc = lerp(0.72, 1.02, kOutroMove);
+    T(el.mascotWrap, mBaseX, mBaseY, mSc, 0, 540, 1248);
+
+    let mState = 0;
+    if (t >= 20.4) mState = 4;
+    else if (t >= 14.1) mState = 3;
+    else if (t >= 9.4) mState = 2;
+    else if (t >= 3.2) mState = 1;
+    else mState = 0;
+
+    show(el.mSurprised, mState === 0);
+    show(el.mThinking, mState === 1);
+    show(el.mWorking, mState === 2);
+    show(el.mHappy, mState === 3);
+    show(el.mWink, mState === 4);
+
+    const fast = mState >= 3;
+    T(el.mTail, 0, 0, 1, Math.sin(t * (fast ? 10 : 4.4)) * (fast ? 12 : 5), 664, 1226);
+    T(el.mDorsal, 0, 0, 1, Math.sin(t * (fast ? 7 : 3)) * (fast ? 4 : 1.8), 550, 1120);
+    const flap = Math.sin(t * (fast ? 9 : 4.5)) * (fast ? 14 : 6);
+    T(el.mFinL, 0, mState === 4 ? 18 : 0, 1, mState === 4 ? -22 + flap * 0.3 : -18 + flap * 0.4, 412, 1296);
+    T(el.mFinR, 0, mState === 4 ? 18 : 0, 1, mState === 4 ? 22 - flap * 0.3 : -flap, 668, 1296);
+    const bobY = mState === 3 ? -Math.abs(Math.sin(t * 5.5)) * 12 : (mState === 4 ? -10 + Math.sin(t * 3.8) * 6 : Math.sin(t * 2.6) * 5);
+    const tilt = mState === 1 ? -3 + Math.sin(t * 2.2) * 2 : (mState === 4 ? Math.sin(t * 3.2) * 2.5 : (mState === 0 ? Math.sin(t * 10) * 2 : 0));
+    T(el.mRig, 0, bobY, 1, tilt, 540, 1260);
+
+    const kSign = prog(t, 20.45, 0.4);
+    show(el.mSign, kSign > 0);
+    if (kSign > 0) {
+      const ps = ob(kSign);
+      T(el.mSign, 0, lerp(110, 0, ps) + Math.sin((t - 20.45) * 3.5) * 4, lerp(0.55, 1, ps), Math.sin((t - 20.45) * 3) * 2, 540, 1420);
+      el.mSign.style.opacity = clamp(kSign * 2.5, 0, 1).toFixed(3);
+    }
+
+    // Dynamic Pointer Stick — carefully aimed so it NEVER crosses over key labels!
+    const ptrVis = 1 - oc(prog(t, 19.8, 0.3));
+    show(el.pointerStick, ptrVis > 0.02);
+    if (ptrVis > 0.02) {
+      el.pointerStick.style.opacity = ptrVis.toFixed(3);
+      const hx = 540 + mBaseX + (384 - 540) * mSc; // ~683
+      const hy = 1248 + mBaseY + (1296 + bobY - 1248) * mSc; // ~1512
+
+      const targets = [
+        { t: 0.0, x: 540, y: 846 },   // stuck M5 bolt rim
+        { t: 2.8, x: 540, y: 846 },
+        { t: 3.4, x: 595, y: 868 },   // center shrinking hole right-edge
+        { t: 5.8, x: 595, y: 868 },
+        { t: 6.4, x: 702, y: 742 },   // outer-right STL polygon chord (clean of center box!)
+        { t: 8.8, x: 726, y: 856 },
+        { t: 9.6, x: 678, y: 970 },   // lower-right hot filament arc (clean of center badge!)
+        { t: 12.2, x: 678, y: 970 },
+        { t: 12.9, x: 432, y: 1124 }, // left-side blueprint hole (clean of right text cards while cursor clicks Bambu UI!)
+        { t: 14.35, x: 432, y: 1124 },
+        { t: 14.95, x: 422, y: 1068 }, // expanded green hole right edge (clean of right text cards!)
+        { t: 16.95, x: 422, y: 1068 },
+        { t: 17.5, x: 520, y: 650 },  // left border of Rule 1
+        { t: 18.2, x: 520, y: 870 },  // left border of Rule 2
+        { t: 18.9, x: 520, y: 1088 }, // left border of Rule 3
+        { t: 20.5, x: 520, y: 1088 }
+      ];
+      let tx = targets[0].x, ty = targets[0].y;
+      for (let i = 0; i < targets.length - 1; i++) {
+        if (t >= targets[i].t && t <= targets[i+1].t) {
+          const u = io((t - targets[i].t) / Math.max(0.001, targets[i+1].t - targets[i].t));
+          tx = lerp(targets[i].x, targets[i+1].x, u);
+          ty = lerp(targets[i].y, targets[i+1].y, u);
+          break;
+        }
+      }
+      tx += Math.sin(t * 4.5) * 4;
+      ty += Math.cos(t * 5.2) * 4;
+
+      const setLine = (ln, x1, y1, x2, y2) => {
+        ln.setAttribute('x1', x1.toFixed(1)); ln.setAttribute('y1', y1.toFixed(1));
+        ln.setAttribute('x2', x2.toFixed(1)); ln.setAttribute('y2', y2.toFixed(1));
+      };
+      setLine(el.ptrShadow, hx + 6, hy + 10, tx + 6, ty + 10);
+      setLine(el.ptrOuter, hx, hy, tx, ty);
+      setLine(el.ptrInner, hx, hy, tx, ty);
+      el.ptrTip.setAttribute('cx', tx.toFixed(1)); el.ptrTip.setAttribute('cy', ty.toFixed(1));
+      el.ptrRing.setAttribute('cx', tx.toFixed(1)); el.ptrRing.setAttribute('cy', ty.toFixed(1));
+      const ringR = 18 + 6 * Math.abs(Math.sin(t * 5));
+      el.ptrRing.setAttribute('r', ringR.toFixed(1));
+    }
+  }
+});
+})();
+</script>
+</body>
+</html>

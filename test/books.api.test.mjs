@@ -62,6 +62,24 @@ before(async () => {
       jobsDir: path.join(tmpChDir, 'lumreels', 'jobs'),
       registryPath: path.join(tmpChDir, 'channels', 'registry.json'),
     },
+    realVideoOpts: {
+      repoRoot: tmpChDir,
+      projectsDir: path.join(tmpChDir, 'projects', 'basa3d-real'),
+      videosRealDir: path.join(tmpChDir, 'videos', 'real'),
+    },
+    realRenderImpl: async (id, { format = 'tiktok', onProgress }, storeOpts) => {
+      onProgress?.({ msg: '🎞️ Beat #1/7 test...', pct: 50 });
+      const cfg = JSON.parse(fs.readFileSync(path.join(storeOpts.projectsDir, id, 'reel.json'), 'utf8'));
+      const slug = cfg.slug || id;
+      const outDir = path.join(storeOpts.videosRealDir, format);
+      fs.mkdirSync(outDir, { recursive: true });
+      const mp4Path = path.join(outDir, `${slug}-${format}.mp4`);
+      const previewPath = path.join(outDir, `${slug}-${format}-preview-grid.png`);
+      fs.writeFileSync(mp4Path, Buffer.from('00000018667479706d703432000000006d70343269736f6d', 'hex'));
+      fs.writeFileSync(previewPath, Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex'));
+      onProgress?.({ msg: '✅ Xuất thành công', pct: 100 });
+      return { id, format, mp4Path, previewPath };
+    },
     capcutDraftsDir: tmpCcDir,
     syncImpl: async () => ({ total: 150, prevCount: 150, delta: 0, syncedAt: new Date().toISOString() }),
     renderImpl: async ({ baseDir, book, episode, onProgress }) => {
@@ -432,6 +450,29 @@ test('8. Channels & BASA3D API: liệt kê kênh/clip, xem scene, sửa audio/te
   assert.equal(filtered.body.total, 1);
   const badSt = await api('PATCH', '/api/clips/261207100000-011-api1/status', { publishStatus: 'invalid-st' });
   assert.equal(badSt.status, 400);
+
+  // Tick nền tảng (TikTok) -> tự động chuyển sang published + lưu publishedAt + ghi chú
+  const platUp = await api('PATCH', '/api/clips/261207100000-011-api1/status', {
+    publishedPlatforms: { tiktok: true },
+    publishedNote: 'https://tiktok.com/@basa3d/video/123',
+  });
+  assert.equal(platUp.status, 200);
+  assert.equal(platUp.body.clip.publishStatus, 'published');
+  assert.equal(platUp.body.clip.publishedPlatforms.tiktok, true);
+  assert.equal(platUp.body.clip.publishedPlatforms.facebook, false);
+  assert.ok(platUp.body.clip.publishedAt);
+  assert.equal(platUp.body.clip.publishedNote, 'https://tiktok.com/@basa3d/video/123');
+
+  // Bỏ đánh dấu đã đăng (clearPlatforms) -> về unpublished & xoá publishedAt
+  const unpub = await api('PATCH', '/api/clips/261207100000-011-api1/status', {
+    publishStatus: 'unpublished',
+    clearPlatforms: true,
+    publishedAt: null,
+  });
+  assert.equal(unpub.status, 200);
+  assert.equal(unpub.body.clip.publishStatus, 'unpublished');
+  assert.equal(unpub.body.clip.publishedPlatforms.tiktok, false);
+  assert.equal(unpub.body.clip.publishedAt, null);
 });
 
 test('9. CapCut API: kiểm tra status, lưu settings và xuất Bundle (.srt + manifest)', async () => {
@@ -491,4 +532,58 @@ test('10. Hybrid Editorial API: auto-fill editorial-hybrid, lưu khuôn split-co
   const rst = await api('POST', `/api/books/viet-nam-phong-tuc/episodes/${ep.id}/storyboard/reset`, {});
   assert.equal(rst.status, 200);
   assert.equal(rst.body.hasStoryboard, false);
+});
+
+test('11. Video Thật Tự Quay BASA3D API: presets, tạo tập, upload clip thô, sửa beats, dựng MP4 & stream', async () => {
+  const list0 = await api('GET', '/api/real-videos');
+  assert.equal(list0.status, 200);
+  assert.equal(list0.body.presets.length, 10);
+
+  const created = await api('POST', '/api/real-videos', { presetId: 'real-01-ren-oc-chat' });
+  assert.equal(created.status, 201);
+  assert.equal(created.body.id, 'real-01-ren-oc-chat');
+  assert.equal(created.body.readyToRender, false);
+
+  // Upload 3 clip thô
+  for (const name of ['01_fail.mp4', '02_slicer.mp4', '03_pass.mp4']) {
+    const up = await fetch(`${base}/api/real-videos/real-01-ren-oc-chat/upload?filename=${name}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/octet-stream' },
+      body: Buffer.from('00000018667479706d703432', 'hex'),
+    });
+    assert.equal(up.status, 200);
+  }
+
+  const upd = await api('PUT', '/api/real-videos/real-01-ren-oc-chat', {
+    safeZone: 'universal',
+    publishStatus: 'approved',
+  });
+  assert.equal(upd.status, 200);
+  assert.equal(upd.body.readyToRender, true);
+  assert.equal(upd.body.safeZone, 'universal');
+  assert.equal(upd.body.publishStatus, 'approved');
+
+  const ren = await api('POST', '/api/real-videos/real-01-ren-oc-chat/render', { format: 'universal', voiceMode: 'none' });
+  assert.equal(ren.status, 202);
+
+  // Chờ render hoàn tất
+  for (let i = 0; i < 20; i++) {
+    const st = await api('GET', '/api/render-jobs/real:real-01-ren-oc-chat');
+    if (st.body.state === 'done') break;
+    await new Promise((r) => setTimeout(r, 30));
+  }
+
+  const mp4Res = await fetch(`${base}/api/real-videos/real-01-ren-oc-chat/media/mp4?format=universal`);
+  assert.equal(mp4Res.status, 200);
+  assert.ok((await mp4Res.arrayBuffer()).byteLength > 0);
+
+  const pvRes = await fetch(`${base}/api/real-videos/real-01-ren-oc-chat/media/preview.png?format=universal`);
+  assert.equal(pvRes.status, 200);
+
+  const delRaw = await api('DELETE', '/api/real-videos/real-01-ren-oc-chat/raw/03_pass.mp4');
+  assert.equal(delRaw.status, 200);
+  assert.equal(delRaw.body.readyToRender, false);
+
+  const delProj = await api('DELETE', '/api/real-videos/real-01-ren-oc-chat');
+  assert.equal(delProj.status, 200);
 });

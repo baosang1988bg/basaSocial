@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BASA3D · Video Preview Gallery</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --border: #2c3543;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.16);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(13, 17, 23, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .stat-pill strong {
+      color: var(--text);
+      margin-left: 4px;
+    }
+    .stat-pill.green strong { color: var(--green); }
+    .stat-pill.blue strong { color: var(--blue); }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab:hover {
+      border-color: #4b5563;
+      color: var(--text);
+    }
+    .tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fdba74;
+    }
+    .right-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .search-input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      width: 240px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .card:hover {
+      border-color: #424e61;
+    }
+    .card.is-approved {
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+    .card.is-posted {
+      opacity: 0.78;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .video-wrap {
+      position: relative;
+      background: #000;
+      aspect-ratio: 9 / 16;
+      max-height: 460px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .video-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+    .top-badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 6px;
+    }
+    .badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      backdrop-filter: blur(8px);
+      background: rgba(13, 17, 23, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+    .badge.v2 {
+      background: rgba(249, 115, 22, 0.88);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .badge.tk {
+      background: rgba(56, 189, 248, 0.82);
+      color: #082f49;
+    }
+    .badge.golden {
+      background: rgba(245, 158, 11, 0.92);
+      color: #451a03;
+    }
+    .badge.superseded {
+      background: rgba(107, 114, 128, 0.9);
+    }
+    .expand-btn {
+      pointer-events: auto;
+      background: rgba(13, 17, 23, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .expand-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .card-body {
+      padding: 13px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--text);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .caption-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      max-height: 110px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      flex: 1;
+      min-width: 78px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      border-color: #64748b;
+    }
+    .btn.approved-on {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: #86efac;
+    }
+    .btn.posted-on {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: #7dd3fc;
+    }
+    .btn.copy-ok {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fdba74;
+    }
+    .note-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 9px;
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+    .note-input:focus {
+      border-color: var(--accent);
+    }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 60px 20px;
+      font-size: 15px;
+    }
+
+    /* Lightbox */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 960px;
+      width: 100%;
+      max-height: 92vh;
+      display: grid;
+      grid-template-columns: minmax(280px, 420px) 1fr;
+      overflow: hidden;
+    }
+    @media (max-width: 780px) {
+      .modal {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+      }
+    }
+    .modal-video {
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-height: 90vh;
+    }
+    .modal-video video {
+      width: 100%;
+      height: 100%;
+      max-height: 90vh;
+      object-fit: contain;
+    }
+    .modal-side {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .close-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .modal-caption {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      white-space: pre-wrap;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .modal-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="top-row">
+        <div class="brand">
+          <div class="brand-dot"></div>
+          <h1>BASA3D · Video Preview Gallery</h1>
+          <span>Nhấn phát trực tiếp · Copy caption · Đánh dấu duyệt / đã đăng</span>
+        </div>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div class="controls">
+        <div class="tabs" id="tabs">
+          <button class="tab active" data-filter="ready">Nên đăng (21)</button>
+          <button class="tab" data-filter="v2">v2 · 48s (11)</button>
+          <button class="tab" data-filter="tiktok">TikTok · 25s (10)</button>
+          <button class="tab" data-filter="unapproved">Chưa duyệt</button>
+          <button class="tab" data-filter="approved">Đã duyệt</button>
+          <button class="tab" data-filter="posted">Đã đăng</button>
+        </div>
+        <div class="right-controls">
+          <label class="toggle-label">
+            <input type="checkbox" id="showSuperseded" />
+            Hiện 6 bản 25s trùng chủ đề v2
+          </label>
+          <input class="search-input" id="search" type="search" placeholder="Tìm chủ đề, số tập, giọng đọc..." />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" style="display:none;">Không có clip nào khớp bộ lọc hiện tại.</div>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-video">
+        <video id="modalVideo" controls playsinline></video>
+      </div>
+      <div class="modal-side">
+        <div class="modal-header">
+          <div>
+            <div id="modalBadges" style="display:flex;gap:6px;margin-bottom:6px;"></div>
+            <h2 id="modalTitle"></h2>
+            <div id="modalMeta" class="meta-row" style="margin-top:4px;"></div>
+          </div>
+          <button class="close-btn" id="closeModal">✕</button>
+        </div>
+        <div class="modal-caption" id="modalCaption"></div>
+        <div class="actions" id="modalActions"></div>
+        <div class="modal-nav">
+          <button class="btn" id="prevClip">← Clip trước</button>
+          <button class="btn" id="nextClip">Clip sau →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allClips = [];
+    let stateMap = {};
+    let currentFilter = 'ready';
+    let showSuperseded = false;
+    let searchQuery = '';
+    let filteredClips = [];
+    let modalIdx = -1;
+
+    function getClipState(clip) {
+      const saved = stateMap[clip.id] || {};
+      return {
+        approved: saved.approved !== undefined ? saved.approved : Boolean(clip.defaultApproved),
+        posted: Boolean(saved.posted),
+        note: saved.note || '',
+      };
+    }
+
+    async function saveClipPatch(id, patch) {
+      stateMap[id] = { ...(stateMap[id] || {}), ...patch };
+      render();
+      if (modalIdx >= 0 && filteredClips[modalIdx]?.id === id) {
+        renderModalContent();
+      }
+      try {
+        await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, patch }),
+        });
+      } catch (e) {
+        console.error('Save failed:', e);
+      }
+    }
+
+    function pauseOtherVideos(activeEl) {
+      document.querySelectorAll('video').forEach((v) => {
+        if (v !== activeEl && !v.paused) v.pause();
+      });
+    }
+
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = '✓ Đã copy';
+        btn.classList.add('copy-ok');
+        setTimeout(() => {
+          btn.textContent = prev;
+          btn.classList.remove('copy-ok');
+        }, 1400);
+      });
+    }
+
+    function renderStats() {
+      const ready = allClips.filter((c) => !c.superseded);
+      const approvedCount = ready.filter((c) => getClipState(c).approved).length;
+      const postedCount = ready.filter((c) => getClipState(c).posted).length;
+      document.getElementById('stats').innerHTML = `
+        <div class="stat-pill">Sẵn sàng đăng<strong>${ready.length}</strong></div>
+        <div class="stat-pill">v2 · 48s<strong>${ready.filter((c) => c.group === 'v2').length}</strong></div>
+        <div class="stat-pill">TikTok · 25s<strong>${ready.filter((c) => c.group === 'tiktok').length}</strong></div>
+        <div class="stat-pill green">Đã duyệt<strong>${approvedCount}/${ready.length}</strong></div>
+        <div class="stat-pill blue">Đã đăng<strong>${postedCount}/${ready.length}</strong></div>
+      `;
+    }
+
+    function computeFiltered() {
+      const q = searchQuery.trim().toLowerCase();
+      return allClips.filter((c) => {
+        if (c.superseded && !showSuperseded) return false;
+        const st = getClipState(c);
+        if (currentFilter === 'v2' && c.group !== 'v2') return false;
+        if (currentFilter === 'tiktok' && c.group !== 'tiktok') return false;
+        if (currentFilter === 'approved' && !st.approved) return false;
+        if (currentFilter === 'unapproved' && st.approved) return false;
+        if (currentFilter === 'posted' && !st.posted) return false;
+        if (q) {
+          const hay = `${c.ep} ${c.title} ${c.voice} ${c.caption} ${c.file}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function render() {
+      renderStats();
+      filteredClips = computeFiltered();
+      const grid = document.getElementById('grid');
+      const empty = document.getElementById('empty');
+
+      if (filteredClips.length === 0) {
+        grid.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+
+      grid.innerHTML = filteredClips
+        .map((c, idx) => {
+          const st = getClipState(c);
+          const groupBadge =
+            c.group === 'v2'
+              ? `<span class="badge v2">v2 · ${c.duration}</span>`
+              : `<span class="badge tk">TikTok · ${c.duration}</span>`;
+          const goldenBadge = c.golden ? `<span class="badge golden">★ Chuẩn v2</span>` : '';
+          const supBadge = c.superseded ? `<span class="badge superseded">Trùng v2</span>` : '';
+          return `
+            <article class="card ${st.approved ? 'is-approved' : ''} ${st.posted ? 'is-posted' : ''}">
+              <div class="video-wrap">
+                <video controls preload="metadata" playsinline src="${c.videoUrl}"></video>
+                <div class="top-badges">
+                  <div class="badge-group">
+                    <span class="badge">#${c.ep}</span>
+                    ${groupBadge}
+                    ${goldenBadge}
+                    ${supBadge}
+                  </div>
+                  <button class="expand-btn" data-expand="${idx}">⤢ Xem lớn</button>
+                </div>
+              </div>
+              <div class="card-body">
+                <h3 class="card-title">${c.title}</h3>
+                <div class="meta-row">
+                  <span>🎙 ${c.voice}</span>
+                  <span>📦 ${c.sizeMB} MB</span>
+                  <span title="${c.relPath}">📄 ${c.file.split('/').pop()}</span>
+                </div>
+                <div class="caption-box">${escapeHtml(c.caption)}</div>
+                <div class="actions">
+                  <button class="btn" data-copy="${c.id}">📋 Copy caption</button>
+                  <button class="btn ${st.approved ? 'approved-on' : ''}" data-approve="${c.id}">
+                    ${st.approved ? '✓ Đã duyệt' : 'Duyệt'}
+                  </button>
+                  <button class="btn ${st.posted ? 'posted-on' : ''}" data-post="${c.id}">
+                    ${st.posted ? '🚀 Đã đăng' : 'Đã đăng'}
+                  </button>
+                </div>
+                <input class="note-input" data-note="${c.id}" value="${escapeAttr(st.note)}" placeholder="Ghi chú nhanh (lịch đăng, cần sửa...)..." />
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      grid.querySelectorAll('video').forEach((v) => {
+        v.addEventListener('play', () => pauseOtherVideos(v));
+      });
+      grid.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const clip = allClips.find((x) => x.id === btn.dataset.copy);
+          if (clip) copyText(clip.caption, btn);
+        });
+      });
+      grid.querySelectorAll('[data-approve]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const clip = allClips.find((x) => x.id === btn.dataset.approve);
+          if (!clip) return;
+          const st = getClipState(clip);
+          saveClipPatch(clip.id, { approved: !st.approved });
+        });
+      });
+      grid.querySelectorAll('[data-post]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const clip = allClips.find((x) => x.id === btn.dataset.post);
+          if (!clip) return;
+          const st = getClipState(clip);
+          saveClipPatch(clip.id, { posted: !st.posted });
+        });
+      });
+      grid.querySelectorAll('[data-note]').forEach((input) => {
+        let timer;
+        input.addEventListener('input', () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            saveClipPatch(input.dataset.note, { note: input.value });
+          }, 400);
+        });
+      });
+      grid.querySelectorAll('[data-expand]').forEach((btn) => {
+        btn.addEventListener('click', () => openModal(Number(btn.dataset.expand)));
+      });
+    }
+
+    function openModal(idx) {
+      if (idx < 0 || idx >= filteredClips.length) return;
+      modalIdx = idx;
+      pauseOtherVideos(null);
+      document.getElementById('modalBackdrop').classList.add('open');
+      renderModalContent(true);
+    }
+
+    function renderModalContent(reloadVideo = false) {
+      const c = filteredClips[modalIdx];
+      if (!c) return;
+      const st = getClipState(c);
+      const vid = document.getElementById('modalVideo');
+      if (reloadVideo) {
+        vid.src = c.videoUrl;
+        vid.play().catch(() => {});
+      }
+      document.getElementById('modalBadges').innerHTML = `
+        <span class="badge">#${c.ep}</span>
+        <span class="badge ${c.group === 'v2' ? 'v2' : 'tk'}">${c.group === 'v2' ? 'v2' : 'TikTok'} · ${c.duration}</span>
+        ${c.golden ? '<span class="badge golden">★ Chuẩn v2</span>' : ''}
+      `;
+      document.getElementById('modalTitle').textContent = c.title;
+      document.getElementById('modalMeta').innerHTML = `<span>🎙 ${c.voice}</span><span>📦 ${c.sizeMB} MB</span><span>📄 ${c.relPath}</span>`;
+      document.getElementById('modalCaption').textContent = c.caption;
+
+      const actionsEl = document.getElementById('modalActions');
+      actionsEl.innerHTML = `
+        <button class="btn" id="mCopy">📋 Copy caption</button>
+        <button class="btn ${st.approved ? 'approved-on' : ''}" id="mApprove">${st.approved ? '✓ Đã duyệt' : 'Duyệt'}</button>
+        <button class="btn ${st.posted ? 'posted-on' : ''}" id="mPost">${st.posted ? '🚀 Đã đăng' : 'Đã đăng'}</button>
+      `;
+      document.getElementById('mCopy').onclick = (e) => copyText(c.caption, e.target);
+      document.getElementById('mApprove').onclick = () => saveClipPatch(c.id, { approved: !st.approved });
+      document.getElementById('mPost').onclick = () => saveClipPatch(c.id, { posted: !st.posted });
+    }
+
+    function closeModal() {
+      const vid = document.getElementById('modalVideo');
+      vid.pause();
+      vid.removeAttribute('src');
+      vid.load();
+      document.getElementById('modalBackdrop').classList.remove('open');
+      modalIdx = -1;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    }
+    function escapeAttr(s) {
+      return escapeHtml(s).replace(/'/g, '&#39;');
+    }
+
+    document.getElementById('tabs').addEventListener('click', (e) => {
+      const tab = e.target.closest('.tab');
+      if (!tab) return;
+      document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+      tab.classList.add('active');
+      currentFilter = tab.dataset.filter;
+      render();
+    });
+    document.getElementById('showSuperseded').addEventListener('change', (e) => {
+      showSuperseded = e.target.checked;
+      render();
+    });
+    document.getElementById('search').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    });
+    document.getElementById('prevClip').addEventListener('click', () => {
+      if (modalIdx > 0) openModal(modalIdx - 1);
+    });
+    document.getElementById('nextClip').addEventListener('click', () => {
+      if (modalIdx < filteredClips.length - 1) openModal(modalIdx + 1);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (modalIdx < 0) return;
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'ArrowLeft' && modalIdx > 0) openModal(modalIdx - 1);
+      if (e.key === 'ArrowRight' && modalIdx < filteredClips.length - 1) openModal(modalIdx + 1);
+    });
+
+    async function init() {
+      const res = await fetch('/api/clips');
+      const data = await res.json();
+      allClips = data.clips || [];
+      stateMap = data.state || {};
+      render();
+    }
+    init();
+  </script>
+</body>
+</html>

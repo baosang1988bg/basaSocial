@@ -25,6 +25,10 @@ export function loadVoiceSettings(baseDir = getBooksDir()) {
     geminiVoiceName: raw.geminiVoiceName || 'Kore',
     geminiStylePrompt:
       raw.geminiStylePrompt || 'Đọc tiếng Việt trầm ấm, tự nhiên, ngắt nghỉ rõ ràng như người kể chuyện sách hay:',
+    basattsHostUrl: raw.basattsHostUrl || process.env.BASATTS_HOST_URL || 'http://localhost:7860',
+    voiceSpeed: Number.isFinite(Number(raw.voiceSpeed)) ? Math.max(0.6, Math.min(1.5, Number(raw.voiceSpeed))) : 1.02,
+    voicePreset: ['expressive', 'warm-story', 'neutral'].includes(raw.voicePreset) ? raw.voicePreset : 'expressive',
+    voiceEqPreset: ['auto', 'tiktok-bright', 'studio-warm', 'broadcast', 'none'].includes(raw.voiceEqPreset) ? raw.voiceEqPreset : 'auto',
     imageProvider: raw.imageProvider || 'pollinations',
     defaultVisualCombo: raw.defaultVisualCombo || 'auto-smart',
     defaultLayoutMode: raw.defaultLayoutMode || 'visual-focus',
@@ -41,6 +45,10 @@ export function getPublicVoiceSettings(baseDir = getBooksDir()) {
     hasGeminiKey: Boolean(s.geminiApiKey),
     geminiVoiceName: s.geminiVoiceName,
     geminiStylePrompt: s.geminiStylePrompt,
+    basattsHostUrl: s.basattsHostUrl,
+    voiceSpeed: s.voiceSpeed,
+    voicePreset: s.voicePreset,
+    voiceEqPreset: s.voiceEqPreset,
     imageProvider: s.imageProvider,
     defaultVisualCombo: s.defaultVisualCombo,
     defaultLayoutMode: s.defaultLayoutMode,
@@ -81,6 +89,18 @@ export function saveVoiceSettings(patch = {}, baseDir = getBooksDir()) {
   }
   if (typeof patch.geminiStylePrompt === 'string') {
     next.geminiStylePrompt = patch.geminiStylePrompt.trim();
+  }
+  if (typeof patch.basattsHostUrl === 'string') {
+    next.basattsHostUrl = patch.basattsHostUrl.trim().replace(/\/+$/, '');
+  }
+  if (patch.voiceSpeed !== undefined && Number.isFinite(Number(patch.voiceSpeed))) {
+    next.voiceSpeed = Math.max(0.6, Math.min(1.5, Number(patch.voiceSpeed)));
+  }
+  if (typeof patch.voicePreset === 'string' && ['expressive', 'warm-story', 'neutral'].includes(patch.voicePreset)) {
+    next.voicePreset = patch.voicePreset;
+  }
+  if (typeof patch.voiceEqPreset === 'string' && ['auto', 'tiktok-bright', 'studio-warm', 'broadcast', 'none'].includes(patch.voiceEqPreset)) {
+    next.voiceEqPreset = patch.voiceEqPreset;
   }
   if (typeof patch.imageProvider === 'string' && ['pollinations', 'gemini'].includes(patch.imageProvider)) {
     next.imageProvider = patch.imageProvider;

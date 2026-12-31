@@ -1,0 +1,201 @@
+{
+  "sfx": [
+    {
+      "t": 0.08,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 0.9,
+      "name": "punch",
+      "gain": -5
+    },
+    {
+      "t": 1.15,
+      "name": "error",
+      "gain": -8
+    },
+    {
+      "t": 3.45,
+      "name": "swipe",
+      "gain": -10
+    },
+    {
+      "t": 4.5,
+      "name": "hiss",
+      "gain": -11
+    },
+    {
+      "t": 6.2,
+      "name": "thud",
+      "gain": -7
+    },
+    {
+      "t": 9.4,
+      "name": "whoosh",
+      "gain": -7
+    },
+    {
+      "t": 11.4,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 13.8,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 17.5,
+      "name": "paper",
+      "gain": -8
+    },
+    {
+      "t": 18.4,
+      "name": "ding",
+      "gain": -12
+    },
+    {
+      "t": 21.9,
+      "name": "swipe",
+      "gain": -9
+    },
+    {
+      "t": 23.2,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 26.2,
+      "name": "success",
+      "gain": -11
+    },
+    {
+      "t": 30,
+      "name": "pop",
+      "gain": -7
+    },
+    {
+      "t": 31.4,
+      "name": "error",
+      "gain": -9
+    },
+    {
+      "t": 34,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 35.2,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 35.6,
+      "name": "sparkle",
+      "gain": -10
+    },
+    {
+      "t": 38.2,
+      "name": "swoosh",
+      "gain": -8
+    },
+    {
+      "t": 38.45,
+      "name": "pop",
+      "gain": -8
+    },
+    {
+      "t": 40.5,
+      "name": "pop",
+      "gain": -8
+    },
+    {
+      "t": 42.6,
+      "name": "stamp",
+      "gain": -5
+    },
+    {
+      "t": 44.7,
+      "name": "swoosh",
+      "gain": -8
+    },
+    {
+      "t": 45.2,
+      "name": "success",
+      "gain": -9
+    }
+  ],
+  "voice": {
+    "speaker": "Hải Đăng",
+    "lines": [
+      {
+        "t": 0.25,
+        "text": "Bản in 3D xong mà phủ đầy tơ nhện chằng chịt?",
+        "say": "Bản in ba đê xong mà phủ đầy tơ nhện chằng chịt?"
+      },
+      {
+        "t": 3.5,
+        "text": "Nhiều bạn kéo rút nhựa quá dài khiến đầu phun hút khí dễ tắc.",
+        "say": "Nhiều bạn kéo rút nhựa quá dài khiến đầu phun hút khí dễ tắc."
+      },
+      {
+        "t": 6.9,
+        "text": "Trong khi thủ phạm chính lại là cuộn nhựa bị ẩm!",
+        "say": "Trong khi thủ phạm chính lại là cuộn nhựa bị ẩm!"
+      },
+      {
+        "t": 9.6,
+        "text": "Bên trong đầu phun 210 độ, hạt nước ngậm trong nhựa sôi bốc hơi.",
+        "say": "Bên trong đầu phun hai trăm mười độ, hạt nước ngậm trong nhựa sôi bốc hơi."
+      },
+      {
+        "t": 13.7,
+        "text": "Bọt hơi nở to đẩy nhựa rỉ liên tục ra mũi phun thành sợi tơ.",
+        "say": "Bọt hơi nở to đẩy nhựa rỉ liên tục ra mũi phun thành sợi tơ."
+      },
+      {
+        "t": 17.7,
+        "text": "Giống nồi nước đang sôi sùng sục, đậy nắp cỡ nào hơi vẫn đẩy trào ra.",
+        "say": "Giống nồi nước đang sôi sùng sục, đậy nắp cỡ nào hơi vẫn đẩy trào ra."
+      },
+      {
+        "t": 21.95,
+        "text": "Cách xử lý tận gốc là sấy khô nhựa PLA 50 đến 55 độ trong 8 giờ.",
+        "say": "Cách xử lý tận gốc là sấy khô nhựa pê lờ a năm mươi đến năm lăm độ trong tám giờ."
+      },
+      {
+        "t": 26.55,
+        "text": "Xong cất hộp kín giữ ẩm dưới 20 phần trăm, bản in sạch tơ ngay!",
+        "say": "Xong cất hộp kín giữ ẩm dưới hai mươi phần trăm, bản in sạch tơ ngay!"
+      },
+      {
+        "t": 30.2,
+        "text": "Nhưng khoan! Nếu nhựa đã sấy khô rồi mà vẫn còn ít tơ nhẹ?",
+        "say": "Nhưng khoan! Nếu nhựa đã sấy khô rồi mà vẫn còn ít tơ nhẹ?"
+      },
+      {
+        "t": 34.2,
+        "text": "Lúc đó mới hạ nhiệt đầu phun 5 đến 10 độ và bật Wipe lau mũi.",
+        "say": "Lúc đó mới hạ nhiệt đầu phun năm đến mười độ và bật quai lau mũi."
+      },
+      {
+        "t": 38.15,
+        "text": "Chốt lại: sấy PLA 50 đến 55 độ 8 giờ và cất hộp kín dưới 20 phần trăm ẩm.",
+        "say": "Chốt lại: sấy pê lờ a năm mươi đến năm lăm độ tám giờ và cất hộp kín dưới hai mươi phần trăm ẩm."
+      },
+      {
+        "t": 42.95,
+        "text": "Khô rồi mới hạ nhiệt nhé!",
+        "say": "Khô rồi mới hạ nhiệt nhé!"
+      },
+      {
+        "t": 44.95,
+        "text": "Lưu lại cho mẻ in tới và theo dõi BASA3D nhé!",
+        "say": "Lưu lại cho mẻ in tới và theo dõi Ba Sa Ba Đê nhé!"
+      }
+    ],
+    "engine": "vieneu"
+  },
+  "music": null
+}

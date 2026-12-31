@@ -1,0 +1,41 @@
+{
+  "id": "261210075941-011-1aad",
+  "templateId": "011",
+  "templateTitle": "Giấy cắt dán giải thích",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "DEMO BLUEPRINT V2 — VÌ SAO LỖ ỐC IN 3D LUÔN BỊ CHẬT?\n1) Hook: Thiết kế lỗ 5.0 mm nhưng in ra chỉ còn 4.6 mm, ốc M5 không đút lọt.\n2) Nguyên nhân 1 (Bẫy #1): File STL biến đường tròn thành đa giác dây cung ăn lẹm vào trong.\n3) Nguyên nhân 2 (Bẫy #2): Đầu phun 200°C đi vòng hẹp kéo sợi nhựa nóng co về tâm.\n4) Giải pháp: Bật X-Y Hole Compensation +0.20 mm trong Bambu Studio — chỉ nới lỗ trong, giữ nguyên kích thước ngoài 20.0 mm.\n5) Tóm tắt 3 quy tắc + chào kết BASA 3D.",
+  "durationS": 25,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "none",
+    "voice": "auto",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "done",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-10T07:59:41.615Z",
+  "updatedAt": "2026-12-10T10:23:58.747Z",
+  "engine": "manual",
+  "output": {
+    "mp4": "out.mp4",
+    "preview": "preview.jpg",
+    "width": 1080,
+    "height": 1920,
+    "fps": "30/1",
+    "duration": 25,
+    "exported": "/Users/sangpls/Documents/AI00/BaSaSocial/videos/2026-12-10-011-demo-blueprint-v2-vi-sao-lo-oc-in-3d-luo-2.mp4"
+  }
+}

@@ -16,6 +16,23 @@ export const CLIP_PUBLISH_STATUSES = [
 ];
 const VALID_PUBLISH_STATUS_IDS = new Set(CLIP_PUBLISH_STATUSES.map((s) => s.id));
 
+export const PUBLISH_PLATFORMS = [
+  { id: 'tiktok', short: 'TT', label: 'TikTok' },
+  { id: 'facebook', short: 'FB', label: 'FB Reels' },
+  { id: 'youtube', short: 'YT', label: 'YT Shorts' },
+  { id: 'instagram', short: 'IG', label: 'IG Reels' },
+];
+
+export function normalizePublishedPlatforms(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  return {
+    tiktok: Boolean(src.tiktok),
+    facebook: Boolean(src.facebook),
+    youtube: Boolean(src.youtube),
+    instagram: Boolean(src.instagram),
+  };
+}
+
 export function normalizePublishStatus(val, { hasMp4 = false } = {}) {
   const clean = String(val || '').trim();
   if (VALID_PUBLISH_STATUS_IDS.has(clean)) return clean;
@@ -102,6 +119,10 @@ function detectClipMeta(jobId, registry, paths) {
   const inClips = fs.existsSync(path.join(clipDir, 'scene', 'index.html'));
   const hasMp4 = fs.existsSync(path.join(jobDir, 'out.mp4')) || fs.existsSync(path.join(clipDir, 'out.mp4'));
   const publishStatus = normalizePublishStatus(job?.publishStatus || brief?.publishStatus, { hasMp4 });
+  const publishedPlatforms = normalizePublishedPlatforms(job?.publishedPlatforms || brief?.publishedPlatforms);
+  const publishedAt = job?.publishedAt || brief?.publishedAt || null;
+  const publishedNote = String(job?.publishedNote ?? brief?.publishedNote ?? '').trim();
+  const format = String(brief?.format || (tpl === '011' && durationS >= 40 ? '011-story-v2' : tpl || '011'));
 
   let syncStatus = 'ONLY_CLIPS';
   const syncDiffs = [];
@@ -134,9 +155,13 @@ function detectClipMeta(jobId, registry, paths) {
     syncStatus,
     syncDiffs,
     hasMp4,
-    hasPreview: fs.existsSync(path.join(jobDir, 'preview.jpg')) || fs.existsSync(path.join(clipDir, 'preview.jpg')),
+    hasPreview: fs.existsSync(path.join(jobDir, 'preview.jpg')) || fs.existsSync(path.join(clipDir, 'preview.jpg')) || fs.existsSync(path.join(jobDir, 'scene', 'preview.jpg')),
     hasAudioPreview: fs.existsSync(path.join(primaryDir, 'preview-audio.wav')),
     publishStatus,
+    publishedPlatforms,
+    publishedAt,
+    publishedNote,
+    format,
     voiceSpeaker: audio ? (audio.voice?.speaker || 'none') : (job?.audio?.voice || 'none'),
     voiceCount: Array.isArray(audio?.voice?.lines) ? audio.voice.lines.length : 0,
     musicStyle: audio ? (audio.music?.style || 'none') : (channelId === 'basa3d' ? 'none' : (job?.audio?.music || 'none')),
@@ -314,6 +339,10 @@ export function listChannelClips({ channel = 'all', excludeChannel = '', publish
       hasPreview: m.hasPreview,
       hasAudioPreview: m.hasAudioPreview,
       publishStatus: m.publishStatus,
+      publishedPlatforms: m.publishedPlatforms,
+      publishedAt: m.publishedAt,
+      publishedNote: m.publishedNote,
+      format: m.format,
       voiceSpeaker: m.voiceSpeaker,
       voiceCount: m.voiceCount,
       musicStyle: m.musicStyle,
@@ -353,6 +382,10 @@ export function getClipDetail(jobId, opts = {}) {
     hasPreview: m.hasPreview,
     hasAudioPreview: m.hasAudioPreview,
     publishStatus: m.publishStatus,
+    publishedPlatforms: m.publishedPlatforms,
+    publishedAt: m.publishedAt,
+    publishedNote: m.publishedNote,
+    format: m.format,
     hasSceneBackup: fs.existsSync(`${scenePath}.bak`),
     job: m.job,
     brief: m.brief,
@@ -398,30 +431,77 @@ function getWritableDirs(safeId, paths, syncBoth = true) {
   return dirs;
 }
 
-export function updateClipStatus(jobId, publishStatus, opts = {}) {
+export function updateClipStatus(jobId, statusOrPatch, opts = {}) {
   const safeId = sanitizeJobId(jobId);
-  const cleanStatus = String(publishStatus || '').trim();
-  if (!VALID_PUBLISH_STATUS_IDS.has(cleanStatus)) {
-    const err = new Error(`Trạng thái không hợp lệ (${cleanStatus}). Chỉ chấp nhận: ${[...VALID_PUBLISH_STATUS_IDS].join(', ')}`);
-    err.status = 400;
-    throw err;
+  const isObj = statusOrPatch && typeof statusOrPatch === 'object' && !Array.isArray(statusOrPatch);
+  const patch = isObj ? statusOrPatch : { publishStatus: statusOrPatch };
+
+  if (patch.publishStatus !== undefined) {
+    const checkStatus = String(patch.publishStatus || '').trim();
+    if (!VALID_PUBLISH_STATUS_IDS.has(checkStatus)) {
+      const err = new Error(`Trạng thái không hợp lệ (${checkStatus}). Chỉ chấp nhận: ${[...VALID_PUBLISH_STATUS_IDS].join(', ')}`);
+      err.status = 400;
+      throw err;
+    }
   }
+
   const paths = resolvePaths(opts);
   const dirs = getWritableDirs(safeId, paths, true);
   if (!dirs.length) return null;
 
+  const registry = loadChannelsRegistry(opts);
+  const current = detectClipMeta(safeId, registry, paths);
+
+  let nextPlatforms = current.publishedPlatforms;
+  if (patch.clearPlatforms) {
+    nextPlatforms = normalizePublishedPlatforms({});
+  } else if (patch.publishedPlatforms !== undefined) {
+    nextPlatforms = normalizePublishedPlatforms({
+      ...current.publishedPlatforms,
+      ...patch.publishedPlatforms,
+    });
+  }
+  const hasAnyPlatform = Object.values(nextPlatforms).some(Boolean);
+
+  let cleanStatus;
+  if (patch.publishStatus !== undefined) {
+    cleanStatus = String(patch.publishStatus || '').trim();
+  } else {
+    cleanStatus = hasAnyPlatform && current.publishStatus !== 'published' ? 'published' : current.publishStatus;
+  }
+
   const now = new Date().toISOString();
+  let nextPublishedAt = current.publishedAt;
+  if (patch.publishedAt !== undefined) {
+    nextPublishedAt = patch.publishedAt ? String(patch.publishedAt) : null;
+  } else if (cleanStatus === 'published' && !nextPublishedAt) {
+    nextPublishedAt = now;
+  } else if (cleanStatus !== 'published' && patch.clearPlatforms) {
+    nextPublishedAt = null;
+  }
+
+  const nextNote =
+    patch.publishedNote !== undefined
+      ? String(patch.publishedNote ?? '').trim().slice(0, 400)
+      : current.publishedNote;
+
   for (const d of dirs) {
     const jPath = path.join(d, 'job.json');
     const jObj = readJsonSafe(jPath);
     if (jObj) {
       jObj.publishStatus = cleanStatus;
+      jObj.publishedPlatforms = nextPlatforms;
+      jObj.publishedAt = nextPublishedAt;
+      jObj.publishedNote = nextNote;
       jObj.updatedAt = now;
       fs.writeFileSync(jPath, JSON.stringify(jObj, null, 2) + '\n', 'utf8');
     } else {
       const bPath = path.join(d, 'brief.json');
       const bObj = readJsonSafe(bPath) || {};
       bObj.publishStatus = cleanStatus;
+      bObj.publishedPlatforms = nextPlatforms;
+      bObj.publishedAt = nextPublishedAt;
+      bObj.publishedNote = nextNote;
       fs.writeFileSync(bPath, JSON.stringify(bObj, null, 2) + '\n', 'utf8');
     }
   }
@@ -534,7 +614,7 @@ export function autoFitClipAudio(jobId, opts = {}) {
   return updateClipAudio(jobId, { voice: { ...detail.audio.voice, lines: nextLines }, durationS }, opts);
 }
 
-export function updateClipScene(jobId, { replacements, rawHtml, restoreBackup = false, syncBoth = true } = {}, opts = {}) {
+export function updateClipScene(jobId, { replacements, rawHtml, restoreBackup = false, safeZone = null, syncBoth = true } = {}, opts = {}) {
   const safeId = sanitizeJobId(jobId);
   const paths = resolvePaths(opts);
   const detail = getClipDetail(safeId, opts);
@@ -560,6 +640,14 @@ export function updateClipScene(jobId, { replacements, rawHtml, restoreBackup = 
 
   let nextHtml = typeof rawHtml === 'string' ? rawHtml : detail.sceneHtml;
   let replacedCount = 0;
+  if (safeZone && ['tiktok', 'reels', 'shorts', 'universal', 'full'].includes(safeZone)) {
+    if (/data-safe-zone="[^"]*"/.test(nextHtml)) {
+      nextHtml = nextHtml.replace(/data-safe-zone="[^"]*"/, `data-safe-zone="${safeZone}"`);
+    } else {
+      nextHtml = nextHtml.replace(/(<div\s+id="root"[^>]*)(>)/, `$1 data-safe-zone="${safeZone}"$2`);
+    }
+    replacedCount++;
+  }
   if (Array.isArray(replacements)) {
     for (const rep of replacements) {
       const from = String(rep?.from || '');
@@ -618,6 +706,19 @@ export function syncClip(jobId, direction = 'export', opts = {}) {
     }
     fs.copyFileSync(a, b);
     copied++;
+  }
+  const srcMedia = path.join(src, 'scene', 'media');
+  if (fs.existsSync(srcMedia) && fs.statSync(srcMedia).isDirectory()) {
+    const dstMedia = path.join(toRoot, safeId, 'scene', 'media');
+    fs.mkdirSync(dstMedia, { recursive: true });
+    for (const file of fs.readdirSync(srcMedia)) {
+      const a = path.join(srcMedia, file);
+      if (!fs.statSync(a).isFile()) continue;
+      const b = path.join(dstMedia, file);
+      if (fs.existsSync(b) && fs.readFileSync(a).equals(fs.readFileSync(b))) continue;
+      fs.copyFileSync(a, b);
+      copied++;
+    }
   }
   return { ok: true, direction, jobId: safeId, copied, clip: getClipDetail(safeId, opts) };
 }

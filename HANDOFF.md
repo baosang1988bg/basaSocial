@@ -84,7 +84,14 @@ File này giúp session mới nắm toàn bộ bối cảnh mà không cần đ�
 - Đồng bộ đa kênh: `node scripts/sync-clips.mjs status --channel <slug>` / `export --channel <slug>` / `import --channel <slug>`.
 - Render trên Windows theo từng kênh: `scripts\auto\render-channel.cmd <slug>` (với kênh tiếng Anh `what-if-30s`, cài giọng offline 1 lần: `pip install kokoro soundfile`).
 
-## 8. Nguồn Bambu Lab Wiki đã dùng
+## 8. Định dạng Video Thật Tự Quay BASA3D (`real-video` · cập nhật 10/12/2026)
+- **Định dạng song song với mẫu `011`:** Quay tay thật (`Faceless Real-Hands`, đạo cụ 2 màu nóng=lỗi / mát=chuẩn, giữ âm thanh ASMR thật) + **Split-Screen Bambu Studio 2 tầng** + 2 lớp chữ chuẩn Safe Zone, thời lượng gọn **16–20 giây**.
+- **Skill chính thức:** `.agents/skills/basa3d-real-video/SKILL.md` và `.claude/skills/basa3d-real-video/SKILL.md`.
+- **Pipeline dựng tự động:** `scripts/build-real-reel.mjs` (đã test render thực tế trên Mac, hỗ trợ `--format tiktok|reels|shorts|universal`, `--all-formats`, `--safe-guide`, `--preview`, giữ ASMR + trộn VieNeu/Edge-TTS/giọng thu thật + `-14 LUFS`).
+- **Playbook & 10 kịch bản quay gộp sẵn:** `content/basa3d-real-video-playbook.md` · Mẫu cấu hình: `templates/basa3d-real-reel/`.
+- **Thư mục dự án quay thật:** `projects/basa3d-real/<slug>/` (theo dõi `reel.json` qua git; `raw/` và `.build/` bị gitignore). Tập đầu tiên đã tạo sẵn tại `projects/basa3d-real/real-01-ren-oc-chat/reel.json`.
+
+## 9. Nguồn Bambu Lab Wiki đã dùng
 - Printed model warping: https://wiki.bambulab.com/en/knowledge-sharing/printed-model-warping
 - Filament drying: https://wiki.bambulab.com/en/filament-acc/filament/dry-filament
 - Stringing/oozing: https://wiki.bambulab.com/en/filament-acc/filament/print-quality/stringing-oozing

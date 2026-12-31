@@ -1,0 +1,1356 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<style>
+  html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#F3ECDD; }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,0) 106px, #E59A9A 106px, #E59A9A 110px, rgba(0,0,0,0) 110px),
+      repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 56px, #D8DCE3 56px 58px),
+      #F3ECDD; }
+  #bpBg { position:absolute; left:0; top:0; width:1080px; height:1920px; pointer-events:none; opacity:0;
+    background:
+      linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px) 0 0 / 54px 54px,
+      linear-gradient(180deg, rgba(255,255,255,0.08) 1px, transparent 1px) 0 0 / 54px 54px,
+      radial-gradient(circle at 50% 42%, #1D55A3 0%, #10356B 100%); }
+  #holes { position:absolute; left:26px; top:0; width:40px; height:1920px; }
+  #sv { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+  #grain { position:absolute; left:0; top:0; width:1080px; height:1920px; opacity:.45; pointer-events:none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="48" data-fps="30" data-width="1080" data-height="1920" data-safe-zone="tiktok">
+  <div id="bpBg"></div>
+  <svg id="holes" viewBox="0 0 40 1920"></svg>
+  <svg id="sv" viewBox="0 0 1080 1920"></svg>
+  <canvas id="grain" width="540" height="960"></canvas>
+</div>
+<script>
+(function(){
+const { prog, ease, lerp, clamp, rng } = VideoScene;
+const ob = ease.outBack, oc = ease.outCubic, io = ease.inOutCubic;
+const NAVY = '#26315C', RED = '#D9483B', ORANGE = '#E86A17', MUST = '#E3B94A', TEAL = '#2E9B8A', CREAM = '#F3ECDD', IVORY = '#F7F3EA', BAMBU = '#00AE42';
+const BV = "'Be Vietnam Pro', sans-serif", PF = "'Playfair Display', serif", PH = "'Patrick Hand', sans-serif";
+let el = {};
+
+function jag(pts, seed, j = 2.0, step = 18) {
+  const r = rng(seed), out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+    const n = Math.max(1, Math.ceil(L / step)), nx = -dy / L, ny = dx / L;
+    for (let k = 0; k < n; k++) {
+      const o = (r() - 0.5) * 2 * j;
+      out.push([(a[0] + dx * k / n + nx * o).toFixed(1), (a[1] + dy * k / n + ny * o).toFixed(1)]);
+    }
+  }
+  return 'M' + out.map(p => p.join(',')).join('L') + 'Z';
+}
+const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+const ell = (cx, cy, rx, ry, n = 36) => Array.from({ length: n }, (_, i) => [cx + rx * Math.cos(i / n * 6.2832), cy + ry * Math.sin(i / n * 6.2832)]);
+let SEED = 107;
+function piece(pts, fill, extra = '') {
+  const d = jag(pts, SEED++);
+  return `<path d="${d}" fill="rgba(35,28,20,.11)" transform="translate(0,9)"/>` +
+         `<path d="${d}" fill="rgba(35,28,20,.22)" transform="translate(0,5)"/>` +
+         `<path d="${d}" fill="${fill}" ${extra}/>`;
+}
+function star(cx, cy, R, col) {
+  const p = [];
+  for (let i = 0; i < 10; i++) {
+    const a = -1.5708 + i * 0.6283, r = i % 2 ? R * 0.45 : R;
+    p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+  }
+  return piece(p, col);
+}
+function g(id, inner, extra = '') { return `<g id="${id}" ${extra}>${inner}</g>`; }
+
+// Vector icons (avoid missing font glyphs)
+function icoCheck(x, y, s, col) {
+  return `<path d="M${x} ${y + s * 0.52} L${x + s * 0.36} ${y + s * 0.88} L${x + s} ${y + s * 0.12}" fill="none" stroke="${col}" stroke-width="${(s * 0.2).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+function icoCross(x, y, s, col) {
+  return `<path d="M${x + s * 0.14} ${y + s * 0.14} L${x + s * 0.86} ${y + s * 0.86} M${x + s * 0.86} ${y + s * 0.14} L${x + s * 0.14} ${y + s * 0.86}" fill="none" stroke="${col}" stroke-width="${(s * 0.2).toFixed(1)}" stroke-linecap="round"/>`;
+}
+function spoolSvg(cx, cy, w, h, col = TEAL) {
+  const x = cx - w / 2, y = cy - h / 2;
+  return `<ellipse cx="${cx}" cy="${cy + h * 0.42}" rx="${w * 0.52}" ry="${h * 0.28}" fill="rgba(25,35,55,.22)"/>` +
+    `<ellipse cx="${cx}" cy="${cy + h * 0.26}" rx="${w * 0.5}" ry="${h * 0.26}" fill="#1E7B6D"/>` +
+    `<rect x="${x + w * 0.08}" y="${y + h * 0.22}" width="${w * 0.84}" height="${h * 0.48}" fill="${col}"/>` +
+    `<ellipse cx="${cx}" cy="${cy - h * 0.16}" rx="${w * 0.5}" ry="${h * 0.26}" fill="#4CC2B0" stroke="#1E7B6D" stroke-width="4"/>` +
+    `<ellipse cx="${cx}" cy="${cy - h * 0.16}" rx="${w * 0.18}" ry="${h * 0.09}" fill="${NAVY}"/>` +
+    `<ellipse cx="${cx}" cy="${cy - h * 0.16}" rx="${w * 0.36}" ry="${h * 0.18}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-dasharray="10 8"/>`;
+}
+
+// Reusable hook J-shape paths (top half & bottom half for snap animation)
+function buildScene() {
+  let s = '';
+
+  // Subtle corner decorations (outside main hero area)
+  s += g('dc0', piece(ell(38, 420, 14, 14), '#3FA9F5')) +
+       g('dc1', star(1038, 360, 22, MUST)) +
+       g('dc2', piece([[1020, 1420], [1058, 1446], [1016, 1470]], '#F29BB0')) +
+       g('dc3', star(44, 1440, 20, RED));
+
+  // =========================================================
+  // TOP BANNER / DATA BADGES (y = 85..210)
+  // =========================================================
+  s += g('topHookBanner',
+    `<g transform="rotate(-1.5 540 148)">` +
+    piece(rect(92, 92, 896, 114), ORANGE) +
+    `<path d="${jag(rect(76, 82, 118, 36), 901, 2.5, 10)}" fill="${MUST}" opacity=".85" transform="rotate(-18 135 100)"/>` +
+    `<path d="${jag(rect(886, 82, 118, 36), 902, 2.5, 10)}" fill="#52C4B4" opacity=".82" transform="rotate(18 945 100)"/>` +
+    `<text x="540" y="168" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="54" letter-spacing="2" fill="#FFFFFF">KHOAN HÃY IN ĐẶC 100%</text>` +
+    `</g>`);
+
+  const pillBadge = (id, text, bg, fg, border) => g(id,
+    `<g>` +
+    `<rect x="114" y="102" width="852" height="92" rx="46" fill="rgba(20,30,55,.2)" transform="translate(0,8)"/>` +
+    `<rect x="114" y="102" width="852" height="92" rx="46" fill="${bg}" stroke="${border}" stroke-width="6"/>` +
+    `<text x="540" y="164" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="40" fill="${fg}">${text}</text>` +
+    `</g>`);
+
+  s += pillBadge('bgSolid', 'IN ĐẶC 100%: TỐN GẦN 3 LẦN NHỰA', '#FFFFFF', RED, RED) +
+       pillBadge('bgBp', 'CƠ CHẾ CHỊU UỐN: VỎ GÁNH LỰC', '#FFB830', '#122A54', '#FFFFFF') +
+       pillBadge('bgBike', 'KHUNG XE ĐẠP = ỐNG RỖNG', '#FFFFFF', '#1E8273', TEAL) +
+       pillBadge('bgWalls', '2 LÊN 4 LỚP VỎ · THÊM VÀI PHÚT IN', '#FFFFFF', ORANGE, ORANGE) +
+       pillBadge('bgScrew', 'KẸP / BẮT VÍT: TĂNG INFILL + GYROID', '#FFFFFF', '#0D8A38', BAMBU) +
+       pillBadge('bgSum', 'BẢNG TÓM TẮT · LƯU LẠI DÙNG NGAY', MUST, NAVY, NAVY);
+
+  // =========================================================
+  // SCENE 1 (0.0 - 3.5s): HOOK - MÓC CHỮ J TREO TẠ GÃY RẮC
+  // =========================================================
+  let sc1 = '';
+  // 2 UI sliders on top (Infill vs Wall loops)
+  sc1 += g('hSliderL',
+    piece(rect(108, 240, 404, 96), '#FFFFFF') +
+    `<rect x="132" y="264" width="48" height="48" rx="8" fill="#FFF3E8" stroke="${ORANGE}" stroke-width="4"/>` +
+    `<path d="M148 264 V312 M164 264 V312 M132 280 H180 M132 296 H180" stroke="${ORANGE}" stroke-width="3"/>` +
+    `<rect x="200" y="282" width="280" height="12" rx="6" fill="#E2E8F0"/>` +
+    `<rect id="hSlFillL" x="200" y="282" width="120" height="12" rx="6" fill="${ORANGE}"/>` +
+    `<circle id="hSlKnobL" cx="320" cy="288" r="18" fill="#FFFFFF" stroke="${ORANGE}" stroke-width="6"/>` +
+    `<text x="340" y="268" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="${ORANGE}">INFILL</text>`);
+
+  sc1 += g('hSliderR',
+    piece(rect(568, 240, 404, 96), '#FFFFFF') +
+    `<rect x="592" y="264" width="48" height="48" rx="8" fill="#E8FAF6" stroke="${TEAL}" stroke-width="5"/>` +
+    `<rect x="602" y="274" width="28" height="28" rx="4" fill="none" stroke="${TEAL}" stroke-width="4"/>` +
+    `<rect x="660" y="282" width="280" height="12" rx="6" fill="#E2E8F0"/>` +
+    `<rect id="hSlFillR" x="660" y="282" width="140" height="12" rx="6" fill="${TEAL}"/>` +
+    `<circle id="hSlKnobR" cx="800" cy="288" r="18" fill="#FFFFFF" stroke="${TEAL}" stroke-width="6"/>` +
+    `<text x="800" y="268" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="${TEAL}">LỚP VỎ (WALLS)</text>`);
+
+  // Stand frame (Teal pillars + metal bar)
+  sc1 += piece(rect(164, 988, 752, 46), '#207A6D') +
+         piece(rect(204, 444, 54, 554), TEAL) +
+         piece(rect(822, 444, 54, 554), TEAL) +
+         `<rect x="192" y="470" width="696" height="32" rx="16" fill="#7D8FA3" stroke="#475569" stroke-width="4"/>` +
+         `<rect x="208" y="476" width="664" height="9" rx="4" fill="#CBD5E1" opacity=".7"/>`;
+
+  // Top half of orange J-hook (stays on bar)
+  sc1 += g('hookTop',
+    `<path d="M510 456 C510 434, 576 434, 576 456 L576 620 L542 640 L510 618 Z" fill="${ORANGE}" stroke="#9A3412" stroke-width="6" stroke-linejoin="round"/>` +
+    `<path d="M524 470 V612 M562 470 V612 M524 510 L562 548 M562 510 L524 548 M524 554 L562 592 M562 554 L524 592" stroke="#FDBA74" stroke-width="3.5" opacity=".85"/>` +
+    `<circle cx="543" cy="486" r="15" fill="#7D8FA3" stroke="#475569" stroke-width="4"/>`);
+
+  // Bottom half of J-hook + heavy weight (snaps and drops!)
+  sc1 += g('hookBot',
+    `<path d="M510 618 L542 640 L576 620 L576 672 C576 742, 650 742, 650 676 L650 644 C650 622, 698 622, 698 644 L698 682 C698 796, 510 796, 510 682 Z" fill="${ORANGE}" stroke="#9A3412" stroke-width="6" stroke-linejoin="round"/>` +
+    `<path d="M532 638 L558 674 M566 646 L532 686 M548 708 L592 736 M588 706 L628 730" stroke="#FDBA74" stroke-width="3.5" opacity=".85"/>` +
+    // Metal ring + heavy black weight
+    `<rect x="576" y="756" width="22" height="84" rx="11" fill="none" stroke="#475569" stroke-width="11"/>` +
+    `<rect x="478" y="832" width="218" height="44" rx="16" fill="#2D3748" stroke="#111827" stroke-width="5"/>` +
+    `<rect x="462" y="874" width="250" height="58" rx="18" fill="#1F2937" stroke="#111827" stroke-width="5"/>` +
+    `<text x="587" y="914" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="30" fill="#F8FAFC">TẢI NẶNG</text>`);
+
+  // Snap burst lines
+  sc1 += g('snapBurst',
+    `<path d="M474 604 L430 582 M468 642 L420 656 M604 596 L646 574 M614 636 L658 648" stroke="${RED}" stroke-width="10" stroke-linecap="round"/>` +
+    `<polygon points="542,608 564,626 538,644 516,626" fill="#FFF200" stroke="${RED}" stroke-width="4"/>`);
+
+  s += g('sc1', sc1);
+
+  // =========================================================
+  // SCENE 2 (3.5 - 9.4s): KÉO INFILL 100% & 3 CUỘN NHỰA
+  // =========================================================
+  let sc2 = '';
+  // Stage 2a (3.5 - 6.1s): Big cutaway cube + vertical slider 15% -> 100%
+  let sc2a = '';
+  sc2a += g('s2Cube',
+    // 3D-ish paper cutaway cube
+    piece(rect(368, 360, 412, 412), ORANGE) +
+    // Top bevel
+    `<polygon points="368,360 444,296 856,296 780,360" fill="#F58536" stroke="#9A3412" stroke-width="5" stroke-linejoin="round"/>` +
+    `<polygon points="780,360 856,296 856,708 780,772" fill="#C4510C" stroke="#9A3412" stroke-width="5" stroke-linejoin="round"/>` +
+    // Inner cutout chamber showing grid -> solid fill
+    `<rect x="404" y="396" width="340" height="340" fill="#FFF4EA" stroke="#9A3412" stroke-width="6"/>` +
+    `<g id="s2GridLines" stroke="${ORANGE}" stroke-width="5" opacity=".7">` +
+      `<path d="M472 396 V736 M540 396 V736 M608 396 V736 M676 396 V736 M404 464 H744 M404 532 H744 M404 600 H744 M404 668 H744"/>` +
+    `</g>` +
+    `<rect id="s2SolidFill" x="404" y="736" width="340" height="0" fill="${ORANGE}" opacity=".96"/>` +
+    `<text id="s2PctLabel" x="574" y="592" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="92" fill="${NAVY}" stroke="#FFFFFF" stroke-width="14" paint-order="stroke fill">15%</text>`);
+
+  // Vertical Infill slider on left
+  sc2a += g('s2VSlider',
+    piece(rect(164, 332, 136, 466), '#FFFFFF') +
+    `<text x="232" y="380" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="28" fill="${ORANGE}">INFILL</text>` +
+    `<rect x="220" y="408" width="24" height="340" rx="12" fill="#E2E8F0"/>` +
+    `<rect id="s2VFill" x="220" y="690" width="24" height="58" rx="12" fill="${ORANGE}"/>` +
+    `<circle id="s2VKnob" cx="232" cy="690" r="28" fill="#FFFFFF" stroke="${ORANGE}" stroke-width="8"/>`);
+  sc2 += g('sc2a', sc2a);
+
+  // Stage 2b (6.1 - 9.4s): Compare 15% (1 spool) vs 100% (3 spools stacked!)
+  let sc2b = '';
+  // Left card: 15% + 1 spool
+  sc2b += g('s2CmpL',
+    piece(rect(92, 290, 412, 710), IVORY) +
+    `<rect x="130" y="328" width="336" height="62" rx="14" fill="#E8FAF6"/>` +
+    `<text x="298" y="372" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="34" fill="#1E8273">RỖNG 15%</text>` +
+    // Mini cutaway cube
+    `<rect x="192" y="424" width="212" height="196" rx="10" fill="#FFF4EA" stroke="${ORANGE}" stroke-width="12"/>` +
+    `<path d="M245 430 V614 M298 430 V614 M351 430 V614 M198 478 H398 M198 526 H398 M198 574 H398" stroke="${ORANGE}" stroke-width="4"/>` +
+    // 1 spool
+    `<g id="s2SpoolL">${spoolSvg(298, 792, 210, 112, TEAL)}</g>` +
+    `<text x="298" y="952" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="44" fill="${NAVY}">1 CUỘN</text>`);
+
+  // Right card: 100% + 3 spools stacked
+  sc2b += g('s2CmpR',
+    piece(rect(576, 290, 412, 710), '#FFF2F0') +
+    `<rect x="614" y="328" width="336" height="62" rx="14" fill="#FAD9D5"/>` +
+    `<text x="782" y="372" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="34" fill="${RED}">ĐẶC 100%</text>` +
+    // Mini solid cube
+    `<rect x="676" y="424" width="212" height="196" rx="10" fill="${ORANGE}" stroke="#9A3412" stroke-width="10"/>` +
+    `<text x="782" y="538" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="48" fill="#FFFFFF">100%</text>` +
+    // 3 spools dropping sequentially
+    `<g id="s2SpoolR1">${spoolSvg(782, 830, 210, 96, TEAL)}</g>` +
+    `<g id="s2SpoolR2">${spoolSvg(782, 754, 210, 96, TEAL)}</g>` +
+    `<g id="s2SpoolR3">${spoolSvg(782, 678, 210, 96, TEAL)}</g>` +
+    `<text x="782" y="952" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="44" fill="${RED}">~3× NHỰA!</text>`);
+  sc2 += g('sc2b', sc2b);
+  s += g('sc2', sc2);
+
+  // =========================================================
+  // SCENE 3 (9.4 - 17.5s): BLUEPRINT BENDING MECHANICS
+  // =========================================================
+  let sc3 = '';
+  // Technical crosshair ticks
+  sc3 += `<g stroke="rgba(255,255,255,.32)" stroke-width="3">` +
+    `<path d="M120 280 H156 M138 262 V298 M924 280 H960 M942 262 V298 M120 1000 H156 M138 982 V1018 M924 1000 H960 M942 982 V1018"/>` +
+    `<rect x="78" y="238" width="924" height="820" rx="18" fill="none" stroke="rgba(255,255,255,.26)" stroke-width="4" stroke-dasharray="14 10"/>` +
+    `</g>`;
+
+  // Load arrow descending from top
+  sc3 += g('bpLoad',
+    `<text x="540" y="330" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="44" fill="#FFFFFF">LỰC ÉP XUỐNG</text>` +
+    `<path d="M540 356 V478 M512 448 L540 482 L568 448" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`);
+
+  // Dynamic bent beam (updated every frame in render)
+  sc3 += `<path id="bpBeamBody" d="" fill="rgba(255,255,255,.12)" stroke="none"/>` +
+         `<g id="bpInfillGroup" opacity=".75">` +
+           `<path id="bpInfillMesh" d="" fill="none" stroke="rgba(165,212,255,.72)" stroke-width="4" stroke-dasharray="10 8"/>` +
+         `</g>` +
+         // Outer glowing shells (top & bottom)
+         `<path id="bpShellTopGlow" d="" fill="none" stroke="#FFB830" stroke-width="26" stroke-linecap="round" opacity=".32"/>` +
+         `<path id="bpShellBotGlow" d="" fill="none" stroke="#FFB830" stroke-width="26" stroke-linecap="round" opacity=".32"/>` +
+         `<path id="bpShellTop" d="" fill="none" stroke="#FFE082" stroke-width="12" stroke-linecap="round"/>` +
+         `<path id="bpShellBot" d="" fill="none" stroke="#FFE082" stroke-width="12" stroke-linecap="round"/>`;
+
+  // Two fulcrum triangle supports
+  sc3 += `<polygon points="240,746 206,812 274,812" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>` +
+         `<line x1="186" y1="814" x2="294" y2="814" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>` +
+         `<polygon points="840,746 806,812 874,812" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>` +
+         `<line x1="786" y1="814" x2="894" y2="814" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>`;
+
+  // Stress labels: NÉN (top) & KÉO GIÃN (bottom) & LÕI GIỮA (middle)
+  sc3 += g('bpSquash',
+    `<rect x="136" y="424" width="290" height="64" rx="14" fill="#FFB830"/>` +
+    `<text x="281" y="468" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="34" fill="#122A54">MÉP TRÊN: NÉN</text>` +
+    `<path d="M350 518 L434 536 M414 516 L436 536 L408 548" fill="none" stroke="#FFE082" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="M730 518 L646 536 M666 516 L644 536 L672 548" fill="none" stroke="#FFE082" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`);
+
+  sc3 += g('bpStretch',
+    `<rect x="345" y="886" width="390" height="66" rx="14" fill="#FFB830"/>` +
+    `<text x="540" y="932" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="34" fill="#122A54">MÉP DƯỚI: KÉO GIÃN</text>` +
+    `<path d="M460 854 L364 842 M392 828 L362 842 L386 862" fill="none" stroke="#FFE082" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="M620 854 L716 842 M688 828 L718 842 L694 862" fill="none" stroke="#FFE082" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`);
+
+  sc3 += g('bpCoreNote',
+    `<rect x="348" y="628" width="384" height="64" rx="12" fill="rgba(12,38,78,.9)" stroke="rgba(255,255,255,.55)" stroke-width="3.5"/>` +
+    `<text x="540" y="672" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="30" fill="#B6DAFF">LÕI GIỮA: GÁNH RẤT ÍT</text>`);
+
+  s += g('sc3', sc3);
+
+  // =========================================================
+  // SCENE 4 (17.5 - 21.9s): KHUNG XE ĐẠP ỐNG RỖNG VS THANH ĐẶC
+  // =========================================================
+  let sc4 = '';
+  // Left big card: Hollow bike frame tubes
+  sc4 += g('s4BikeCard',
+    piece(rect(76, 286, 560, 740), '#FFFFFF') +
+    `<path d="${jag(rect(240, 268, 160, 36), 921, 2.5, 10)}" fill="${TEAL}" opacity=".75" transform="rotate(-3 320 286)"/>` +
+    // Bike triangle hollow tubes
+    `<g transform="translate(0 18)">` +
+      // Top tube
+      `<line x1="176" y1="436" x2="546" y2="416" stroke="#1C7A6C" stroke-width="46" stroke-linecap="round"/>` +
+      `<line x1="176" y1="430" x2="546" y2="410" stroke="#45C2AF" stroke-width="14" stroke-linecap="round" opacity=".75"/>` +
+      // Down tube
+      `<line x1="186" y1="712" x2="546" y2="416" stroke="#228B7B" stroke-width="50" stroke-linecap="round"/>` +
+      `<line x1="194" y1="700" x2="538" y2="416" stroke="#5CD1BF" stroke-width="13" stroke-linecap="round" opacity=".7"/>` +
+      // Seat tube (cutaway showing hollow core!)
+      `<line x1="180" y1="422" x2="180" y2="726" stroke="#2E9B8A" stroke-width="56" stroke-linecap="round"/>` +
+      // Cutaway hollow opening at bottom-left
+      `<ellipse cx="180" cy="726" rx="28" ry="18" fill="#175B51" stroke="#5CD1BF" stroke-width="5"/>` +
+      `<ellipse cx="180" cy="726" rx="18" ry="11" fill="#0F172A"/>` +
+      // Zoom loupe showing hollow ring clearly
+      `<circle cx="448" cy="692" r="108" fill="#E8FAF6" stroke="${TEAL}" stroke-width="10"/>` +
+      `<circle cx="448" cy="692" r="72" fill="${TEAL}" stroke="#175B51" stroke-width="6"/>` +
+      `<circle cx="448" cy="692" r="46" fill="#1E293B"/>` +
+      `<text x="448" y="704" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="28" fill="#FFFFFF">RỖNG</text>` +
+      `<line x1="216" y1="726" x2="340" y2="700" stroke="${TEAL}" stroke-width="5" stroke-dasharray="10 8"/>` +
+    `</g>` +
+    `<rect x="114" y="902" width="484" height="84" rx="18" fill="#E8FAF6" stroke="${TEAL}" stroke-width="4"/>` +
+    icoCheck(132, 924, 38, '#1E8273') +
+    `<text x="386" y="956" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="30" fill="#1E8273">ỐNG RỖNG · NHẸ CỨNG</text>`);
+
+  // Right card: Solid bar (X)
+  sc4 += g('s4BarCard',
+    piece(rect(672, 344, 336, 624), '#FFF4F2') +
+    // Solid metal bar
+    `<rect x="752" y="424" width="176" height="316" rx="14" fill="#94A3B8" stroke="#475569" stroke-width="6"/>` +
+    `<ellipse cx="840" cy="740" rx="88" ry="26" fill="#64748B" stroke="#475569" stroke-width="6"/>` +
+    `<ellipse cx="840" cy="424" rx="88" ry="26" fill="#CBD5E1" stroke="#475569" stroke-width="6"/>` +
+    `<text x="840" y="596" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="34" fill="#1E293B">ĐẶC KỊT</text>` +
+    // Big red X over solid bar
+    `<g opacity=".9">${icoCross(786, 514, 108, RED)}</g>` +
+    `<rect x="700" y="844" width="280" height="84" rx="18" fill="#FAD9D5" stroke="${RED}" stroke-width="4"/>` +
+    `<text x="840" y="899" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="32" fill="${RED}">NẶNG · TỐN</text>`);
+  s += g('sc4', sc4);
+
+  // =========================================================
+  // SCENE 5 (21.9 - 30.0s): 4 LỚP VỎ + BAMBU STUDIO UI + ĐỒNG HỒ
+  // =========================================================
+  let sc5 = '';
+  // Left: Strong 4-wall hook holding weight + stopwatch
+  sc5 += g('s5HookCard',
+    piece(rect(68, 278, 444, 770), '#FFFFFF') +
+    `<path d="${jag(rect(206, 260, 150, 34), 931, 2.5, 10)}" fill="${ORANGE}" opacity=".82" transform="rotate(-4 281 277)"/>` +
+    // 4-wall J-hook cutaway (intact & strong!)
+    `<g transform="translate(-250 -92) scale(0.92)">` +
+      `<rect x="370" y="458" width="380" height="22" rx="11" fill="#7D8FA3"/>` +
+      // Outer thick 4-wall teal rings
+      `<path d="M512 446 C512 424, 582 424, 582 446 L582 652 C582 714, 646 714, 646 654 L646 624 C646 602, 704 602, 704 624 L704 662 C704 786, 512 786, 512 662 Z" fill="${ORANGE}" stroke="${TEAL}" stroke-width="22" stroke-linejoin="round"/>` +
+      `<path d="M524 468 L524 658 C524 762, 692 762, 692 658" fill="none" stroke="#99F6E4" stroke-width="5" stroke-dasharray="10 6"/>` +
+      `<rect x="580" y="744" width="22" height="66" rx="11" fill="none" stroke="#475569" stroke-width="10"/>` +
+      `<rect x="479" y="806" width="224" height="58" rx="14" fill="#1F2937"/>` +
+      `<text x="591" y="846" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="30" fill="#FFFFFF">VỮNG CHẮC</text>` +
+    `</g>` +
+    // Tag: 4 LỚP VỎ
+    `<rect x="92" y="756" width="396" height="58" rx="14" fill="#E8FAF6" stroke="${TEAL}" stroke-width="4"/>` +
+    icoCheck(108, 769, 32, '#1E8273') +
+    `<text x="316" y="795" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="28" fill="#1E8273">4 LỚP VỎ · RẤT CỨNG</text>` +
+    // Stopwatch (+ vài phút in)
+    `<g id="s5Clock">` +
+      `<circle cx="176" cy="924" r="70" fill="#FFF7ED" stroke="${ORANGE}" stroke-width="10"/>` +
+      `<rect x="160" y="838" width="32" height="16" rx="5" fill="${TEAL}"/>` +
+      `<path id="s5Pie" d="M176 924 L176 864 A60 60 0 0 1 206 872 Z" fill="${TEAL}" opacity=".45"/>` +
+      `<line id="s5Hand" x1="176" y1="924" x2="176" y2="872" stroke="${NAVY}" stroke-width="7" stroke-linecap="round"/>` +
+      `<circle cx="176" cy="924" r="8" fill="${NAVY}"/>` +
+      `<text x="366" y="914" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="34" fill="${NAVY}">+ VÀI PHÚT</text>` +
+      `<text x="366" y="958" text-anchor="middle" font-family="${PH}" font-size="38" fill="${ORANGE}">nhựa thêm rất ít</text>` +
+    `</g>`);
+
+  // Right: Bambu Studio UI card (Process -> Strength: Wall loops 2 -> 4)
+  sc5 += g('s5BambuCard',
+    piece(rect(544, 336, 468, 636), '#FFFFFF') +
+    `<path d="${jag(rect(792, 318, 152, 36), 935, 2.5, 10)}" fill="${BAMBU}" opacity=".85" transform="rotate(6 868 336)"/>` +
+    // Header
+    `<rect x="572" y="372" width="154" height="50" rx="12" fill="${BAMBU}"/>` +
+    `<text x="649" y="408" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="30" fill="#FFFFFF">Process</text>` +
+    `<text x="752" y="408" font-family="${BV}" font-weight="900" font-size="32" fill="${NAVY}">Strength</text>` +
+    `<line x1="572" y1="438" x2="984" y2="438" stroke="#E2E8F0" stroke-width="4"/>` +
+    `<line x1="748" y1="438" x2="956" y2="438" stroke="${BAMBU}" stroke-width="6" stroke-linecap="round"/>` +
+    // Row 1: Wall loops (switches from 2 -> 4 on click!)
+    g('s5Row1a',
+      `<rect x="572" y="476" width="412" height="86" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="3.5"/>` +
+      `<text x="598" y="530" font-family="${BV}" font-weight="700" font-size="32" fill="#475569">Wall loops</text>` +
+      `<text x="958" y="530" text-anchor="end" font-family="${BV}" font-weight="900" font-size="36" fill="${NAVY}">2</text>`) +
+    g('s5Row1b',
+      `<rect x="572" y="476" width="412" height="86" rx="14" fill="#FFF4EA" stroke="${ORANGE}" stroke-width="5" stroke-dasharray="12 6"/>` +
+      `<text x="598" y="530" font-family="${BV}" font-weight="800" font-size="32" fill="${NAVY}">Wall loops</text>` +
+      `<text x="958" y="530" text-anchor="end" font-family="${BV}" font-weight="900" font-size="40" fill="${ORANGE}">4 lớp</text>`) +
+    // Row 2: Sparse infill
+    `<rect x="572" y="590" width="412" height="82" rx="14" fill="#F0FDF4" stroke="${BAMBU}" stroke-width="3.5"/>` +
+    `<text x="598" y="642" font-family="${BV}" font-weight="700" font-size="30" fill="#475569">Sparse infill</text>` +
+    `<text x="958" y="642" text-anchor="end" font-family="${BV}" font-weight="900" font-size="32" fill="#15803D">15% nhẹ</text>` +
+    // Row 3: Pattern
+    `<rect x="572" y="698" width="412" height="82" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="3"/>` +
+    `<text x="598" y="750" font-family="${BV}" font-weight="700" font-size="30" fill="#64748B">Pattern</text>` +
+    `<text x="958" y="750" text-anchor="end" font-family="${BV}" font-weight="800" font-size="30" fill="#64748B">Grid</text>` +
+    // Footer brand
+    `<rect x="572" y="838" width="412" height="72" rx="16" fill="#E8FAF6"/>` +
+    `<text x="778" y="886" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="30" fill="#008A34">Bambu Studio · Strength</text>` +
+    // Click ripple + cursor
+    g('s5Ripple', `<circle cx="912" cy="520" r="32" fill="none" stroke="${BAMBU}" stroke-width="6"/>`) +
+    g('s5Cursor', `<path d="M0 0 L0 44 L12 34 L22 52 L31 48 L21 30 L36 30 Z" fill="${NAVY}" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>`));
+  s += g('sc5', sc5);
+
+  // =========================================================
+  // SCENE 6 (30.0 - 38.2s): NGOẠI LỆ KẸP/BẮT VÍT + GYROID THẬT
+  // =========================================================
+  let sc6 = '';
+  // 6a (30.0 - 34.0s): Clamp squeeze (left) + Screw thread (right)
+  let sc6a = '';
+  sc6a += g('s6Clamp',
+    piece(rect(76, 304, 444, 700), '#FFFFFF') +
+    `<rect x="116" y="340" width="364" height="58" rx="14" fill="#FFF3E8"/>` +
+    `<text x="298" y="381" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="32" fill="${ORANGE}">1. KẸP / CHỊU NÉN</text>` +
+    // Clamp rail
+    `<rect x="114" y="694" width="368" height="28" rx="8" fill="#94A3B8" stroke="#475569" stroke-width="4"/>` +
+    // Orange infill block in middle
+    `<rect x="228" y="544" width="140" height="140" rx="8" fill="#FFF4EA" stroke="${ORANGE}" stroke-width="10"/>` +
+    `<path d="M262 550 V678 M298 550 V678 M334 550 V678 M234 580 H362 M234 614 H362 M234 648 H362" stroke="${ORANGE}" stroke-width="5"/>` +
+    // Moving jaws
+    g('s6JawL', `<rect x="136" y="514" width="76" height="218" rx="14" fill="#334155" stroke="#0F172A" stroke-width="5"/>` +
+      `<path d="M120 614 H196 M174 594 L198 614 L174 634" fill="none" stroke="${RED}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`) +
+    g('s6JawR', `<rect x="384" y="514" width="76" height="218" rx="14" fill="#334155" stroke="#0F172A" stroke-width="5"/>` +
+      `<path d="M476 614 H400 M422 594 L398 614 L422 634" fill="none" stroke="${RED}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`) +
+    `<text x="298" y="846" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="32" fill="${NAVY}">Lõi infill trực tiếp</text>` +
+    `<text x="298" y="894" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="34" fill="${ORANGE}">CHỐNG BẸP LÚN</text>`);
+
+  sc6a += g('s6Screw',
+    piece(rect(560, 304, 444, 700), '#FFFFFF') +
+    `<rect x="600" y="340" width="364" height="58" rx="14" fill="#E8FAF6"/>` +
+    `<text x="782" y="381" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="32" fill="#1E8273">2. BẮT ỐC VÍT REN</text>` +
+    // Dense infill block
+    `<rect x="652" y="576" width="260" height="206" rx="10" fill="#FFF4EA" stroke="${ORANGE}" stroke-width="10"/>` +
+    `<g stroke="${ORANGE}" stroke-width="4.5">` +
+      `<path d="M688 582 V776 M724 582 V776 M760 582 V776 M804 582 V776 M840 582 V776 M876 582 V776"/>` +
+      `<path d="M658 616 H906 M658 656 H906 M658 696 H906 M658 736 H906"/>` +
+    `</g>` +
+    // Metal screw descending into block
+    g('s6Bolt',
+      `<rect x="742" y="454" width="80" height="44" rx="10" fill="#64748B" stroke="#1E293B" stroke-width="5"/>` +
+      `<rect x="760" y="498" width="44" height="224" rx="8" fill="#CBD5E1" stroke="#334155" stroke-width="5"/>` +
+      `<path d="M756 528 L808 544 M756 558 L808 574 M756 588 L808 604 M756 618 L808 634 M756 648 L808 664 M756 678 L808 694" stroke="#334155" stroke-width="6" stroke-linecap="round"/>`) +
+    `<text x="782" y="846" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="32" fill="${NAVY}">Infill dày hơn</text>` +
+    `<text x="782" y="894" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="34" fill="#1E8273">BÁM REN CHẮC HƠN</text>`);
+  sc6 += g('sc6a', sc6a);
+
+  // 6b (34.0 - 38.2s): Real Gyroid photo Polaroid (left) + Bambu Studio Gyroid switch (right)
+  let sc6b = '';
+  sc6b += g('s6Photo',
+    `<g transform="rotate(-2 292 640)">` +
+    piece(rect(68, 316, 448, 650), '#FFFFFF') +
+    `<path d="${jag(rect(210, 298, 160, 36), 941, 2.5, 10)}" fill="${MUST}" opacity=".85" transform="rotate(-3 290 316)"/>` +
+    `<clipPath id="clipGyroid"><rect x="92" y="348" width="400" height="420" rx="12"/></clipPath>` +
+    `<rect x="92" y="348" width="400" height="420" rx="12" fill="#1E293B"/>` +
+    `<image href="./media/gyroid-real.png" x="92" y="348" width="400" height="420" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipGyroid)"/>` +
+    `<rect x="92" y="348" width="400" height="420" rx="12" fill="none" stroke="${TEAL}" stroke-width="7"/>` +
+    `<text x="292" y="828" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="38" fill="#1E8273">KIỂU ĐIỀN GYROID</text>` +
+    `<text x="292" y="898" text-anchor="middle" font-family="${PH}" font-size="42" fill="${NAVY}">sóng mượt · không va đầu phun</text>` +
+    `</g>`);
+
+  sc6b += g('s6Bambu',
+    piece(rect(544, 336, 468, 636), '#FFFFFF') +
+    `<path d="${jag(rect(792, 318, 152, 36), 945, 2.5, 10)}" fill="${BAMBU}" opacity=".85" transform="rotate(5 868 336)"/>` +
+    `<rect x="572" y="372" width="154" height="50" rx="12" fill="${BAMBU}"/>` +
+    `<text x="649" y="408" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="30" fill="#FFFFFF">Process</text>` +
+    `<text x="752" y="408" font-family="${BV}" font-weight="900" font-size="32" fill="${NAVY}">Strength</text>` +
+    `<line x1="572" y1="438" x2="984" y2="438" stroke="#E2E8F0" stroke-width="4"/>` +
+    `<line x1="748" y1="438" x2="956" y2="438" stroke="${BAMBU}" stroke-width="6" stroke-linecap="round"/>` +
+    // Wall loops
+    `<rect x="572" y="476" width="412" height="82" rx="14" fill="#F0FDF4" stroke="${BAMBU}" stroke-width="3.5"/>` +
+    `<text x="598" y="528" font-family="${BV}" font-weight="700" font-size="30" fill="#475569">Wall loops</text>` +
+    `<text x="958" y="528" text-anchor="end" font-family="${BV}" font-weight="900" font-size="32" fill="#15803D">4 lớp</text>` +
+    // Infill increased
+    `<rect x="572" y="586" width="412" height="82" rx="14" fill="#FFF4EA" stroke="${ORANGE}" stroke-width="4"/>` +
+    `<text x="598" y="638" font-family="${BV}" font-weight="700" font-size="30" fill="${NAVY}">Sparse infill</text>` +
+    `<text x="958" y="638" text-anchor="end" font-family="${BV}" font-weight="900" font-size="32" fill="${ORANGE}">Tăng lên</text>` +
+    // Pattern Grid -> Gyroid
+    g('s6PatA',
+      `<rect x="572" y="696" width="412" height="86" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="3.5"/>` +
+      `<text x="598" y="750" font-family="${BV}" font-weight="700" font-size="30" fill="#475569">Pattern</text>` +
+      `<text x="958" y="750" text-anchor="end" font-family="${BV}" font-weight="900" font-size="34" fill="${NAVY}">Grid</text>`) +
+    g('s6PatB',
+      `<rect x="572" y="696" width="412" height="86" rx="14" fill="#E8FAF6" stroke="${TEAL}" stroke-width="5" stroke-dasharray="12 6"/>` +
+      `<text x="598" y="750" font-family="${BV}" font-weight="800" font-size="30" fill="${NAVY}">Pattern</text>` +
+      `<text x="958" y="750" text-anchor="end" font-family="${BV}" font-weight="900" font-size="38" fill="#1E8273">Gyroid</text>`) +
+    `<rect x="572" y="838" width="412" height="72" rx="16" fill="#E8FAF6"/>` +
+    `<text x="778" y="886" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="30" fill="#008A34">Bền đều · In siêu êm</text>` +
+    g('s6Ripple', `<circle cx="902" cy="738" r="32" fill="none" stroke="${TEAL}" stroke-width="6"/>`) +
+    g('s6Cursor', `<path d="M0 0 L0 44 L12 34 L22 52 L31 48 L21 30 L36 30 Z" fill="${NAVY}" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>`));
+  sc6 += g('sc6b', sc6b);
+  s += g('sc6', sc6);
+
+  // =========================================================
+  // SCENE 7 (38.2 - 44.7s): BẢNG TỔNG KẾT 3 DÒNG (CHEAT-SHEET SAVE)
+  // =========================================================
+  let sc7 = '';
+  sc7 += piece(rect(64, 248, 952, 826), '#1C2541');
+  // Paper-cut Bookmark pin tucked cleanly at top-right corner of summary board
+  sc7 += g('sumBookmark',
+    `<g transform="translate(972 268) rotate(8)">` +
+    `<rect x="-42" y="-46" width="84" height="92" rx="20" fill="rgba(0,0,0,.22)" transform="translate(0,7)"/>` +
+    `<rect x="-42" y="-46" width="84" height="92" rx="20" fill="#FFFFFF" stroke="${ORANGE}" stroke-width="7"/>` +
+    `<path d="M-20 -24 H20 V26 L0 12 L-20 26 Z" fill="${ORANGE}"/>` +
+    `</g>`);
+  // Row 1: CHỊU UỐN / TREO -> 3-4 LỚP VỎ
+  sc7 += g('sumR1',
+    `<rect x="114" y="294" width="852" height="222" rx="22" fill="#273459" stroke="#3B4D7A" stroke-width="5"/>` +
+    `<rect id="sumR1Hi" x="114" y="294" width="852" height="222" rx="22" fill="#2B3D6B" stroke="#FFB830" stroke-width="8" opacity="0"/>` +
+    // Mini hook icon
+    `<rect x="148" y="330" width="150" height="150" rx="20" fill="#182039"/>` +
+    `<path d="M206 356 V416 C206 456, 258 456, 258 416 V404" fill="none" stroke="${ORANGE}" stroke-width="24" stroke-linecap="round"/>` +
+    `<text x="334" y="388" font-family="${BV}" font-weight="800" font-size="36" fill="#CBD5E1">CHỊU UỐN / MÓC TREO</text>` +
+    `<rect x="334" y="414" width="380" height="68" rx="16" fill="${TEAL}"/>` +
+    `<text x="524" y="462" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="38" fill="#FFFFFF">3 – 4 LỚP VỎ</text>`);
+
+  // Row 2: KẸP NÉN / BẮT VÍT -> INFILL + GYROID
+  sc7 += g('sumR2',
+    `<rect x="114" y="546" width="852" height="222" rx="22" fill="#273459" stroke="#3B4D7A" stroke-width="5"/>` +
+    `<rect id="sumR2Hi" x="114" y="546" width="852" height="222" rx="22" fill="#2B3D6B" stroke="#FFB830" stroke-width="8" opacity="0"/>` +
+    // Mini screw + wave icon
+    `<rect x="148" y="582" width="150" height="150" rx="20" fill="#182039"/>` +
+    `<rect x="180" y="638" width="86" height="68" rx="8" fill="${ORANGE}"/>` +
+    `<rect x="211" y="600" width="24" height="72" rx="6" fill="#CBD5E1"/>` +
+    `<rect x="199" y="594" width="48" height="18" rx="5" fill="#94A3B8"/>` +
+    `<text x="334" y="640" font-family="${BV}" font-weight="800" font-size="36" fill="#CBD5E1">KẸP NÉN / BẮT VÍT</text>` +
+    `<rect x="334" y="666" width="490" height="68" rx="16" fill="${ORANGE}"/>` +
+    `<text x="579" y="714" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="36" fill="#FFFFFF">TĂNG INFILL + GYROID</text>`);
+
+  // Row 3: IN ĐẶC 100% -> HIẾM KHI CẦN
+  sc7 += g('sumR3',
+    `<rect x="114" y="798" width="852" height="222" rx="22" fill="#273459" stroke="#3B4D7A" stroke-width="5"/>` +
+    `<rect id="sumR3Hi" x="114" y="798" width="852" height="222" rx="22" fill="#3B2538" stroke="${RED}" stroke-width="8" opacity="0"/>` +
+    // Mini solid cube
+    `<rect x="148" y="834" width="150" height="150" rx="20" fill="#182039"/>` +
+    `<rect x="180" y="866" width="86" height="86" rx="10" fill="${ORANGE}" stroke="#9A3412" stroke-width="6"/>` +
+    `<text x="334" y="892" font-family="${BV}" font-weight="800" font-size="36" fill="#CBD5E1">IN ĐẶC 100% RUỘT</text>` +
+    `<rect x="334" y="918" width="380" height="68" rx="16" fill="${RED}"/>` +
+    `<text x="524" y="966" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="38" fill="#FFFFFF">HIẾM KHI CẦN</text>`);
+  s += g('sc7', sc7);
+
+  // =========================================================
+  // SCENE 8 (44.7 - 48.0s): OUTRO GỌN (DẢI LƯU + THEO DÕI)
+  // =========================================================
+  s += g('outroTop',
+    piece(rect(164, 412, 752, 118), MUST) +
+    `<text x="540" y="492" text-anchor="middle" font-family="${PF}" font-weight="900" font-size="60" fill="${NAVY}">Lưu lại cho mẻ in tới!</text>` +
+    `<text x="540" y="618" text-anchor="middle" font-family="${PH}" font-size="62" fill="${NAVY}" stroke="${NAVY}" stroke-width="1.2" paint-order="stroke fill">theo dõi <tspan fill="${RED}" stroke="none" font-family="${BV}" font-weight="900" font-size="56">BASA3D</tspan> nhé!</text>`);
+
+  // =========================================================
+  // SYNCHRONIZED SUBTITLE BAR (y = 1138..1248 — Clean & Bold!)
+  // =========================================================
+  s += g('subBar',
+    `<rect id="subBg" x="78" y="1138" width="924" height="108" rx="30" fill="rgba(26,35,66,.94)" stroke="rgba(255,255,255,.26)" stroke-width="3.5"/>` +
+    `<text id="subTxt" x="540" y="1208" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="41" fill="#FFFFFF"></text>`);
+
+  // =========================================================
+  // BASA MASCOT (NO DESK! FLOATING SHADOW + 8 RICH EMOTIONS!)
+  // =========================================================
+  let ch = '';
+  // Soft dynamic ground shadow beneath floating mascot (scales with jump height)
+  ch += g('mShadow', `<ellipse cx="540" cy="1418" rx="134" ry="24" fill="rgba(38,49,92,.18)"/>`);
+  // Outro sunburst rays behind mascot
+  let rays = '';
+  for (let i = 0; i < 12; i++) {
+    const a = i * 30;
+    rays += `<rect x="530" y="980" width="20" height="72" rx="10" fill="${i % 2 ? '#FFB830' : '#38B6FF'}" opacity=".65" transform="rotate(${a} 540 1248)"/>`;
+  }
+  ch += g('mSunburst', rays);
+
+  let mRig = '';
+  // Tail
+  mRig += g('mTail', piece([[656, 1204], [754, 1148], [736, 1218], [756, 1274], [662, 1252]], '#1374F6') +
+    `<path d="M672 1204 L738 1164 L724 1204 Z" fill="#38B6FF" opacity=".78"/>`);
+  // Dorsal fin
+  mRig += g('mDorsal', piece([[494, 1122], [530, 1050], [584, 1014], [608, 1046], [602, 1126]], '#1374F6') +
+    `<path d="M512 1110 Q544 1050 584 1026 Q588 1058 568 1108 Z" fill="#38B6FF" opacity=".86"/>`);
+  // Left & Right fins (expressive animated wings!)
+  mRig += g('mFinL', piece(ell(382, 1296, 44, 28, 28), '#1374F6') + `<ellipse cx="378" cy="1289" rx="20" ry="10" fill="#38B6FF" opacity=".72"/>`);
+  mRig += g('mFinR', piece(ell(698, 1296, 44, 28, 28), '#1374F6') + `<ellipse cx="702" cy="1289" rx="20" ry="10" fill="#38B6FF" opacity=".72"/>`);
+
+  // Body
+  mRig += piece(ell(540, 1248, 148, 140), '#1374F6');
+  mRig += `<path d="M404 1204 C434 1098, 646 1098, 676 1204 C616 1152, 464 1152, 404 1204 Z" fill="#38B6FF"/>`;
+  mRig += `<ellipse cx="540" cy="1262" rx="118" ry="110" fill="#FFFFFF"/>`;
+  mRig += `<ellipse cx="436" cy="1258" rx="15" ry="9" fill="#1374F6" opacity=".88" transform="rotate(-18 436 1258)"/>` +
+    `<ellipse cx="644" cy="1258" rx="15" ry="9" fill="#1374F6" opacity=".88" transform="rotate(18 644 1258)"/>` +
+    `<path d="M542 1306 C574 1294, 616 1304, 608 1334 C598 1358, 548 1354, 536 1330 Z" fill="#1374F6" opacity=".9"/>` +
+    `<path d="M554 1314 C576 1304, 600 1312, 594 1326 C584 1336, 560 1332, 554 1314 Z" fill="#38B6FF" opacity=".65"/>`;
+
+  // 0) Shocked / Surprised (Hook snap & "Nhưng khoan!" — huge eyes, double !!, flying sweat drops!)
+  mRig += g('mSurprised',
+    `<ellipse cx="484" cy="1214" rx="28" ry="33" fill="#0D2B6B"/><circle cx="474" cy="1202" r="10.5" fill="#FFFFFF"/><circle cx="496" cy="1226" r="5" fill="#FFFFFF"/>` +
+    `<ellipse cx="596" cy="1214" rx="28" ry="33" fill="#0D2B6B"/><circle cx="586" cy="1202" r="10.5" fill="#FFFFFF"/><circle cx="608" cy="1226" r="5" fill="#FFFFFF"/>` +
+    `<path d="M454 1170 Q484 1152 512 1172" fill="none" stroke="#0D2B6B" stroke-width="7" stroke-linecap="round"/>` +
+    `<path d="M568 1172 Q596 1152 626 1170" fill="none" stroke="#0D2B6B" stroke-width="7" stroke-linecap="round"/>` +
+    `<ellipse cx="454" cy="1252" rx="18" ry="10" fill="#F5A6BD" opacity=".85"/><ellipse cx="626" cy="1252" rx="18" ry="10" fill="#F5A6BD" opacity=".85"/>` +
+    `<ellipse id="mMouthShock" cx="540" cy="1264" rx="18" ry="22" fill="#B83430" stroke="#0D2B6B" stroke-width="5"/>` +
+    // Double exclamation + flying sweat drops
+    `<g id="mFxShock">` +
+      `<rect x="646" y="1018" width="16" height="52" rx="8" fill="${RED}" transform="rotate(14 654 1044)"/>` +
+      `<circle cx="644" cy="1086" r="9.5" fill="${ORANGE}"/>` +
+      `<rect x="680" y="1032" width="14" height="44" rx="7" fill="${ORANGE}" transform="rotate(24 687 1054)"/>` +
+      `<circle cx="674" cy="1090" r="8" fill="${RED}"/>` +
+      `<path d="M398 1124 Q382 1152 398 1164 Q414 1152 398 1124 Z" fill="#60C5FF" stroke="#1374F6" stroke-width="3.5"/>` +
+      `<path d="M370 1168 Q358 1188 370 1198 Q382 1188 370 1168 Z" fill="#60C5FF" stroke="#1374F6" stroke-width="3"/>` +
+    `</g>`);
+
+  // 1) Skeptical / Thinking (100% infill habit — raised eyebrow, squint eye, wavy mouth, ?)
+  mRig += g('mThinking',
+    `<ellipse cx="484" cy="1220" rx="24" ry="20" fill="#0D2B6B"/><circle cx="480" cy="1212" r="8" fill="#FFFFFF"/>` +
+    `<ellipse cx="596" cy="1214" rx="25" ry="28" fill="#0D2B6B"/><circle cx="590" cy="1202" r="9" fill="#FFFFFF"/><circle cx="604" cy="1224" r="4" fill="#FFFFFF"/>` +
+    `<path d="M456 1192 L512 1198" fill="none" stroke="#0D2B6B" stroke-width="8" stroke-linecap="round"/>` +
+    `<path d="M572 1182 Q598 1162 624 1180" fill="none" stroke="#0D2B6B" stroke-width="8" stroke-linecap="round"/>` +
+    `<ellipse cx="458" cy="1250" rx="16" ry="9" fill="#CBE6FF"/><ellipse cx="622" cy="1250" rx="16" ry="9" fill="#CBE6FF"/>` +
+    `<path d="M518 1262 Q530 1252 542 1262 Q554 1272 566 1260" fill="none" stroke="#0D2B6B" stroke-width="7" stroke-linecap="round"/>` +
+    `<g id="mFxThink">` +
+      `<path d="M642 1036 C642 1014, 678 1014, 678 1036 C678 1052, 658 1054, 658 1070" fill="none" stroke="#1374F6" stroke-width="13" stroke-linecap="round"/>` +
+      `<circle cx="658" cy="1092" r="8.5" fill="#30B0FF"/>` +
+    `</g>`);
+
+  // 2) Dizzy / Frustrated ("Tốn 3x nhựa!" — > < squeezed eyes, big sweat drop, wavy frown!)
+  mRig += g('mDizzy',
+    `<path d="M460 1198 L504 1218 L460 1238" fill="none" stroke="#0D2B6B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="M620 1198 L576 1218 L620 1238" fill="none" stroke="#0D2B6B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<ellipse cx="454" cy="1250" rx="20" ry="11" fill="#FF8E9E" opacity=".88"/><ellipse cx="626" cy="1250" rx="20" ry="11" fill="#FF8E9E" opacity=".88"/>` +
+    `<path d="M512 1268 Q526 1254 540 1268 Q554 1254 568 1268" fill="none" stroke="#B83430" stroke-width="7.5" stroke-linecap="round"/>` +
+    `<g id="mFxDizzy">` +
+      `<path d="M664 1110 Q644 1146 664 1164 Q684 1146 664 1110 Z" fill="#60C5FF" stroke="#1374F6" stroke-width="4"/>` +
+      `<path d="M412 1084 C400 1070, 422 1054, 434 1070 C446 1084, 422 1098, 412 1084" fill="none" stroke="${RED}" stroke-width="7" stroke-linecap="round"/>` +
+      `<path d="M436 1052 L418 1034 M454 1044 L452 1020" stroke="${ORANGE}" stroke-width="8" stroke-linecap="round"/>` +
+    `</g>`);
+
+  // 3) Genius Professor (Blueprint explanation — cute round glasses + glowing idea lightbulb!)
+  mRig += g('mGenius',
+    `<ellipse cx="484" cy="1218" rx="22" ry="25" fill="#0D2B6B"/><circle cx="476" cy="1208" r="8" fill="#FFFFFF"/>` +
+    `<ellipse cx="596" cy="1218" rx="22" ry="25" fill="#0D2B6B"/><circle cx="588" cy="1208" r="8" fill="#FFFFFF"/>` +
+    // Cute scholar round glasses
+    `<circle cx="484" cy="1218" r="36" fill="rgba(255,255,255,.16)" stroke="#FFB830" stroke-width="7"/>` +
+    `<circle cx="596" cy="1218" r="36" fill="rgba(255,255,255,.16)" stroke="#FFB830" stroke-width="7"/>` +
+    `<line x1="520" y1="1216" x2="560" y2="1216" stroke="#FFB830" stroke-width="7"/>` +
+    `<ellipse cx="456" cy="1254" rx="16" ry="9" fill="#F5A6BD" opacity=".75"/><ellipse cx="624" cy="1254" rx="16" ry="9" fill="#F5A6BD" opacity=".75"/>` +
+    `<path d="M518 1258 Q540 1278 562 1258" fill="none" stroke="#0D2B6B" stroke-width="7" stroke-linecap="round"/>` +
+    // Glowing lightbulb floating above head!
+    `<g id="mFxBulb">` +
+      `<circle cx="670" cy="1056" r="38" fill="#FFE082" opacity=".32"/>` +
+      `<path d="M670 1026 C648 1026, 638 1044, 646 1062 C652 1072, 656 1078, 656 1084 H684 C684 1078, 688 1072, 694 1062 C702 1044, 692 1026, 670 1026 Z" fill="#FFD54F" stroke="#F59E0B" stroke-width="5"/>` +
+      `<rect x="658" y="1084" width="24" height="14" rx="4" fill="#94A3B8"/>` +
+      `<path d="M670 1004 V1016 M622 1054 H634 M706 1054 H718 M634 1018 L644 1028 M706 1018 L696 1028" stroke="#FFD54F" stroke-width="7" stroke-linecap="round"/>` +
+    `</g>`);
+
+  // 4) Working / Focused (Bambu Studio tweak — fierce cute eyebrows, orange focus sparks)
+  mRig += g('mWorking',
+    `<ellipse cx="484" cy="1220" rx="22" ry="25" fill="#0D2B6B"/><circle cx="476" cy="1210" r="8" fill="#FFFFFF"/>` +
+    `<ellipse cx="596" cy="1220" rx="22" ry="25" fill="#0D2B6B"/><circle cx="588" cy="1210" r="8" fill="#FFFFFF"/>` +
+    `<path d="M458 1184 L510 1198" stroke="#0D2B6B" stroke-width="8.5" stroke-linecap="round"/>` +
+    `<path d="M622 1184 L570 1198" stroke="#0D2B6B" stroke-width="8.5" stroke-linecap="round"/>` +
+    `<ellipse cx="458" cy="1248" rx="16" ry="9" fill="#F5A6BD" opacity=".75"/><ellipse cx="622" cy="1248" rx="16" ry="9" fill="#F5A6BD" opacity=".75"/>` +
+    `<path d="M518 1254 Q540 1274 562 1254" fill="none" stroke="#0D2B6B" stroke-width="7" stroke-linecap="round"/>` +
+    `<path d="M424 1110 L398 1082 M452 1094 L440 1060 M654 1106 L680 1080" stroke="#FFB236" stroke-width="10" stroke-linecap="round"/>`);
+
+  // 5) Happy / Joyful (Bike insight & Gyroid & 4-wall success — big smile ^ ^ + sparkle bursts!)
+  mRig += g('mHappy',
+    `<path d="M458 1220 Q484 1188 510 1220" fill="none" stroke="#0D2B6B" stroke-width="10" stroke-linecap="round"/>` +
+    `<path d="M570 1220 Q596 1188 622 1220" fill="none" stroke="#0D2B6B" stroke-width="10" stroke-linecap="round"/>` +
+    `<ellipse cx="456" cy="1244" rx="19" ry="11" fill="#F5A6BD"/><ellipse cx="624" cy="1244" rx="19" ry="11" fill="#F5A6BD"/>` +
+    `<path d="M506 1240 Q540 1292 574 1240 Z" fill="#B83430" stroke="#0D2B6B" stroke-width="4.5" stroke-linejoin="round"/>` +
+    `<path d="M520 1260 Q540 1280 560 1260 Q540 1252 520 1260 Z" fill="#FF8B7B"/>` +
+    `<g id="mFxHappy">` +
+      `<path d="M430 1104 L402 1076 M456 1086 L442 1052" stroke="#30B0FF" stroke-width="11" stroke-linecap="round"/>` +
+      `<path d="M648 1092 L676 1064 M662 1122 L696 1108" stroke="#FFB830" stroke-width="11" stroke-linecap="round"/>` +
+    `</g>`);
+
+  // 6) Starry-Eyed Excited (Summary cheat-sheet — sparkling gold stars in eyes!)
+  mRig += g('mExcited',
+    `<ellipse cx="484" cy="1218" rx="26" ry="29" fill="#0D2B6B"/>` +
+    `<ellipse cx="596" cy="1218" rx="26" ry="29" fill="#0D2B6B"/>` +
+    // Vector 4-point sparkles inside both eyes
+    `<path d="M484 1196 L490 1212 L506 1218 L490 1224 L484 1240 L478 1224 L462 1218 L478 1212 Z" fill="#FFD54F"/>` +
+    `<path d="M596 1196 L602 1212 L618 1218 L602 1224 L596 1240 L590 1224 L574 1218 L590 1212 Z" fill="#FFD54F"/>` +
+    `<ellipse cx="454" cy="1250" rx="19" ry="11" fill="#F5A6BD"/><ellipse cx="626" cy="1250" rx="19" ry="11" fill="#F5A6BD"/>` +
+    `<path d="M508 1244 Q540 1290 572 1244 Z" fill="#B83430" stroke="#0D2B6B" stroke-width="4.5" stroke-linejoin="round"/>` +
+    `<path d="M521 1262 Q540 1278 559 1262 Q540 1255 521 1262 Z" fill="#FF8B7B"/>` +
+    // Floating sparkles around head
+    `<path d="M412 1094 L417 1108 L431 1113 L417 1118 L412 1132 L407 1118 L393 1113 L407 1108 Z" fill="#FFB830"/>` +
+    `<path d="M672 1080 L677 1094 L691 1099 L677 1104 L672 1118 L667 1104 L653 1099 L667 1094 Z" fill="#38B6FF"/>`);
+
+  // 7) Wink (Outro Holding Sign — classic BASA3D signature!)
+  mRig += g('mWink',
+    `<ellipse cx="484" cy="1218" rx="24" ry="28" fill="#0D2B6B"/><circle cx="475" cy="1207" r="9" fill="#FFFFFF"/><circle cx="493" cy="1228" r="4" fill="#FFFFFF"/>` +
+    `<path d="M614 1200 Q570 1218 614 1232" fill="none" stroke="#0D2B6B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<ellipse cx="456" cy="1248" rx="18" ry="10" fill="#F5A6BD"/><ellipse cx="624" cy="1248" rx="18" ry="10" fill="#F5A6BD"/>` +
+    `<path d="M518 1248 Q540 1266 562 1248" fill="none" stroke="#0D2B6B" stroke-width="6.5" stroke-linecap="round"/>` +
+    `<path d="M416 1126 L378 1102 M404 1160 L362 1152 M436 1094 L416 1056" stroke="#FFA726" stroke-width="13" stroke-linecap="round"/>`);
+
+  ch += g('mRig', mRig);
+
+  // Holding Sign BASA 3D (outro 44.7..48.0s — clean, no desk!)
+  ch += g('mSign',
+    `<g transform="rotate(-4 540 1378)">` +
+    `<rect x="358" y="1284" width="364" height="196" rx="34" fill="rgba(38,49,92,.22)" transform="translate(0,9)"/>` +
+    `<rect x="358" y="1284" width="364" height="196" rx="34" fill="#FFFFFF" stroke="#9CC9FF" stroke-width="10"/>` +
+    `<path d="M396 1362 Q414 1330 444 1328 L444 1392 Q414 1390 396 1362 Z" fill="#1374F6"/>` +
+    `<circle cx="416" cy="1354" r="4.5" fill="#FFFFFF"/>` +
+    `<text x="540" y="1382" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="56" letter-spacing="2" fill="#1374F6">BASA</text>` +
+    `<path d="M642 1362 L678 1328 L665 1362 L678 1396 Z" fill="#1374F6"/>` +
+    `<path d="M438 1430 L494 1430 M586 1430 L642 1430" stroke="#1374F6" stroke-width="7" stroke-linecap="round"/>` +
+    `<text x="540" y="1444" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="38" letter-spacing="3" fill="#1374F6">3D</text>` +
+    `<ellipse cx="360" cy="1374" rx="28" ry="40" fill="#1374F6" transform="rotate(-14 360 1374)"/>` +
+    `<ellipse cx="354" cy="1362" rx="11" ry="18" fill="#38B6FF" opacity=".72" transform="rotate(-14 354 1362)"/>` +
+    `<ellipse cx="720" cy="1374" rx="28" ry="40" fill="#1374F6" transform="rotate(14 720 1374)"/>` +
+    `<ellipse cx="726" cy="1362" rx="11" ry="18" fill="#38B6FF" opacity=".72" transform="rotate(14 726 1362)"/>` +
+    `</g>`);
+  s += g('char', ch);
+
+  return s;
+}
+
+// Subtitle cues synchronized tightly with voiceover lines
+const SUBS = [
+  [0.2, 2.0, 'ĐỒ IN 3D CỨ GÃY NGANG', '#FFFFFF'],
+  [2.0, 3.45, 'TĂNG INFILL HAY TĂNG VỎ?', '#FFB830'],
+  [3.6, 6.3, 'KÉO INFILL LÊN 100% NGAY?', '#FFFFFF'],
+  [6.45, 9.3, 'TỐN GẦN 3× NHỰA · VẪN DỄ GÃY!', '#FF9E96'],
+  [9.55, 13.3, 'KHI UỐN: VỎ NGOÀI GÁNH GẦN HẾT LỰC', '#FFE082'],
+  [13.45, 17.4, 'LÕI GIỮA HẦU NHƯ KHÔNG GÁNH MẤY', '#B6DAFF'],
+  [17.65, 21.8, 'KHUNG XE ĐẠP LÀM BẰNG ỐNG RỖNG', '#86EFAC'],
+  [22.05, 25.4, 'BAMBU STUDIO: TĂNG TỪ 2 LÊN 4 LỚP VỎ', '#FFB830'],
+  [25.55, 29.8, 'CHỊU UỐN KHỎE HƠN · THÊM VÀI PHÚT IN', '#86EFAC'],
+  [30.15, 33.9, 'NHƯNG KẸP / BẮT VÍT: LÕI MỚI GÁNH LỰC', '#FFB830'],
+  [34.05, 38.0, 'TĂNG INFILL + GYROID · BỀN ĐỀU, IN ÊM', '#86EFAC'],
+  [38.25, 42.3, 'UỐN: 3–4 VỎ  |  VÍT: INFILL + GYROID', '#FFE082'],
+  [42.45, 44.65, 'IN ĐẶC 100% — HIẾM KHI CẦN!', '#FF9E96'],
+];
+
+
+  function fitTextToMax(tx, maxW) {
+    if (!tx || !tx.textContent || !tx.textContent.trim()) return;
+    tx.removeAttribute('textLength');
+    tx.removeAttribute('lengthAdjust');
+    const orig = parseFloat(tx.dataset.origFs || tx.getAttribute('font-size') || 32);
+    if (!tx.dataset.origFs) tx.dataset.origFs = String(orig);
+    tx.setAttribute('font-size', orig);
+    let len = 0;
+    try { len = tx.getComputedTextLength(); } catch { return; }
+    if (len <= maxW || len <= 1) return;
+    const ratio = maxW / len;
+    const nextFs = Math.max(28, Math.floor(orig * ratio * 10) / 10);
+    tx.setAttribute('font-size', nextFs);
+    try { len = tx.getComputedTextLength(); } catch { return; }
+    if (len > maxW) {
+      tx.setAttribute('textLength', Math.floor(maxW));
+      tx.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+    }
+  }
+  function fitAllBoxesInSvg() {
+    const sv = document.getElementById('sv');
+    if (!sv) return;
+    const rects = Array.from(sv.querySelectorAll('rect')).map((r) => {
+      const x = parseFloat(r.getAttribute('x') || 0);
+      const y = parseFloat(r.getAttribute('y') || 0);
+      const w = parseFloat(r.getAttribute('width') || 0);
+      const h = parseFloat(r.getAttribute('height') || 0);
+      return { el: r, x, y, w, h, area: w * h };
+    }).filter((r) => r.w > 70 && r.h > 28 && r.h <= 180);
+
+    for (const tx of sv.querySelectorAll('text')) {
+      if (tx.id === 'subTxt') continue;
+      if (tx.closest('#mSign')) continue;
+      const str = (tx.textContent || '').trim();
+      if (!str || str === 'X') continue;
+      const x = parseFloat(tx.getAttribute('x') || 0);
+      const y = parseFloat(tx.getAttribute('y') || 0);
+      const anchor = tx.getAttribute('text-anchor') || 'start';
+      // 1) Check topHookBanner specifically (piece path width ~900)
+      if (tx.closest('#topHookBanner')) {
+        fitTextToMax(tx, 870);
+        continue;
+      }
+      // 2) Find tightest sibling/ancestor rect enclosing (x, y - 10)
+      const parentG = tx.parentElement;
+      const localRects = parentG ? Array.from(parentG.children).filter((c) => c.tagName.toLowerCase() === 'rect') : [];
+      let best = null;
+      for (const r of localRects) {
+        const rx = parseFloat(r.getAttribute('x') || 0);
+        const ry = parseFloat(r.getAttribute('y') || 0);
+        const rw = parseFloat(r.getAttribute('width') || 0);
+        const rh = parseFloat(r.getAttribute('height') || 0);
+        if (rw > 70 && rh > 28 && rh <= 180 && ry <= y && ry + rh >= y - 24 && rx - 10 <= x && rx + rw + 10 >= x) {
+          if (!best || rw * rh < best.w * best.h) best = { x: rx, y: ry, w: rw, h: rh };
+        }
+      }
+      if (!best) {
+        for (const r of rects) {
+          if (r.y <= y && r.y + r.h >= y - 24 && r.x - 10 <= x && r.x + r.w + 10 >= x) {
+            // Check if same branch
+            if (r.el.parentElement === parentG || r.el.parentElement === parentG?.parentElement) {
+              if (!best || r.area < best.w * best.h) best = r;
+            }
+          }
+        }
+      }
+      if (best) {
+        let maxW = best.w - 28;
+        if (anchor === 'middle') {
+          const leftRoom = (x - best.x) - 14;
+          const rightRoom = (best.x + best.w - x) - 14;
+          maxW = Math.max(80, Math.min(leftRoom, rightRoom) * 2);
+        } else if (anchor === 'start') {
+          maxW = Math.max(80, (best.x + best.w - x) - 18);
+        } else if (anchor === 'end') {
+          maxW = Math.max(80, (x - best.x) - 18);
+        }
+        fitTextToMax(tx, maxW);
+      } else {
+        // Free-standing text inside a 444px/464px/840px card -> cap width nicely!
+        const cardW = x < 500 || x > 580 ? 392 : 800;
+        fitTextToMax(tx, cardW);
+      }
+    }
+  }
+
+VideoScene.define({
+  duration: 48, fps: 30, width: 1080, height: 1920,
+  setup() {
+    document.getElementById('holes').innerHTML = Array.from({ length: 14 }, (_, i) => `<circle cx="20" cy="${90 + i * 135}" r="11" fill="#E4DCCB"/>`).join('');
+    const SAFE_PRESETS = {
+      tiktok: { tx: 68, ty: 118, sc: 0.81 },
+      reels: { tx: 76, ty: 138, sc: 0.79 },
+      shorts: { tx: 60, ty: 148, sc: 0.77 },
+      universal: { tx: 76, ty: 138, sc: 0.79 },
+      full: { tx: 0, ty: 0, sc: 1 },
+    };
+    const rootEl = document.getElementById('root');
+    const spName = new URLSearchParams(location.search).get('safe') || rootEl?.dataset?.safeZone || 'tiktok';
+    const sp = SAFE_PRESETS[spName] || SAFE_PRESETS.tiktok;
+    document.getElementById('sv').innerHTML = `<g id="safeStage" transform="translate(${sp.tx} ${sp.ty}) scale(${sp.sc})">${buildScene()}</g>`;
+
+    const gc = document.getElementById('grain').getContext('2d'), r = rng(42), im = gc.createImageData(540, 960);
+    for (let i = 0; i < im.data.length; i += 4) {
+      const v = r(), c = v < .5 ? 60 : 255;
+      im.data[i] = im.data[i + 1] = im.data[i + 2] = c;
+      im.data[i + 3] = Math.floor(Math.abs(v - .5) * 2 * 22);
+    }
+    gc.putImageData(im, 0, 0);
+
+    const ids = [
+      'dc0','dc1','dc2','dc3','topHookBanner','bgSolid','bgBp','bgBike','bgWalls','bgScrew','bgSum',
+      'sc1','hSliderL','hSliderR','hSlFillL','hSlKnobL','hSlFillR','hSlKnobR','hookTop','hookBot','snapBurst',
+      'sc2','sc2a','s2Cube','s2GridLines','s2SolidFill','s2PctLabel','s2VSlider','s2VFill','s2VKnob',
+      'sc2b','s2CmpL','s2CmpR','s2SpoolL','s2SpoolR1','s2SpoolR2','s2SpoolR3',
+      'sc3','bpLoad','bpBeamBody','bpInfillGroup','bpInfillMesh','bpShellTopGlow','bpShellBotGlow','bpShellTop','bpShellBot','bpSquash','bpStretch','bpCoreNote',
+      'sc4','s4BikeCard','s4BarCard',
+      'sc5','s5HookCard','s5BambuCard','s5Clock','s5Pie','s5Hand','s5Row1a','s5Row1b','s5Ripple','s5Cursor',
+      'sc6','sc6a','s6Clamp','s6JawL','s6JawR','s6Screw','s6Bolt','sc6b','s6Photo','s6Bambu','s6PatA','s6PatB','s6Ripple','s6Cursor',
+      'sc7','sumBookmark','sumR1','sumR1Hi','sumR2','sumR2Hi','sumR3','sumR3Hi',
+      'outroTop','subBar','subBg','subTxt',
+      'char','mShadow','mSunburst','mRig','mTail','mDorsal','mFinL','mFinR',
+      'mSurprised','mThinking','mDizzy','mGenius','mWorking','mHappy','mExcited','mWink',
+      'mFxShock','mFxThink','mFxDizzy','mFxBulb','mFxHappy','mSign'
+    ];
+    for (const id of ids) el[id] = document.getElementById(id);
+    el.bpBg = document.getElementById('bpBg');
+    el.holes = document.getElementById('holes');
+    fitAllBoxesInSvg();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAllBoxesInSvg);
+  },
+
+  render(t) {
+    const T = (e, x, y, sc = 1, rot = 0, cx = 540, cy = 960) => {
+      if (!e) return;
+      e.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) translate(${cx} ${cy}) rotate(${rot.toFixed(2)}) scale(${sc.toFixed(4)}) translate(${-cx} ${-cy})`);
+    };
+    const show = (e, on) => { if (e) e.style.display = on ? 'inline' : 'none'; };
+
+    // Blueprint background transition (9.4 .. 17.5s)
+    const bpIn = oc(prog(t, 9.35, 0.35));
+    const bpOut = oc(prog(t, 17.25, 0.35));
+    const bpVis = bpIn * (1 - bpOut);
+    el.bpBg.style.opacity = bpVis.toFixed(3);
+    el.holes.style.opacity = (1 - bpVis * 0.85).toFixed(3);
+
+    // Subtle floating corner doodles (hide during Blueprint)
+    ['dc0','dc1','dc2','dc3'].forEach((id, i) => {
+      const bb = [[38,420],[1038,360],[1038,1445],[44,1440]][i];
+      show(el[id], bpVis < 0.7);
+      T(el[id], 0, 0, 1, 2.2 * Math.sin(t * 1.4 + i), bb[0], bb[1]);
+    });
+
+    // =========================================================
+    // TOP BANNER / BADGES
+    // =========================================================
+    const showBadge = (e, t0, t1, instantIn = false) => {
+      const on = t >= t0 && t < t1;
+      show(e, on);
+      if (!on) return;
+      const ki = instantIn ? 1 : ob(prog(t, t0, 0.28)), ko = oc(prog(t, t1 - 0.22, 0.22));
+      T(e, 0, lerp(-70, 0, ki) - ko * 45, lerp(0.88, 1, ki), 0, 540, 148);
+      e.style.opacity = (clamp(ki * 1.4, 0, 1) * (1 - ko)).toFixed(3);
+    };
+    showBadge(el.topHookBanner, 0, 3.5, true);
+    showBadge(el.bgSolid, 3.55, 9.38);
+    showBadge(el.bgBp, 9.45, 17.45);
+    showBadge(el.bgBike, 17.55, 21.9);
+    showBadge(el.bgWalls, 21.95, 30.0);
+    showBadge(el.bgScrew, 30.05, 38.18);
+    showBadge(el.bgSum, 38.22, 44.68);
+
+    // =========================================================
+    // SCENE 1 (0.0 - 3.55s): HOOK SNAP
+    // =========================================================
+    const s1On = t < 3.55;
+    show(el.sc1, s1On);
+    if (s1On) {
+      const s1Out = oc(prog(t, 3.3, 0.25));
+      const shake = (t >= 0.9 && t < 1.25) ? Math.sin((t - 0.9) * 58) * 10 * (1 - (t - 0.9) / 0.35) : 0;
+      T(el.sc1, -s1Out * 140 + shake, 0, 1 - s1Out * 0.05, 0, 540, 660);
+      el.sc1.style.opacity = (1 - s1Out).toFixed(3);
+
+      // Sliders highlight pulse (visual focus without pointer stick)
+      const pL = prog(t, 1.45, 0.5), pR = prog(t, 2.25, 0.5);
+      el.hSlFillL.setAttribute('width', lerp(90, 220, oc(pL)).toFixed(1));
+      el.hSlKnobL.setAttribute('cx', lerp(290, 420, oc(pL)).toFixed(1));
+      el.hSlFillR.setAttribute('width', lerp(90, 235, oc(pR)).toFixed(1));
+      el.hSlKnobR.setAttribute('cx', lerp(750, 895, oc(pR)).toFixed(1));
+      const bumpL = (t >= 1.4 && t < 2.25) ? 1 + 0.04 * Math.sin(clamp((t - 1.4) / 0.85, 0, 1) * Math.PI) : 1;
+      const bumpR = (t >= 2.25 && t < 3.3) ? 1 + 0.04 * Math.sin(clamp((t - 2.25) / 0.95, 0, 1) * Math.PI) : 1;
+      T(el.hSliderL, 0, 0, bumpL, 0, 310, 288);
+      T(el.hSliderR, 0, 0, bumpR, 0, 770, 288);
+
+      // Hook vibration before snap, then drop + tilt
+      const kSnap = prog(t, 0.9, 0.35);
+      if (kSnap <= 0) {
+        const vib = Math.sin(t * 42) * 2.5 * prog(t, 0.3, 0.6);
+        T(el.hookBot, vib, 0, 1, vib * 0.3, 560, 630);
+        show(el.snapBurst, false);
+      } else {
+        const dropY = ease.inQuad ? ease.inQuad(kSnap) * 92 : (kSnap * kSnap) * 92;
+        const bounce = kSnap >= 1 ? Math.sin((t - 1.25) * 18) * 10 * Math.exp(-(t - 1.25) * 7) : 0;
+        T(el.hookBot, lerp(0, 16, kSnap), dropY - Math.abs(bounce), 1, lerp(0, 12, oc(kSnap)), 585, 890);
+        const kBurst = prog(t, 0.9, 0.38);
+        show(el.snapBurst, kBurst > 0 && kBurst < 1);
+        T(el.snapBurst, 0, 0, lerp(0.5, 1.35, oc(kBurst)), 0, 542, 626);
+        el.snapBurst.style.opacity = (1 - kBurst).toFixed(3);
+      }
+    }
+
+    // =========================================================
+    // SCENE 2 (3.32 - 9.45s): INFILL 100% + 3 SPOOLS (seamless handoff)
+    // =========================================================
+    const s2On = t >= 3.32 && t < 9.45;
+    show(el.sc2, s2On);
+    if (s2On) {
+      const s2Out = oc(prog(t, 9.15, 0.3));
+      el.sc2.style.opacity = (1 - s2Out).toFixed(3);
+
+      // 2a: 3.32..6.1s (crisp transition)
+      const on2a = t < 6.1;
+      show(el.sc2a, on2a);
+      if (on2a) {
+        const ki = ob(prog(t, 3.32, 0.32)), ko = oc(prog(t, 5.92, 0.18));
+        T(el.sc2a, lerp(110, 0, ki) - ko * 160, 0, lerp(0.9, 1, ki), 0, 540, 580);
+        el.sc2a.style.opacity = (clamp(ki * 1.5, 0, 1) * (1 - ko)).toFixed(3);
+
+        const kFill = io(prog(t, 4.15, 1.35));
+        const pct = Math.round(lerp(15, 100, kFill));
+        el.s2PctLabel.textContent = pct + '%';
+        const fh = lerp(42, 340, kFill);
+        el.s2SolidFill.setAttribute('y', (736 - fh).toFixed(1));
+        el.s2SolidFill.setAttribute('height', fh.toFixed(1));
+        const ky = lerp(695, 422, kFill);
+        el.s2VKnob.setAttribute('cy', ky.toFixed(1));
+        el.s2VFill.setAttribute('y', ky.toFixed(1));
+        el.s2VFill.setAttribute('height', (748 - ky).toFixed(1));
+      }
+
+      // 2b: 6.1..9.4s
+      const on2b = t >= 6.05;
+      show(el.sc2b, on2b);
+      if (on2b) {
+        const kL = ob(prog(t, 6.1, 0.35)), kR = ob(prog(t, 6.25, 0.35));
+        T(el.s2CmpL, lerp(-120, 0, kL), 0, lerp(0.9, 1, kL), 0, 298, 645);
+        T(el.s2CmpR, lerp(120, 0, kR), 0, lerp(0.9, 1, kR), 0, 782, 645);
+        const dropSpool = (e, t0) => {
+          const k = prog(t, t0, 0.32);
+          show(e, k > 0);
+          if (k > 0) T(e, 0, lerp(-160, 0, ob(k)), lerp(0.85, 1, ob(k)), 0, 782, 750);
+        };
+        dropSpool(el.s2SpoolR1, 6.3);
+        dropSpool(el.s2SpoolR2, 6.65);
+        dropSpool(el.s2SpoolR3, 7.0);
+      }
+    }
+
+    // =========================================================
+    // SCENE 3 (9.4 - 17.5s): BLUEPRINT BENDING
+    // =========================================================
+    const s3On = t >= 9.35 && t < 17.55;
+    show(el.sc3, s3On);
+    if (s3On) {
+      el.sc3.style.opacity = bpVis.toFixed(3);
+      const bend = oc(prog(t, 10.3, 1.4)) * 96 + Math.sin(t * 2.4) * 4 * prog(t, 11.7, 0.5);
+      const yTop = 588, yBot = 736;
+      const cyTop = yTop + bend, cyBot = yBot + bend;
+
+      const dTop = `M 140 ${yTop} Q 540 ${cyTop.toFixed(1)} 940 ${yTop}`;
+      const dBot = `M 140 ${yBot} Q 540 ${cyBot.toFixed(1)} 940 ${yBot}`;
+      const dBody = `M 140 ${yTop} Q 540 ${cyTop.toFixed(1)} 940 ${yTop} L 940 ${yBot} Q 540 ${cyBot.toFixed(1)} 140 ${yBot} Z`;
+      el.bpBeamBody.setAttribute('d', dBody);
+      el.bpShellTop.setAttribute('d', dTop);
+      el.bpShellTopGlow.setAttribute('d', dTop);
+      el.bpShellBot.setAttribute('d', dBot);
+      el.bpShellBotGlow.setAttribute('d', dBot);
+
+      // Diagonal infill hatch inside bent beam
+      let mesh = '';
+      for (let i = 0; i < 16; i++) {
+        const u1 = i / 16, u2 = (i + 1) / 16;
+        const x1 = lerp(154, 926, u1), x2 = lerp(154, 926, u2);
+        const by1 = 4 * u1 * (1 - u1) * bend * 0.5, by2 = 4 * u2 * (1 - u2) * bend * 0.5;
+        mesh += `M${x1.toFixed(0)} ${(yTop + 12 + by1).toFixed(0)} L${x2.toFixed(0)} ${(yBot - 12 + by2).toFixed(0)} `;
+      }
+      el.bpInfillMesh.setAttribute('d', mesh);
+
+      // Load arrow descends with bend
+      T(el.bpLoad, 0, bend * 0.52, 1, 0, 540, 410);
+
+      // Fade middle infill down when narrator says "lõi giữa hầu như chẳng gánh mấy"
+      const kCoreFade = oc(prog(t, 14.5, 0.8));
+      el.bpInfillGroup.style.opacity = lerp(0.82, 0.18, kCoreFade).toFixed(3);
+
+      // Show labels progressively
+      const popLbl = (e, t0) => {
+        const k = prog(t, t0, 0.35);
+        show(e, k > 0);
+        if (k > 0) {
+          T(e, 0, lerp(28, 0, ob(k)), lerp(0.86, 1, ob(k)), 0, 540, 660);
+          e.style.opacity = clamp(k * 2, 0, 1).toFixed(3);
+        }
+      };
+      popLbl(el.bpSquash, 12.2);
+      popLbl(el.bpStretch, 13.6);
+      popLbl(el.bpCoreNote, 14.8);
+    }
+
+    // =========================================================
+    // SCENE 4 (17.5 - 21.9s): BIKE HOLLOW TUBES VS SOLID BAR
+    // =========================================================
+    const s4On = t >= 17.45 && t < 22.0;
+    show(el.sc4, s4On);
+    if (s4On) {
+      const kIn = ob(prog(t, 17.55, 0.38)), kOut = oc(prog(t, 21.65, 0.3));
+      const kBar = ob(prog(t, 19.35, 0.35));
+      el.sc4.style.opacity = (1 - kOut).toFixed(3);
+      T(el.s4BikeCard, lerp(-160, 0, kIn) - kOut * 120, 0, lerp(0.9, 1, kIn), Math.sin(t * 1.4) * 0.8, 356, 656);
+      show(el.s4BarCard, kBar > 0);
+      T(el.s4BarCard, lerp(160, 0, kBar) + kOut * 120, 0, lerp(0.88, 1, kBar), 0, 840, 656);
+    }
+
+    // =========================================================
+    // SCENE 5 (21.9 - 30.0s): 4 WALLS + BAMBU STUDIO UI
+    // =========================================================
+    const s5On = t >= 21.85 && t < 30.1;
+    show(el.sc5, s5On);
+    if (s5On) {
+      const kIn = ob(prog(t, 21.95, 0.38)), kOut = oc(prog(t, 29.75, 0.3));
+      el.sc5.style.opacity = (1 - kOut).toFixed(3);
+      T(el.s5HookCard, lerp(-140, 0, kIn) - kOut * 120, 0, lerp(0.92, 1, kIn), Math.sin(t * 1.2) * 0.6, 290, 660);
+      T(el.s5BambuCard, lerp(140, 0, kIn) + kOut * 120, 0, lerp(0.92, 1, kIn), Math.sin(t * 1.2 + 1) * 0.6, 778, 654);
+
+      // Bambu Studio click at 23.2s
+      const clicked = t >= 23.2;
+      show(el.s5Row1a, !clicked);
+      show(el.s5Row1b, clicked);
+
+      const curOn = t >= 22.5 && t < 24.0;
+      show(el.s5Cursor, curOn);
+      if (curOn) {
+        const km = oc(prog(t, 22.5, 0.65));
+        const press = Math.exp(-Math.pow((t - 23.2) * 14, 2));
+        T(el.s5Cursor, lerp(990, 902, km), lerp(610, 520, km) + press * 8, 1, 0, 0, 0);
+      }
+      const ripK = prog(t, 23.2, 0.55);
+      show(el.s5Ripple, ripK > 0 && ripK < 1);
+      if (ripK > 0 && ripK < 1) {
+        T(el.s5Ripple, 0, 0, 0.4 + ripK * 1.4, 0, 912, 520);
+        el.s5Ripple.style.opacity = (1 - ripK).toFixed(3);
+      }
+
+      // Stopwatch hand tick (+ vài phút) around 25.5..27.5s
+      const kClk = oc(prog(t, 25.6, 1.3));
+      T(el.s5Hand, 0, 0, 1, lerp(0, 32, kClk), 176, 924);
+      el.s5Pie.style.opacity = lerp(0.1, 0.55, kClk).toFixed(3);
+    }
+
+    // =========================================================
+    // SCENE 6 (30.0 - 38.2s): SQUEEZE/SCREW + GYROID REAL PHOTO
+    // =========================================================
+    const s6On = t >= 29.95 && t < 38.25;
+    show(el.sc6, s6On);
+    if (s6On) {
+      const s6Out = oc(prog(t, 37.95, 0.3));
+      el.sc6.style.opacity = (1 - s6Out).toFixed(3);
+
+      // 6a: 30.0..34.05s
+      const on6a = t < 34.1;
+      show(el.sc6a, on6a);
+      if (on6a) {
+        const kIn = ob(prog(t, 30.0, 0.35)), kOut = oc(prog(t, 33.8, 0.28));
+        el.sc6a.style.opacity = (1 - kOut).toFixed(3);
+        T(el.s6Clamp, lerp(-120, 0, kIn) - kOut * 120, 0, 1, 0, 298, 650);
+        T(el.s6Screw, lerp(120, 0, kIn) + kOut * 120, 0, 1, 0, 782, 650);
+        // Clamp jaws squeeze inward
+        const kSq = oc(prog(t, 30.7, 0.85));
+        T(el.s6JawL, lerp(-26, 14, kSq), 0, 1, 0, 174, 620);
+        T(el.s6JawR, lerp(26, -14, kSq), 0, 1, 0, 422, 620);
+        // Screw rotates/descends into dense block
+        const kSc = oc(prog(t, 31.6, 1.3));
+        T(el.s6Bolt, 0, lerp(-58, 38, kSc), 1, Math.sin(kSc * Math.PI * 6) * 2, 782, 560);
+      }
+
+      // 6b: 34.0..38.2s
+      const on6b = t >= 33.95;
+      show(el.sc6b, on6b);
+      if (on6b) {
+        const kIn = ob(prog(t, 34.0, 0.35));
+        T(el.s6Photo, lerp(-130, 0, kIn), 0, lerp(0.92, 1, kIn), Math.sin(t * 1.4) * 0.8, 292, 640);
+        T(el.s6Bambu, lerp(130, 0, kIn), 0, lerp(0.92, 1, kIn), Math.sin(t * 1.4 + 1) * 0.6, 778, 654);
+
+        const patCl = t >= 35.2;
+        show(el.s6PatA, !patCl);
+        show(el.s6PatB, patCl);
+        const curOn = t >= 34.55 && t < 36.0;
+        show(el.s6Cursor, curOn);
+        if (curOn) {
+          const km = oc(prog(t, 34.55, 0.6));
+          const press = Math.exp(-Math.pow((t - 35.2) * 14, 2));
+          T(el.s6Cursor, lerp(990, 902, km), lerp(820, 738, km) + press * 8, 1, 0, 0, 0);
+        }
+        const ripK = prog(t, 35.2, 0.55);
+        show(el.s6Ripple, ripK > 0 && ripK < 1);
+        if (ripK > 0 && ripK < 1) {
+          T(el.s6Ripple, 0, 0, 0.4 + ripK * 1.4, 0, 902, 738);
+          el.s6Ripple.style.opacity = (1 - ripK).toFixed(3);
+        }
+      }
+    }
+
+    // =========================================================
+    // SCENE 7 (38.2 - 44.7s): 3-ROW CHEAT-SHEET SUMMARY
+    // =========================================================
+    const s7On = t >= 38.18 && t < 44.8;
+    show(el.sc7, s7On);
+    if (s7On) {
+      const kIn = ob(prog(t, 38.2, 0.38)), kOut = oc(prog(t, 44.45, 0.32));
+      T(el.sc7, 0, lerp(140, 0, kIn) - kOut * 180, lerp(0.9, 1, kIn), 0, 540, 656);
+      el.sc7.style.opacity = (clamp(kIn * 1.5, 0, 1) * (1 - kOut)).toFixed(3);
+
+      const hlRow = (row, hi, t0, t1, cy) => {
+        const active = t >= t0 && t < t1;
+        const done = t >= t0;
+        const kAct = ob(prog(t, t0, 0.25));
+        row.style.opacity = done ? '1' : '0.35';
+        hi.style.opacity = active ? '1' : (done ? '0.45' : '0');
+        const sc = active ? lerp(0.97, 1.03, kAct) : 1.0;
+        T(row, 0, 0, sc, 0, 540, cy);
+      };
+      hlRow(el.sumR1, el.sumR1Hi, 38.35, 40.45, 405);
+      hlRow(el.sumR2, el.sumR2Hi, 40.45, 42.5, 657);
+      hlRow(el.sumR3, el.sumR3Hi, 42.5, 44.8, 909);
+      if (el.sumBookmark) {
+        const kb = ob(prog(t, 38.6, 0.35));
+        const bpulse = 1 + 0.06 * Math.sin(t * 7);
+        T(el.sumBookmark, 0, lerp(-40, 0, kb), kb * bpulse, Math.sin(t * 4) * 4, 972, 268);
+      }
+    }
+
+    // =========================================================
+    // SCENE 8 (44.7 - 48.0s): OUTRO TOP STRIP
+    // =========================================================
+    const s8On = t >= 44.65;
+    show(el.outroTop, s8On);
+    if (s8On) {
+      const kO = ob(prog(t, 44.7, 0.4));
+      T(el.outroTop, 0, lerp(-120, 0, kO), lerp(0.88, 1, kO), Math.sin((t - 44.7) * 2.5) * 0.8, 540, 500);
+      el.outroTop.style.opacity = clamp(kO * 1.5, 0, 1).toFixed(3);
+    }
+
+    // =========================================================
+    // SYNCHRONIZED SUBTITLE BAR
+    // =========================================================
+    let curSub = null;
+    for (const cue of SUBS) {
+      if (t >= cue[0] && t < cue[1]) { curSub = cue; break; }
+    }
+    show(el.subBar, !!curSub);
+    if (curSub) {
+      el.subTxt.textContent = curSub[2];
+      fitTextToMax(el.subTxt, 924);
+      el.subTxt.setAttribute('fill', curSub[3]);
+      const ks = prog(t, curSub[0], 0.16);
+      T(el.subBar, 0, lerp(14, 0, oc(ks)), lerp(0.96, 1, oc(ks)), 0, 540, 1192);
+      el.subBar.style.opacity = clamp(ks * 2, 0, 1).toFixed(3);
+    }
+
+    // =========================================================
+    // BASA MASCOT — EXPRESSIVE FLOATING HOST (8 EMOTIONS + SQUASH & STRETCH!)
+    // =========================================================
+    const kOutro = oc(prog(t, 44.65, 0.42));
+    // Larger, closer under subtitle bar, NO clunky desk!
+    const mX = 0;
+    const mY = lerp(295, -130, kOutro);
+    const mSc = lerp(0.94, 1.12, kOutro);
+    T(el.char, mX, mY, mSc, 0, 540, 1420);
+
+    // 8 Expressive Emotion States tied directly to story beats:
+    // 0: Shocked (0..3.5 hook snap, 30.0..34.0 "Nhưng khoan!")
+    // 1: Skeptical (3.5..6.2 pulling infill 100%, 42.5..44.65 "In đặc hiếm khi cần")
+    // 2: Dizzy/Frustrated (6.2..9.4 3 spools drop — "tốn 3x nhựa!")
+    // 3: Genius Professor (9.4..17.5 Blueprint glasses + lightbulb!)
+    // 4: Working/Focused (21.9..25.6 Bambu Studio click)
+    // 5: Happy/Joyful (17.5..21.9 bike insight, 25.6..30.0 4-wall success, 34.0..38.2 Gyroid)
+    // 6: Starry-Eyed Excited (38.2..42.5 Summary cheat-sheet)
+    // 7: Wink + Sign (44.65..48.0 Outro)
+    let mState = 0;
+    if (t >= 44.65) mState = 7;
+    else if (t >= 42.5) mState = 1;
+    else if (t >= 38.2) mState = 6;
+    else if (t >= 34.0) mState = 5;
+    else if (t >= 30.0) mState = 0;
+    else if (t >= 25.6) mState = 5;
+    else if (t >= 21.9) mState = 4;
+    else if (t >= 17.5) mState = 5;
+    else if (t >= 9.4) mState = 3;
+    else if (t >= 6.2) mState = 2;
+    else if (t >= 3.5) mState = 1;
+    else mState = 0;
+
+    show(el.mSurprised, mState === 0);
+    show(el.mThinking, mState === 1);
+    show(el.mDizzy, mState === 2);
+    show(el.mGenius, mState === 3);
+    show(el.mWorking, mState === 4);
+    show(el.mHappy, mState === 5);
+    show(el.mExcited, mState === 6);
+    show(el.mWink, mState === 7);
+
+    // Beat-triggered dramatic jumps & reactions (returns [dy, rot, squash])
+    const reactPulse = (t0, dur, ampY, ampRot = 0) => {
+      if (t < t0 || t > t0 + dur) return [0, 0, 0];
+      const u = (t - t0) / dur;
+      const env = Math.sin(u * Math.PI);
+      return [-ampY * env, ampRot * Math.sin(u * Math.PI * 3) * (1 - u), env * 0.09];
+    };
+    let rY = 0, rRot = 0, rSq = 0;
+    const beats = [
+      [0.9, 0.55, 58, 12],   // Hook snaps -> BIG shocked jump!
+      [6.3, 0.28, 18, -8],   // Spool 1 thud
+      [6.65, 0.28, 22, 8],   // Spool 2 thud
+      [7.0, 0.35, 30, -10],  // Spool 3 thud -> frustrated headshake!
+      [9.55, 0.48, 36, -6],  // Blueprint lightbulb pop!
+      [17.7, 0.5, 42, 7],    // Bike frame aha jump!
+      [23.2, 0.35, 22, 5],   // Bambu Studio click!
+      [25.7, 0.45, 36, -6],  // 4 walls strong celebrate!
+      [30.05, 0.52, 52, 11], // "Nhưng khoan!" dramatic halt!
+      [35.2, 0.4, 30, 6],    // Gyroid click sparkle!
+      [38.35, 0.35, 28, 5],  // Summary row 1 pop!
+      [40.45, 0.35, 28, -5], // Summary row 2 pop!
+      [42.55, 0.38, 20, 8],  // Summary row 3 shake!
+      [44.7, 0.48, 38, 0]    // Outro flourish!
+    ];
+    for (const [b0, bd, by, br] of beats) {
+      const [dy, dr, sq] = reactPulse(b0, bd, by, br);
+      rY += dy; rRot += dr; rSq += sq;
+    }
+
+    // Continuous lively motion per emotion
+    const fast = mState === 5 || mState === 6 || mState === 7;
+    const panic = mState === 0 || mState === 2;
+    const talkBounce = curSub ? Math.abs(Math.sin(t * 9.5)) * 5 : 0;
+    const baseBob = (mState === 5 || mState === 6)
+      ? -Math.abs(Math.sin(t * 5.8)) * 18
+      : (mState === 7 ? -10 + Math.sin(t * 4) * 6 : Math.sin(t * 3.1) * 7);
+    const totalY = baseBob + rY - talkBounce;
+
+    // Emotion-specific head/body tilt
+    let baseTilt = Math.sin(t * 2.2) * 2.5;
+    if (mState === 0) baseTilt = Math.sin(t * 14) * 4.5;
+    else if (mState === 1) baseTilt = -6 + Math.sin(t * 2.5) * 3;
+    else if (mState === 2) baseTilt = Math.sin(t * 11) * 7.5; // vigorous headshake!
+    else if (mState === 3) baseTilt = 4 + Math.sin(t * 2.2) * 3;
+    else if (mState === 4) baseTilt = -3 + Math.sin(t * 5) * 2;
+    else if (mState === 5 || mState === 6) baseTilt = Math.sin(t * 5.5) * 6;
+    else if (mState === 7) baseTilt = Math.sin(t * 3.5) * 3;
+
+    // Squash & Stretch transform on mRig!
+    const sx = (1 - rSq * 0.65 + (curSub ? Math.sin(t * 9.5) * 0.015 : 0));
+    const sy = (1 + rSq * 0.85 - (curSub ? Math.sin(t * 9.5) * 0.015 : 0));
+    el.mRig.setAttribute('transform',
+      `translate(0 ${totalY.toFixed(1)}) translate(540 1320) rotate(${(baseTilt + rRot).toFixed(2)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(-540 -1320)`);
+
+    // Shadow shrinks softly when mascot jumps high!
+    const shSc = clamp(1 + totalY / 260, 0.62, 1.08);
+    T(el.mShadow, 0, 0, shSc, 0, 540, 1418);
+    el.mShadow.style.opacity = (0.22 * shSc * (1 - bpVis * 0.4)).toFixed(3);
+
+    // Expressive tail, dorsal, and arm fins!
+    const wagSpd = panic ? 14 : (fast ? 11 : 5.2);
+    const wagAmp = panic ? 15 : (fast ? 13 : 6.5);
+    T(el.mTail, 0, 0, 1, Math.sin(t * wagSpd) * wagAmp, 664, 1226);
+    T(el.mDorsal, 0, 0, 1, Math.sin(t * (fast ? 7.5 : 3.5)) * (fast ? 5 : 2.2), 550, 1120);
+
+    let finLAng = Math.sin(t * 5.5) * 10, finRAng = -Math.sin(t * 5.5) * 10;
+    let finLY = 0, finRY = 0;
+    if (mState === 0) { // Hands UP in shock / "Khoan!"
+      finLAng = 42 + Math.sin(t * 16) * 10; finLY = -28;
+      finRAng = -42 - Math.sin(t * 16) * 10; finRY = -28;
+    } else if (mState === 2) { // Holding cheeks in frustration
+      finLAng = 32 + Math.sin(t * 12) * 8; finLY = -18;
+      finRAng = -32 - Math.sin(t * 12) * 8; finRY = -18;
+    } else if (mState === 3) { // Professor lecturing (right fin raised explaining)
+      finLAng = -12 + Math.sin(t * 3.5) * 6;
+      finRAng = -36 + Math.sin(t * 6.5) * 14; finRY = -22;
+    } else if (mState === 5 || mState === 6) { // Cheering / clapping fins!
+      finLAng = 26 + Math.sin(t * 11) * 20; finLY = -14;
+      finRAng = -26 - Math.sin(t * 11) * 20; finRY = -14;
+    } else if (mState === 7) { // Holding BASA 3D sign
+      finLAng = -22; finLY = 18; finRAng = 22; finRY = 18;
+    }
+    T(el.mFinL, 0, finLY, 1, finLAng, 412, 1296);
+    T(el.mFinR, 0, finRY, 1, finRAng, 668, 1296);
+
+    // Animated emotion floating badges (!!, ?, lightbulb, sparkles)
+    if (mState === 0 && el.mFxShock) T(el.mFxShock, 0, Math.sin(t * 14) * 6, 1 + Math.sin(t * 12) * 0.08, 0, 654, 1060);
+    if (mState === 1 && el.mFxThink) T(el.mFxThink, 0, Math.sin(t * 4.5) * 8, 1, Math.sin(t * 3.8) * 9, 658, 1060);
+    if (mState === 2 && el.mFxDizzy) T(el.mFxDizzy, 0, Math.sin(t * 9) * 7, 1, Math.sin(t * 8) * 6, 664, 1135);
+    if (mState === 3 && el.mFxBulb) {
+      const kb = ob(prog(t, 9.5, 0.4));
+      T(el.mFxBulb, 0, lerp(28, 0, kb) + Math.sin(t * 4.5) * 6, kb * (1 + Math.sin(t * 7) * 0.05), Math.sin(t * 3) * 5, 670, 1056);
+    }
+    if (mState === 5 && el.mFxHappy) T(el.mFxHappy, 0, Math.sin(t * 8) * 5, 1 + Math.sin(t * 8) * 0.08, 0, 540, 1100);
+
+    // Outro Sunburst + Holding Sign
+    show(el.mSunburst, kOutro > 0.1);
+    if (kOutro > 0.1) {
+      T(el.mSunburst, 0, 0, lerp(0.5, 1.05, kOutro), (t - 44.65) * 18, 540, 1248);
+      el.mSunburst.style.opacity = (kOutro * 0.72).toFixed(3);
+    }
+    const kSign = prog(t, 44.75, 0.38);
+    show(el.mSign, kSign > 0);
+    if (kSign > 0) {
+      const ps = ob(kSign);
+      T(el.mSign, 0, lerp(110, 0, ps) + Math.sin((t - 44.75) * 3.5) * 4, lerp(0.55, 1, ps), Math.sin((t - 44.75) * 3) * 2, 540, 1380);
+      el.mSign.style.opacity = clamp(kSign * 2.5, 0, 1).toFixed(3);
+    }
+  }
+});
+})();
+</script>
+</body>
+</html>

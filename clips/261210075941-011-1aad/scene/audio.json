@@ -1,0 +1,61 @@
+{
+  "sfx": [
+    { "t": 0.1, "name": "swoosh", "gain": -11 },
+    { "t": 0.85, "name": "stamp", "gain": -8 },
+    { "t": 1.9, "name": "pop", "gain": -11 },
+    { "t": 3.2, "name": "swipe", "gain": -10 },
+    { "t": 4.05, "name": "pop", "gain": -10 },
+    { "t": 4.6, "name": "pop", "gain": -10 },
+    { "t": 6.2, "name": "swipe", "gain": -10 },
+    { "t": 6.8, "name": "typing", "gain": -14 },
+    { "t": 9.4, "name": "swipe", "gain": -10 },
+    { "t": 10.0, "name": "bubble", "gain": -11 },
+    { "t": 12.5, "name": "swoosh", "gain": -8 },
+    { "t": 13.95, "name": "click", "gain": -6 },
+    { "t": 14.2, "name": "sparkle", "gain": -10 },
+    { "t": 17.2, "name": "swipe", "gain": -10 },
+    { "t": 17.8, "name": "success", "gain": -9 },
+    { "t": 18.0, "name": "pop", "gain": -11 },
+    { "t": 18.65, "name": "pop", "gain": -11 },
+    { "t": 20.4, "name": "swoosh", "gain": -9 },
+    { "t": 20.75, "name": "sparkle", "gain": -10 }
+  ],
+  "voice": {
+    "speaker": "Hải Đăng",
+    "lines": [
+      {
+        "t": 0.2,
+        "text": "Vì sao lỗ ốc in 3D lúc nào cũng bị chật?",
+        "say": "Vì sao lỗ ốc in ba đê lúc nào cũng bị chật?"
+      },
+      {
+        "t": 3.3,
+        "text": "Máy in không hề hỏng, có hai cái bẫy làm co lỗ!"
+      },
+      {
+        "t": 6.3,
+        "text": "Thứ nhất, file STL biến đường tròn thành các cạnh đa giác.",
+        "say": "Thứ nhất, phai ét tê lờ biến đường tròn thành các cạnh đa giác."
+      },
+      {
+        "t": 9.5,
+        "text": "Thứ hai, đầu phun hai trăm độ kéo sợi nhựa nóng co vào tâm."
+      },
+      {
+        "t": 12.7,
+        "text": "Đừng khoan nữa! Bật ngay X-Y Hole cộng 0,2 milimet trong Bambu Studio.",
+        "say": "Đừng khoan nữa! Bật ngay ích y hâu cộng không phẩy hai mi li mét trong Bam bu Stu đi ô."
+      },
+      {
+        "t": 17.3,
+        "text": "Chỉ lỗ trong nới rộng, viền ngoài giữ chuẩn, ốc M5 vặn êm ngay!",
+        "say": "Chỉ lỗ trong nới rộng, viền ngoài giữ chuẩn, ốc mờ năm vặn êm ngay!"
+      },
+      {
+        "t": 20.6,
+        "text": "Chúc các bạn in thành công! Xem thêm nhiều mẹo hay ở BASA3D nhé.",
+        "say": "Chúc các bạn in thành công! Xem thêm nhiều mẹo hay ở Ba Sa Ba Đê nhé."
+      }
+    ]
+  }
+}

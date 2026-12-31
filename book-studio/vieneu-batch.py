@@ -31,7 +31,16 @@ def main():
         err = None
         for _ in range(2):
             try:
-                wav = tts.infer(j["text"], voice=j.get("voice") or "Thiện Minh")
+                kw = {"voice": j.get("voice") or "Thiện Minh"}
+                if j.get("temperature") is not None:
+                    kw["temperature"] = float(j["temperature"])
+                if j.get("top_k") is not None:
+                    kw["top_k"] = int(j["top_k"])
+                if j.get("top_p") is not None:
+                    kw["top_p"] = float(j["top_p"])
+                if j.get("repetition_penalty") is not None:
+                    kw["repetition_penalty"] = float(j["repetition_penalty"])
+                wav = tts.infer(j["text"], **kw)
                 tts.save(wav, j["out"])
                 err = None
                 break

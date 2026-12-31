@@ -27,7 +27,7 @@
   "runAt": null,
   "source": "cli",
   "createdAt": "2026-12-08T08:53:05.232Z",
-  "updatedAt": "2026-12-08T16:02:19.835Z",
+  "updatedAt": "2026-12-09T08:15:08.013Z",
   "engine": "manual",
   "output": {
     "mp4": "out.mp4",
@@ -36,7 +36,7 @@
     "height": 1920,
     "fps": "30/1",
     "duration": 25,
-    "exported": "/Users/sangpls/Documents/AI00/BaSaSocial/videos/2026-12-08-011-in-nhieu-mau-ams-ton-nhua-thua-moi-lan-d.mp4"
+    "exported": "/Users/sangpls/Documents/AI00/BaSaSocial/videos/2026-12-09-011-in-nhieu-mau-ams-ton-nhua-thua-moi-lan-d.mp4"
   },
   "publishStatus": "pending-check"
 }

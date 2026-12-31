@@ -27,7 +27,7 @@
   "runAt": null,
   "source": "cli",
   "createdAt": "2026-12-03T10:14:20.923Z",
-  "updatedAt": "2026-12-08T16:02:19.701Z",
+  "updatedAt": "2026-12-09T08:21:04.408Z",
   "engine": "manual",
   "output": {
     "mp4": "out.mp4",
@@ -36,7 +36,7 @@
     "height": 1920,
     "fps": "30/1",
     "duration": 25,
-    "exported": "E:\\AOO\\BaSaSocial\\videos\\2026-12-04-011-clip-dau-in-3d-giay-cat-dan-hinh-cat-dau-3.mp4"
+    "exported": "/Users/sangpls/Documents/AI00/BaSaSocial/videos/2026-12-09-011-clip-dau-in-3d-giay-cat-dan-hinh-cat-dau.mp4"
   },
   "audioStatus": "done",
   "audioError": null,
