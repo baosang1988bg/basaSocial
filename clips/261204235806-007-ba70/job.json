@@ -1,0 +1,41 @@
+{
+  "id": "261204235806-007-ba70",
+  "templateId": "007",
+  "templateTitle": "Truyện tin nhắn",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "TIN NHẮN ĐÊM: bố lần đầu nhắn lúc 11h đêm\nBố (máy mới · lần đầu nhắn tin):\nALO CON AN COM CHUA · SAO GIO NAY CHUA NGU · BO CHUYEN 500K MUA DO AN NHE\nCon gõ rồi xoá: 'con bận lắm bố đừng...' -> gửi lại: 'con ăn rồi, bố ngủ sớm nhé ❤️'\nTim bay tràn màn hình · Gửi cho bố mẹ tối nay nhé!",
+  "durationS": 20,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "chill",
+    "voice": "none",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "done",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-04T23:58:06.308Z",
+  "updatedAt": "2026-12-05T00:12:46.187Z",
+  "engine": "manual",
+  "output": {
+    "mp4": "out.mp4",
+    "preview": "preview.jpg",
+    "width": 1080,
+    "height": 1920,
+    "fps": "30/1",
+    "duration": 20,
+    "exported": "/Users/sangpls/Documents/AI00/BaSaSocial/videos/2026-12-05-007-tin-nhan-dem-bo-lan-dau-nhan-luc-11h-dem.mp4"
+  }
+}

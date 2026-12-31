@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<style>
+  html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#2A1838; }
+  #root {
+    position:relative; width:1080px; height:1920px; overflow:hidden;
+    background:linear-gradient(155deg, #2A1838 0%, #5A2E2A 54%, #A0583A 100%);
+    font-family:'Nunito', sans-serif;
+  }
+
+  /* Soft bokeh orbs (radial-gradient only, NO filter:blur) */
+  #bokeh { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  .orb { position:absolute; border-radius:50%; }
+
+  /* Header above phone (7-15%) */
+  #series-pill {
+    position:absolute; left:66px; top:118px;
+    display:inline-flex; align-items:center; gap:12px;
+    background:#3A2620; border:2px solid rgba(255,201,77,0.35);
+    padding:10px 22px; border-radius:999px;
+    font-family:'Be Vietnam Pro', sans-serif; font-size:28px; font-weight:800;
+    color:#FFF7EE; letter-spacing:3px;
+  }
+  #hook-title {
+    position:absolute; left:66px; top:190px; width:948px;
+    font-family:'Baloo 2', sans-serif; font-weight:800; font-size:62px;
+    line-height:1.12; color:#FFFFFF;
+  }
+  #hook-title .w { display:inline-block; margin-right:13px; }
+  #hook-title .hl { color:#FFC94D; }
+
+  /* 3D Perspective Phone Wrapper (17-94%) */
+  #phone-stage {
+    position:absolute; left:138px; top:312px; width:784px; height:1468px;
+    perspective:2100px;
+  }
+  #phone {
+    position:relative; width:784px; height:1468px;
+    border-radius:74px;
+    background:#17171C;
+    border:5px solid #3A3A44;
+    box-sizing:border-box;
+    padding:18px;
+    box-shadow:
+      0 42px 90px rgba(12, 6, 18, 0.72),
+      -18px 24px 48px rgba(16, 8, 22, 0.55),
+      inset 0 0 0 2px rgba(255,255,255,0.12);
+    transform-style:preserve-3d;
+  }
+  #notch {
+    position:absolute; left:50%; top:28px; transform:translateX(-50%);
+    width:176px; height:36px; border-radius:20px; background:#141418; z-index:20;
+    display:flex; align-items:center; justify-content:flex-end; padding-right:14px; box-sizing:border-box;
+  }
+  #notch-cam { width:14px; height:14px; border-radius:50%; background:#2C3650; border:2px solid #202028; }
+
+  /* Screen interior */
+  #screen {
+    position:relative; width:100%; height:100%;
+    border-radius:56px; overflow:hidden;
+    background-color:#F6F1E7;
+    display:flex; flex-direction:column;
+  }
+  #doodle-bg {
+    position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0;
+  }
+
+  /* Status bar + App Header */
+  #app-top {
+    position:relative; z-index:10;
+    background:rgba(255,252,247,0.96);
+    border-bottom:2px solid #E8DFCE;
+    padding:56px 28px 18px 28px;
+  }
+  #status-bar {
+    position:absolute; left:36px; right:36px; top:14px;
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:'Be Vietnam Pro', sans-serif; font-size:30px; font-weight:800; color:#2A2230;
+  }
+  #hdr-row { display:flex; align-items:center; justify-content:space-between; margin-top:10px; }
+  #hdr-left { display:flex; align-items:center; gap:18px; }
+  #avatar-wrap {
+    width:82px; height:82px; border-radius:50%; overflow:hidden;
+    border:3px solid #6B35E8; background:#FFE7C7; flex:0 0 82px;
+  }
+  #contact-name { font-size:36px; font-weight:800; color:#2A2230; line-height:1.1; }
+  #contact-sub { font-size:30px; font-weight:700; color:#22A85A; margin-top:2px; }
+  #hdr-icons { display:flex; gap:20px; align-items:center; }
+
+  /* Chat stream */
+  #chat-viewport {
+    position:relative; z-index:4; flex:1; overflow:hidden;
+    padding:20px 24px 16px 24px;
+    display:flex; flex-direction:column; justify-content:flex-end;
+  }
+  #chat-list {
+    display:flex; flex-direction:column; gap:16px;
+    will-change:transform;
+  }
+  .time-pill {
+    align-self:center; background:#EAE1D0; color:#6D6158;
+    font-family:'Be Vietnam Pro', sans-serif; font-size:30px; font-weight:700;
+    padding:6px 22px; border-radius:999px; margin-bottom:4px;
+  }
+  .row { display:flex; flex-direction:column; max-width:86%; position:relative; }
+  .row.me { align-self:flex-end; align-items:flex-end; transform-origin:right bottom; }
+  .row.them { align-self:flex-start; align-items:flex-start; transform-origin:left bottom; }
+  .bubble {
+    padding:16px 22px 14px 22px;
+    font-size:34px; font-weight:700; line-height:1.3;
+    word-break:break-word;
+  }
+  .row.me .bubble {
+    background:linear-gradient(135deg, #7A3CF0 0%, #5B2BD6 100%);
+    color:#FFFFFF;
+    border-radius:24px 24px 6px 24px;
+    box-shadow:0 8px 18px rgba(91,43,214,0.22);
+  }
+  .row.them .bubble {
+    background:#FFFFFF;
+    color:#2A2230;
+    border-radius:24px 24px 24px 6px;
+    box-shadow:0 6px 14px rgba(42,34,48,0.08);
+    border:1.5px solid #EDE5D6;
+  }
+  .meta {
+    display:flex; align-items:center; gap:8px;
+    margin-top:6px; font-family:'Be Vietnam Pro', sans-serif;
+    font-size:30px; font-weight:600;
+  }
+  .row.me .meta { color:rgba(255,255,255,0.82); justify-content:flex-end; width:100%; }
+  .row.them .meta { color:#8B7E74; }
+
+  /* Heart reaction badge on final bubble */
+  #react-heart {
+    position:absolute; left:-18px; bottom:-18px;
+    width:54px; height:54px; border-radius:50%;
+    background:#FFFFFF; border:3px solid #F6F1E7;
+    box-shadow:0 6px 14px rgba(0,0,0,0.16);
+    display:flex; align-items:center; justify-content:center;
+    opacity:0;
+  }
+
+  /* Typing indicator bubble */
+  #typing-row {
+    align-self:flex-start; background:#FFFFFF; border:1.5px solid #EDE5D6;
+    border-radius:24px 24px 24px 6px; padding:18px 24px;
+    display:flex; gap:10px; align-items:center;
+    box-shadow:0 6px 14px rgba(42,34,48,0.08);
+  }
+  .tdot { width:14px; height:14px; border-radius:50%; background:#7A3CF0; }
+
+  /* Input bar */
+  #input-bar {
+    position:relative; z-index:10;
+    background:#FFFFFF; border-top:2px solid #EAE1D0;
+    padding:16px 20px; display:flex; align-items:center; gap:14px;
+  }
+  #input-field {
+    flex:1; min-height:66px; background:#F4EFE6; border-radius:34px;
+    padding:12px 24px; box-sizing:border-box;
+    display:flex; align-items:center;
+    font-size:32px; font-weight:700; color:#2A2230;
+  }
+  #input-placeholder { color:#9B9085; }
+  #cursor {
+    display:inline-block; width:4px; height:34px; background:#6B35E8;
+    margin-left:3px; vertical-align:middle;
+  }
+  #send-btn {
+    width:68px; height:68px; border-radius:50%; flex:0 0 68px;
+    background:linear-gradient(135deg, #7A3CF0, #5B2BD6);
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  /* Soft Light Phone Keyboard (slides up smoothly) */
+  #kb-wrap {
+    position:relative; z-index:12;
+    background:#E4E1EC; overflow:hidden;
+    height:0px;
+  }
+  #kb-inner { padding:10px 10px 20px 10px; }
+  #kb-suggest {
+    display:flex; gap:8px; margin-bottom:10px;
+  }
+  .sug {
+    flex:1; background:#F5F3FA; border-radius:10px; text-align:center;
+    padding:10px 6px; font-family:'Be Vietnam Pro', sans-serif;
+    font-size:30px; font-weight:700; color:#3B3448;
+  }
+  .kb-row { display:flex; justify-content:center; gap:7px; margin-bottom:8px; }
+  .key {
+    height:68px; min-width:64px; padding:0 8px; box-sizing:border-box;
+    background:#FFFFFF; border-radius:10px;
+    box-shadow:0 3px 0 #C4BFCE;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Be Vietnam Pro', sans-serif; font-size:30px; font-weight:700; color:#2A2230;
+  }
+  .key.wide { min-width:96px; background:#D5D0E0; }
+  .key.space { flex:1; max-width:340px; font-size:30px; color:#5F5870; }
+  .key.active { background:#B9B3C9; transform:translateY(2px); box-shadow:0 1px 0 #9D96AE; }
+
+  /* Floating hearts overlay (allowed outside phone!) */
+  #hearts-layer { position:absolute; inset:0; pointer-events:none; z-index:30; overflow:hidden; }
+  .fheart { position:absolute; opacity:0; }
+
+  /* Subtle CTA pill at very bottom (safe area) */
+  #cta-pill {
+    position:absolute; left:50%; bottom:58px; transform:translateX(-50%);
+    z-index:35; background:rgba(42,24,56,0.88);
+    border:2px solid rgba(255,201,77,0.55); border-radius:999px;
+    padding:12px 32px; white-space:nowrap;
+    font-family:'Be Vietnam Pro', sans-serif; font-size:28px; font-weight:800;
+    color:#FFF5E6; opacity:0;
+  }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="20" data-fps="30" data-width="1080" data-height="1920">
+  <div id="bokeh"></div>
+
+  <div id="series-pill">
+    <svg width="30" height="30" viewBox="0 0 32 32"><path d="M5 7a4 4 0 0 1 4-4h14a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4H13l-6 5v-5H9a4 4 0 0 1-4-4V7z" fill="#FFC94D"/></svg>
+    <span>TIN NHẮN ĐÊM</span>
+  </div>
+
+  <div id="hook-title"></div>
+
+  <div id="phone-stage">
+    <div id="phone">
+      <div id="notch"><div id="notch-cam"></div></div>
+      <div id="screen">
+        <!-- Cream doodle SVG pattern -->
+        <svg id="doodle-bg" width="748" height="1432">
+          <defs>
+            <pattern id="doodlePat" width="120" height="120" patternUnits="userSpaceOnUse">
+              <path d="M14 26 q8-10 16 0 t16 0" fill="none" stroke="#DDD2BC" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M84 32 c-5-8 -16-4 -14 5 c2 7 14 14 14 14 s12-7 14-14 c2-9 -9-13 -14-5z" fill="none" stroke="#DDD2BC" stroke-width="2.2"/>
+              <path d="M32 88 l3 7 7 1 -5 5 1 7 -6-4 -6 4 1-7 -5-5 7-1z" fill="none" stroke="#DDD2BC" stroke-width="2"/>
+              <circle cx="92" cy="92" r="7" fill="none" stroke="#DDD2BC" stroke-width="2.2"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#doodlePat)"/>
+        </svg>
+
+        <div id="app-top">
+          <div id="status-bar">
+            <span id="sb-time">23:02</span>
+            <span style="display:inline-flex;align-items:center;gap:10px;">
+              <svg width="28" height="22" viewBox="0 0 28 22"><rect x="2" y="13" width="4" height="7" rx="1" fill="#2A2230"/><rect x="9" y="9" width="4" height="11" rx="1" fill="#2A2230"/><rect x="16" y="5" width="4" height="15" rx="1" fill="#2A2230"/><rect x="23" y="1" width="4" height="19" rx="1" fill="#2A2230"/></svg>
+              <svg width="36" height="20" viewBox="0 0 36 20"><rect x="1" y="2" width="30" height="16" rx="4" fill="none" stroke="#2A2230" stroke-width="2.5"/><rect x="4" y="5" width="22" height="10" rx="2" fill="#22A85A"/><rect x="33" y="6" width="3" height="8" rx="1" fill="#2A2230"/></svg>
+            </span>
+          </div>
+          <div id="hdr-row">
+            <div id="hdr-left">
+              <div id="avatar-wrap">
+                <!-- Warm cartoon Dad avatar SVG (silver hair, glasses, smile) -->
+                <svg viewBox="0 0 100 100" width="82" height="82">
+                  <rect width="100" height="100" fill="#FDE6C4"/>
+                  <!-- Polo shirt -->
+                  <path d="M16 100 C20 74, 80 74, 84 100 Z" fill="#3B6E8C"/>
+                  <path d="M40 77 L50 88 L60 77" fill="none" stroke="#FFF" stroke-width="3"/>
+                  <!-- Neck & Face -->
+                  <rect x="42" y="64" width="16" height="16" rx="6" fill="#F2C29B"/>
+                  <ellipse cx="50" cy="48" rx="22" ry="25" fill="#F6CCA6"/>
+                  <!-- Silver hair -->
+                  <path d="M27 46 C26 24, 42 16, 52 17 C66 18, 74 27, 73 45 C70 34, 62 29, 50 30 C38 30, 31 35, 27 46 Z" fill="#C9CDD4"/>
+                  <!-- Glasses -->
+                  <circle cx="41" cy="47" r="7.5" fill="none" stroke="#3A3130" stroke-width="2.8"/>
+                  <circle cx="59" cy="47" r="7.5" fill="none" stroke="#3A3130" stroke-width="2.8"/>
+                  <line x1="48.5" y1="47" x2="51.5" y2="47" stroke="#3A3130" stroke-width="2.5"/>
+                  <circle cx="41" cy="47" r="2.2" fill="#2A2230"/>
+                  <circle cx="59" cy="47" r="2.2" fill="#2A2230"/>
+                  <!-- Gentle smile -->
+                  <path d="M42 59 Q50 66 58 59" fill="none" stroke="#8C4F3E" stroke-width="2.8" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <div id="contact-name">Bố</div>
+                <div id="contact-sub">máy mới · đang nhập...</div>
+              </div>
+            </div>
+            <div id="hdr-icons">
+              <svg width="34" height="34" viewBox="0 0 32 32"><path d="M8 5h5l2 6-3 2a13 13 0 0 0 7 7l2-3 6 2v5a3 3 0 0 1-3 3C13 27 5 19 5 8a3 3 0 0 1 3-3z" fill="none" stroke="#6B35E8" stroke-width="2.8" stroke-linejoin="round"/></svg>
+              <svg width="36" height="34" viewBox="0 0 36 32"><rect x="3" y="7" width="21" height="18" rx="4" fill="none" stroke="#6B35E8" stroke-width="2.8"/><path d="M24 13l9-5v16l-9-5z" fill="none" stroke="#6B35E8" stroke-width="2.8" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div id="chat-viewport">
+          <div id="chat-list"></div>
+        </div>
+
+        <div id="input-bar">
+          <div id="input-field">
+            <span id="input-text"></span><span id="cursor"></span><span id="input-placeholder">Nhắn tin cho Bố...</span>
+          </div>
+          <div id="send-btn">
+            <svg width="32" height="32" viewBox="0 0 32 32"><path d="M5 16 L27 6 L21 26 L15 18 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+
+        <div id="kb-wrap">
+          <div id="kb-inner">
+            <div id="kb-suggest">
+              <div class="sug">dạ bố</div>
+              <div class="sug">con ăn rồi</div>
+              <div class="sug">thương bố</div>
+            </div>
+            <div id="kb-rows"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="hearts-layer"></div>
+  <div id="cta-pill">Gửi tin nhắn cho bố mẹ tối nay nhé</div>
+</div>
+
+<script>
+(function(){
+const { prog, ease, lerp, clamp, rng } = VideoScene;
+const oc = ease.outCubic, ob = ease.outBack;
+
+const TITLE_WORDS = [
+  { txt: 'bố', hl: false },
+  { txt: 'lần', hl: false },
+  { txt: 'đầu', hl: false },
+  { txt: 'nhắn', hl: false },
+  { txt: 'lúc', hl: true },
+  { txt: '11h', hl: true },
+  { txt: 'đêm', hl: true }
+];
+
+const SVG_CHECKS = `<svg width="34" height="22" viewBox="0 0 34 22" style="vertical-align:middle;"><path d="M2 12 L8 18 L20 5" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 12 L18 18 L31 5" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const SVG_SMILE = `<svg width="34" height="34" viewBox="0 0 36 36" style="vertical-align:-6px;margin-left:6px;"><circle cx="18" cy="18" r="15" fill="#FFD166" stroke="#D99B16" stroke-width="2"/><circle cx="13" cy="15" r="2.2" fill="#3B2B1E"/><circle cx="23" cy="15" r="2.2" fill="#3B2B1E"/><path d="M12 22 Q18 27 24 22" fill="none" stroke="#3B2B1E" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+const SVG_HEART_INLINE = `<svg width="34" height="32" viewBox="0 0 36 34" style="vertical-align:-5px;margin-left:6px;"><path d="M18 31 C18 31 3 21 3 11 C3 5.5 7.5 2 12.2 2 C15.2 2 17.2 3.8 18 5.6 C18.8 3.8 20.8 2 23.8 2 C28.5 2 33 5.5 33 11 C33 21 18 31 18 31 Z" fill="#FF5C8A"/></svg>`;
+
+const MESSAGES = [
+  { id: 'm1', side: 'me',   t: 0.00, time: '23:02', html: 'Bố ơi con cài máy mới xong rồi nhé' },
+  { id: 'm2', side: 'them', t: 1.05, time: '23:03', html: 'ALO CON AN COM CHUA' },
+  { id: 'm3', side: 'them', t: 2.75, time: '23:03', html: 'SAO GIO NAY CHUA NGU' },
+  { id: 'm4', side: 'me',   t: 4.10, time: '23:04', html: 'Bố tắt nút viết hoa đi ạ' + SVG_SMILE },
+  { id: 'm5', side: 'them', t: 5.95, time: '23:04', html: 'à được rồi đây' },
+  { id: 'm6', side: 'them', t: 7.75, time: '23:04', html: 'Mưa lạnh thế này nhớ mặc ấm' },
+  { id: 'm7', side: 'them', t: 9.65, time: '23:05', html: 'BỐ CHUYỂN 500K MUA ĐỒ ĂN NHÉ' },
+  { id: 'm8', side: 'me',   t: 16.55, time: '23:06', html: 'Con ăn rồi, bố ngủ sớm nhé' + SVG_HEART_INLINE, hasReact: true },
+  { id: 'm9', side: 'them', t: 17.75, time: '23:06', html: 'Ừ, ngủ ngon con nhé' }
+];
+
+// Typing indicator intervals when Dad is typing
+const TYPING_WINDOWS = [
+  [0.00, 1.02],
+  [1.80, 2.72],
+  [4.85, 5.92],
+  [6.70, 7.72],
+  [8.55, 9.62],
+  [17.15, 17.72]
+];
+
+const DRAFT_DELETE = 'con bận lắm bố đừng...';
+const DRAFT_FINAL  = 'Con ăn rồi, bố ngủ sớm nhé';
+
+const KB_LAYOUT = [
+  ['q','w','e','r','t','y','u','i','o','p'],
+  ['a','s','d','f','g','h','j','k','l'],
+  ['SHIFT','z','x','c','v','b','n','m','DEL'],
+  ['123','SPACE','Gửi']
+];
+
+let bokehOrbs = [], titleWordEls = [], msgEls = [], typingEl = null, keyMap = {}, heartSpecs = [];
+
+function normalizeChar(ch) {
+  if (!ch) return '';
+  if (ch === ' ') return 'SPACE';
+  const base = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase();
+  return base;
+}
+
+function makeHeartSVG(color, size) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 40 38"><path d="M20 35 C20 35 3 23.5 3 12.2 C3 6.2 7.8 2 13.4 2 C16.8 2 19 4.1 20 6.2 C21 4.1 23.2 2 26.6 2 C32.2 2 37 6.2 37 12.2 C37 23.5 20 35 20 35 Z" fill="${color}"/><ellipse cx="13" cy="11" rx="3.5" ry="2.2" transform="rotate(-28 13 11)" fill="rgba(255,255,255,0.45)"/></svg>`;
+}
+
+function setup() {
+  // 1. Bokeh orbs (8 soft radial-gradient orbs)
+  const bWrap = document.getElementById('bokeh');
+  bWrap.innerHTML = '';
+  const rB = rng(701);
+  const orbCols = [
+    'rgba(255,180,120,0.24)', 'rgba(255,130,150,0.20)',
+    'rgba(255,205,120,0.22)', 'rgba(180,120,240,0.20)'
+  ];
+  bokehOrbs = [];
+  for (let i = 0; i < 8; i++) {
+    const d = document.createElement('div');
+    d.className = 'orb';
+    const sz = 140 + rB() * 180;
+    const x0 = rB() * 1000, y0 = rB() * 1750;
+    d.style.width = `${sz}px`; d.style.height = `${sz}px`;
+    d.style.background = `radial-gradient(circle, ${orbCols[i % orbCols.length]} 0%, rgba(0,0,0,0) 70%)`;
+    bWrap.appendChild(d);
+    bokehOrbs.push({ el: d, x0, y0, ax: 18 + rB() * 24, ay: 14 + rB() * 20, w: 0.35 + rB() * 0.4, ph: rB() * 6.28 });
+  }
+
+  // 2. Hook title words
+  const ht = document.getElementById('hook-title');
+  ht.innerHTML = '';
+  titleWordEls = TITLE_WORDS.map(w => {
+    const s = document.createElement('span');
+    s.className = w.hl ? 'w hl' : 'w';
+    s.textContent = w.txt;
+    ht.appendChild(s);
+    return s;
+  });
+
+  // 3. Chat list: timestamp pill + message rows + typing row
+  const cl = document.getElementById('chat-list');
+  cl.innerHTML = '<div class="time-pill">Hôm nay · 23:02</div>';
+  msgEls = MESSAGES.map(m => {
+    const row = document.createElement('div');
+    row.className = `row ${m.side}`;
+    row.style.display = 'none';
+    const meta = m.side === 'me'
+      ? `<div class="meta"><span>${m.time}</span>${SVG_CHECKS}</div>`
+      : `<div class="meta"><span>${m.time}</span></div>`;
+    let react = '';
+    if (m.hasReact) {
+      react = `<div id="react-heart">${makeHeartSVG('#E8344E', 32)}</div>`;
+    }
+    row.innerHTML = `<div class="bubble">${m.html}${meta}</div>${react}`;
+    cl.appendChild(row);
+    return row;
+  });
+
+  typingEl = document.createElement('div');
+  typingEl.id = 'typing-row';
+  typingEl.innerHTML = '<div class="tdot"></div><div class="tdot"></div><div class="tdot"></div>';
+  cl.appendChild(typingEl);
+
+  // 4. Keyboard rows
+  const kr = document.getElementById('kb-rows');
+  kr.innerHTML = '';
+  keyMap = {};
+  for (const rDef of KB_LAYOUT) {
+    const row = document.createElement('div');
+    row.className = 'kb-row';
+    for (const k of rDef) {
+      const btn = document.createElement('div');
+      let cls = 'key';
+      let label = k;
+      if (k === 'SHIFT') { cls += ' wide'; label = 'Aa'; }
+      else if (k === 'DEL') { cls += ' wide'; label = 'Xóa'; }
+      else if (k === '123') { cls += ' wide'; label = '123'; }
+      else if (k === 'SPACE') { cls += ' space'; label = 'dấu cách'; }
+      else if (k === 'Gửi') { cls += ' wide'; label = 'Gửi'; btn.style.background = '#6B35E8'; btn.style.color = '#FFF'; }
+      btn.className = cls;
+      btn.textContent = label;
+      row.appendChild(btn);
+      keyMap[k] = btn;
+    }
+    kr.appendChild(row);
+  }
+
+  // 5. 32 floating glossy hearts (deterministic seeded)
+  const hl = document.getElementById('hearts-layer');
+  hl.innerHTML = '';
+  const rH = rng(777);
+  const hCols = ['#FF5C8A', '#E8344E', '#FFD166'];
+  heartSpecs = [];
+  for (let i = 0; i < 32; i++) {
+    const sz = Math.round(34 + rH() * 44);
+    const col = hCols[i % hCols.length];
+    const d = document.createElement('div');
+    d.className = 'fheart';
+    d.innerHTML = makeHeartSVG(col, sz);
+    hl.appendChild(d);
+    heartSpecs.push({
+      el: d,
+      x0: 70 + rH() * 940,
+      y0: 1760 + rH() * 240,
+      v: 440 + rH() * 340,
+      amp: 26 + rH() * 48,
+      w: 2.2 + rH() * 2.5,
+      delay: rH() * 1.45,
+      rot0: (rH() - 0.5) * 28,
+      ph: rH() * 6.28
+    });
+  }
+}
+
+function render(t) {
+  // 1. Drift bokeh orbs
+  for (const b of bokehOrbs) {
+    const x = b.x0 + Math.sin(t * b.w + b.ph) * b.ax;
+    const y = b.y0 + Math.cos(t * b.w * 0.8 + b.ph) * b.ay;
+    b.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+  }
+
+  // 2. Title word-by-word pop (first 3 words visible at frame 0!)
+  titleWordEls.forEach((el, idx) => {
+    const t0 = idx < 3 ? -0.2 : (idx - 2) * 0.085;
+    const p = prog(t, t0, 0.22);
+    const sc = lerp(0.75, 1.0, ob(p));
+    el.style.opacity = clamp(p * 2.2, 0, 1).toFixed(3);
+    el.style.transform = `scale(${sc.toFixed(3)}) translateY(${lerp(12, 0, oc(p)).toFixed(1)}px)`;
+  });
+
+  // 3. Gentle floating 3D perspective on phone (keeps font sizes >= 28px cleanly)
+  const floatRY = -4.5 + Math.sin(t * 1.45) * 0.9;
+  const floatRX = 2.2 + Math.cos(t * 1.2) * 0.6;
+  const floatY  = Math.sin(t * 1.55) * 5;
+  document.getElementById('phone').style.transform =
+    `translateY(${floatY.toFixed(1)}px) rotateY(${floatRY.toFixed(2)}deg) rotateX(${floatRX.toFixed(2)}deg)`;
+
+  // 4. Status bar clock updates naturally
+  const sb = document.getElementById('sb-time');
+  if (t < 1.05) sb.textContent = '23:02';
+  else if (t < 4.10) sb.textContent = '23:03';
+  else if (t < 9.65) sb.textContent = '23:04';
+  else if (t < 16.55) sb.textContent = '23:05';
+  else sb.textContent = '23:06';
+
+  // 5. Show messages up to time t with tail-origin pop
+  MESSAGES.forEach((m, idx) => {
+    const el = msgEls[idx];
+    if (t >= m.t) {
+      el.style.display = 'flex';
+      const p = prog(t, m.t, 0.24);
+      const sc = m.t === 0 ? 1 : lerp(0.62, 1.0, ob(p));
+      const tx = m.t === 0 ? 0 : (m.side === 'me' ? 22 : -22) * (1 - oc(p));
+      el.style.opacity = m.t === 0 ? '1' : clamp(p * 2.5, 0, 1).toFixed(3);
+      el.style.transform = `translateX(${tx.toFixed(1)}px) scale(${sc.toFixed(3)})`;
+    } else {
+      el.style.display = 'none';
+    }
+  });
+
+  // 6. Dad typing indicator & header status
+  let isTyping = false;
+  for (const [w0, w1] of TYPING_WINDOWS) {
+    if (t >= w0 && t <= w1) { isTyping = true; break; }
+  }
+  typingEl.style.display = isTyping ? 'flex' : 'none';
+  const sub = document.getElementById('contact-sub');
+  if (isTyping) {
+    sub.textContent = 'đang nhập...';
+    sub.style.color = '#6B35E8';
+    const dots = typingEl.querySelectorAll('.tdot');
+    dots.forEach((d, i) => {
+      const dy = Math.sin(t * 9 - i * 1.1) * 6;
+      d.style.transform = `translateY(${dy.toFixed(1)}px)`;
+    });
+  } else {
+    sub.textContent = t < 6.0 ? 'máy mới · online' : 'online';
+    sub.style.color = '#22A85A';
+  }
+
+  // 7. Keyboard slide up (10.95..11.35) & slide down (16.45..16.78)
+  let kbOpen = 0;
+  if (t >= 10.95 && t < 16.45) kbOpen = oc(prog(t, 10.95, 0.38));
+  else if (t >= 16.45 && t < 16.82) kbOpen = 1 - oc(prog(t, 16.45, 0.32));
+  const kbWrap = document.getElementById('kb-wrap');
+  kbWrap.style.height = `${Math.round(kbOpen * 392)}px`;
+
+  // 8. Typing -> pause -> delete -> retype warm reply!
+  let typed = '';
+  let activeKey = '';
+  if (t >= 11.45 && t < 13.35) {
+    // Type hesitant draft
+    const n = Math.floor(prog(t, 11.45, 1.80) * DRAFT_DELETE.length);
+    typed = DRAFT_DELETE.slice(0, n);
+    if (n > 0 && n <= DRAFT_DELETE.length) activeKey = normalizeChar(DRAFT_DELETE[n - 1]);
+  } else if (t >= 13.35 && t < 13.85) {
+    // Hesitate pause
+    typed = DRAFT_DELETE;
+  } else if (t >= 13.85 && t < 14.78) {
+    // Fast backspace delete
+    const rem = Math.ceil((1 - prog(t, 13.85, 0.90)) * DRAFT_DELETE.length);
+    typed = DRAFT_DELETE.slice(0, rem);
+    activeKey = 'DEL';
+  } else if (t >= 14.88 && t < 16.48) {
+    // Retype warm reply
+    const n = Math.floor(prog(t, 14.88, 1.48) * DRAFT_FINAL.length);
+    typed = DRAFT_FINAL.slice(0, n);
+    if (n > 0 && n <= DRAFT_FINAL.length) activeKey = normalizeChar(DRAFT_FINAL[n - 1]);
+    if (t >= 16.38) activeKey = 'Gửi';
+  }
+
+  // Update input box text + cursor
+  document.getElementById('input-text').textContent = typed;
+  document.getElementById('input-placeholder').style.display = typed.length > 0 ? 'none' : 'inline';
+  const showCursor = kbOpen > 0.5 && (Math.floor(t * 2.8) % 2 === 0);
+  document.getElementById('cursor').style.display = showCursor ? 'inline-block' : 'none';
+
+  // Highlight active key on keyboard
+  for (const k in keyMap) {
+    if (k === activeKey) keyMap[k].classList.add('active');
+    else keyMap[k].classList.remove('active');
+  }
+
+  // Pulse send button right at send (16.42..16.65)
+  const sbBtn = document.getElementById('send-btn');
+  if (t >= 16.40 && t < 16.68) {
+    const sp = Math.sin(prog(t, 16.40, 0.28) * Math.PI);
+    sbBtn.style.transform = `scale(${(1 + sp * 0.16).toFixed(3)})`;
+  } else {
+    sbBtn.style.transform = 'scale(1)';
+  }
+
+  // 9. Reaction heart on bubble 8 at 17.20s
+  const rh = document.getElementById('react-heart');
+  if (rh) {
+    if (t >= 17.20) {
+      const rp = prog(t, 17.20, 0.30);
+      rh.style.opacity = clamp(rp * 3, 0, 1).toFixed(3);
+      rh.style.transform = `scale(${ob(rp).toFixed(3)})`;
+    } else {
+      rh.style.opacity = '0';
+    }
+  }
+
+  // 10. Climax: 32 colorful hearts bursting outside phone (17.25..20.0s)
+  for (const h of heartSpecs) {
+    const ht = t - (17.25 + h.delay);
+    if (ht > 0) {
+      const y = h.y0 - h.v * ht;
+      const x = h.x0 + Math.sin(ht * h.w + h.ph) * h.amp;
+      const rot = h.rot0 + Math.sin(ht * h.w) * 14;
+      const fadeIn = clamp(ht / 0.18, 0, 1);
+      const fadeOut = y < 380 ? clamp(y / 380, 0, 1) : 1;
+      h.el.style.opacity = (fadeIn * fadeOut).toFixed(3);
+      h.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
+    } else {
+      h.el.style.opacity = '0';
+    }
+  }
+
+  // 11. Subtle CTA pill at bottom (18.0..20.0s)
+  const cta = document.getElementById('cta-pill');
+  if (t >= 18.0) {
+    const cp = prog(t, 18.0, 0.40);
+    cta.style.opacity = oc(cp).toFixed(3);
+    cta.style.transform = `translate(-50%, ${lerp(18, 0, ob(cp)).toFixed(1)}px)`;
+  } else {
+    cta.style.opacity = '0';
+  }
+}
+
+VideoScene.define({ duration: 20, fps: 30, setup, render });
+})();
+</script>
+</body>
+</html>

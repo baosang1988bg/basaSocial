@@ -1,0 +1,199 @@
+{
+  "sfx": [
+    {
+      "t": 0.08,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 0.9,
+      "name": "punch",
+      "gain": -5
+    },
+    {
+      "t": 1.15,
+      "name": "error",
+      "gain": -8
+    },
+    {
+      "t": 3.45,
+      "name": "swipe",
+      "gain": -10
+    },
+    {
+      "t": 4.5,
+      "name": "click",
+      "gain": -9
+    },
+    {
+      "t": 6.2,
+      "name": "thud",
+      "gain": -7
+    },
+    {
+      "t": 9.4,
+      "name": "whoosh",
+      "gain": -7
+    },
+    {
+      "t": 11.4,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 13.8,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 17.5,
+      "name": "paper",
+      "gain": -8
+    },
+    {
+      "t": 18.4,
+      "name": "ding",
+      "gain": -12
+    },
+    {
+      "t": 21.9,
+      "name": "swipe",
+      "gain": -9
+    },
+    {
+      "t": 23.2,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 26.2,
+      "name": "success",
+      "gain": -11
+    },
+    {
+      "t": 30,
+      "name": "pop",
+      "gain": -7
+    },
+    {
+      "t": 31.4,
+      "name": "tick",
+      "gain": -9
+    },
+    {
+      "t": 34,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 35.2,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 35.6,
+      "name": "sparkle",
+      "gain": -10
+    },
+    {
+      "t": 38.2,
+      "name": "swoosh",
+      "gain": -8
+    },
+    {
+      "t": 38.45,
+      "name": "pop",
+      "gain": -8
+    },
+    {
+      "t": 40.5,
+      "name": "pop",
+      "gain": -8
+    },
+    {
+      "t": 42.6,
+      "name": "stamp",
+      "gain": -5
+    },
+    {
+      "t": 44.7,
+      "name": "swoosh",
+      "gain": -8
+    },
+    {
+      "t": 45.2,
+      "name": "success",
+      "gain": -9
+    }
+  ],
+  "voice": {
+    "speaker": "Trúc Ly",
+    "lines": [
+      {
+        "t": 0.25,
+        "text": "In gầm cầu hay góc nhô sao cứ chảy xệ lởm chởm?",
+        "say": "In gầm cầu hay góc nhô sao cứ chảy xệ lởm chởm?"
+      },
+      {
+        "t": 3.5,
+        "text": "Đừng tăng tốc độ qua cho nhanh kẻo nhựa nóng võng rũ hơn!",
+        "say": "Đừng tăng tốc độ qua cho nhanh kẻo nhựa nóng võng rũ hơn!"
+      },
+      {
+        "t": 6.9,
+        "text": "Và đổi tường ngoài in trước sẽ khiến mép nhô rơi tự do!",
+        "say": "Và đổi tường ngoài in trước sẽ khiến mép nhô rơi tự do!"
+      },
+      {
+        "t": 9.6,
+        "text": "Nguyên lý nè: tường trong in trước sẽ tạo điểm tựa cho tường ngoài.",
+        "say": "Nguyên lý nè: tường trong in trước sẽ tạo điểm tựa cho tường ngoài."
+      },
+      {
+        "t": 13.7,
+        "text": "Kết hợp đi chậm và bật quạt 100 phần trăm để nhựa đông cứng ngay.",
+        "say": "Kết hợp đi chậm và bật quạt một trăm phần trăm để nhựa đông cứng ngay."
+      },
+      {
+        "t": 17.8,
+        "text": "Như căng dây phơi vậy, kéo chậm và cứng thì thẳng tắp không võng.",
+        "say": "Như căng dây phơi vậy, kéo chậm và cứng thì thẳng tắp không võng."
+      },
+      {
+        "t": 22.1,
+        "text": "Vào Bambu Studio, bật Slow down for overhangs trong mục Speed.",
+        "say": "Vào Bam bu Xì tu đi ô, bật giảm tốc góc nhô trong mục tốc độ."
+      },
+      {
+        "t": 26,
+        "text": "Giữ Wall order là Inner trước Outer sau và quạt cầu 100 phần trăm.",
+        "say": "Giữ thứ tự tường trong trước ngoài sau và quạt cầu một trăm phần trăm."
+      },
+      {
+        "t": 30.2,
+        "text": "Nhưng khoan! Nếu góc nhô quá gắt trên 50 độ thì sao?",
+        "say": "Nhưng khoan! Nếu góc nhô quá gắt trên năm mươi độ thì sao?"
+      },
+      {
+        "t": 34.1,
+        "text": "Hạ lớp mỏng 0,16 mm hoặc bật Tree Support đỡ gầm cho mượt nhé!",
+        "say": "Hạ lớp mỏng không phẩy mười sáu mi li mét hoặc bật cây tự động đỡ gầm cho mượt nhé!"
+      },
+      {
+        "t": 38.3,
+        "text": "Chốt lại: giữ trong trước ngoài sau, giảm tốc góc nhô và quạt mạnh.",
+        "say": "Chốt lại: giữ trong trước ngoài sau, giảm tốc góc nhô và quạt mạnh."
+      },
+      {
+        "t": 42.6,
+        "text": "Góc gắt trên 50 độ nhớ bật Tree nhé!",
+        "say": "Góc gắt trên năm mươi độ nhớ bật cây tự động nhé!"
+      },
+      {
+        "t": 44.95,
+        "text": "Lưu lại cho mẻ in tới và theo dõi BASA3D nhé!",
+        "say": "Lưu lại cho mẻ in tới và theo dõi Ba Sa Ba Đê nhé!"
+      }
+    ]
+  }
+}

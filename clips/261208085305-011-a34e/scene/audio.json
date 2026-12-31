@@ -1,0 +1,129 @@
+{
+  "sfx": [
+    {
+      "t": 0.05,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 0.9,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 1.8,
+      "name": "bubble",
+      "gain": -10
+    },
+    {
+      "t": 2.5,
+      "name": "swipe",
+      "gain": -10
+    },
+    {
+      "t": 3,
+      "name": "stamp",
+      "gain": -4
+    },
+    {
+      "t": 3.5,
+      "name": "typing",
+      "gain": -13
+    },
+    {
+      "t": 4.3,
+      "name": "swoosh",
+      "gain": -13
+    },
+    {
+      "t": 6.8,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 7.3,
+      "name": "click",
+      "gain": -8
+    },
+    {
+      "t": 10.6,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 10.9,
+      "name": "sparkle",
+      "gain": -10
+    },
+    {
+      "t": 11.1,
+      "name": "click",
+      "gain": -8
+    },
+    {
+      "t": 14.2,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 14.7,
+      "name": "click",
+      "gain": -8
+    },
+    {
+      "t": 15,
+      "name": "typing",
+      "gain": -13
+    },
+    {
+      "t": 18,
+      "name": "swoosh",
+      "gain": -9
+    },
+    {
+      "t": 18.6,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 18.75,
+      "name": "success",
+      "gain": -10
+    }
+  ],
+  "voice": {
+    "speaker": "Trúc Ly",
+    "lines": [
+      {
+        "t": 0.3,
+        "text": "Vì sao mặt trụ in 3D hay có vệt sẹo dọc?",
+        "say": "Vì sao mặt trụ in ba đê hay có vệt sẹo dọc?"
+      },
+      {
+        "t": 3.2,
+        "text": "Đó là đường nối Seam ở điểm đầu và cuối mỗi lớp.",
+        "say": "Đó là đường nối xim ở điểm đầu và cuối mỗi lớp."
+      },
+      {
+        "t": 6.9,
+        "text": "Mẹo một: đổi Seam về Back hoặc vẽ Seam Painting, tránh Random.",
+        "say": "Mẹo một: đổi xim về bách hoặc tự vẽ chỗ giấu, tránh ran đờm."
+      },
+      {
+        "t": 10.8,
+        "text": "Mẹo hai: bật Scarf Seam dạng Contour để vát xéo nối lớp từ 10%.",
+        "say": "Mẹo hai: bật xơ cáp xim dạng con tua để vát xéo lớp từ mười phần trăm."
+      },
+      {
+        "t": 14.8,
+        "text": "Mẹo ba: giữ Seam Gap 15% cỡ đầu phun cho mép mịn.",
+        "say": "Mẹo ba: giữ khe xim gáp mười lăm phần trăm cỡ đầu phun cho mép mịn."
+      },
+      {
+        "t": 20,
+        "text": "Chúc các bạn in thành công! Xem thêm nhiều mẹo hay ở BASA3D nhé.",
+        "say": "Chúc các bạn in thành công! Xem thêm nhiều mẹo hay ở Ba Sa Ba Đê nhé."
+      }
+    ]
+  }
+}

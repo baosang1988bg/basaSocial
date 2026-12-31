@@ -19,7 +19,7 @@
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="25" data-fps="30" data-width="1080" data-height="1920">
+<div id="root" data-composition-id="main" data-start="0" data-duration="25" data-fps="30" data-width="1080" data-height="1920" data-safe-zone="tiktok">
   <svg id="holes" viewBox="0 0 40 1920"></svg>
   <svg id="sv" viewBox="0 0 1080 1920"></svg>
   <canvas id="grain" width="540" height="960"></canvas>
@@ -75,9 +75,9 @@ function build() {
   let s = '';
   // trang trí mép
   s += g('dc0', piece(ell(40, 640, 16, 16), '#3FA9F5')) + g('dc1', star(1040, 520, 26, MUST)) +
-       g('dc2', piece([[1020, 1120], [1066, 1150], [1016, 1176]], '#F29BB0')) + g('dc3', star(44, 1290, 22, RED)) +
+       g('dc2', piece([[1022, 1520], [1066, 1548], [1018, 1574]], '#F29BB0')) + g('dc3', star(44, 1540, 22, RED)) +
        g('dc4', piece(ell(1046, 1400, 14, 14), '#F29BB0')) +
-       g('dc5', `<path d="M40 980 m0 0 a10 10 0 1 1 12 8 a18 18 0 1 1 -22 -16" fill="none" stroke="${NAVY}" stroke-width="5" stroke-linecap="round"/>`);
+       g('dc5', `<path d="M42 540 m0 0 a10 10 0 1 1 12 8 a18 18 0 1 1 -22 -16" fill="none" stroke="${NAVY}" stroke-width="5" stroke-linecap="round"/>`);
   // băng tiêu đề
   s += g('band', piece(rect(76, 120, 928, 280), NAVY) +
     `<path d="${jag(rect(70, 112, 150, 44), 901, 3, 10)}" fill="#E8A3C0" opacity=".7" transform="rotate(-24 145 134)"/>` +
@@ -118,23 +118,62 @@ function build() {
       `<path d="M800 930 L824 954 L870 900" fill="none" stroke="${TEAL}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>` +
       `<text x="855" y="1062" text-anchor="middle" font-family="${PH}" font-size="40" fill="${NAVY}">phẳng rồi!</text>`));
 
-  // ---- nhân vật + bàn + bàn in
+  // ---- BASA MASCOT + BÀN + BÀN IN PEI
   let ch = '';
-  ch += piece(rect(370, 1236, 340, 290), '#2E8B7A');
-  ch += piece([[408, 1290], [672, 1290], [700, 1500], [380, 1500]], RED);
-  ch += piece([[490, 1286], [590, 1286], [540, 1316]], '#F2C7A5');
-  ch += piece(ell(540, 1170, 100, 108), '#F2C7A5');
-  ch += piece([[436, 1170], [446, 1092], [500, 1056], [580, 1056], [632, 1090], [646, 1170], [620, 1120], [570, 1104], [500, 1108], [458, 1130]], '#1E2238');
-  ch += piece(ell(540, 1036, 34, 28), '#1E2238');
-  ch += g('eyesT', `<ellipse cx="502" cy="1190" rx="26" ry="11" fill="#7A5A8A" opacity=".55"/><ellipse cx="580" cy="1190" rx="26" ry="11" fill="#7A5A8A" opacity=".55"/>` +
-    `<path d="M486 1172 h30" stroke="#1E2238" stroke-width="7" stroke-linecap="round"/><path d="M564 1172 h30" stroke="#1E2238" stroke-width="7" stroke-linecap="round"/>` +
-    `<path d="M518 1232 q22 -10 44 0" fill="none" stroke="#8A3A2A" stroke-width="6" stroke-linecap="round"/>`);
-  ch += g('eyesH', `<path d="M484 1178 q16 -18 32 0" fill="none" stroke="#1E2238" stroke-width="7" stroke-linecap="round"/><path d="M564 1178 q16 -18 32 0" fill="none" stroke="#1E2238" stroke-width="7" stroke-linecap="round"/>` +
-    `<ellipse cx="482" cy="1204" rx="18" ry="10" fill="#F29BB0"/><ellipse cx="598" cy="1204" rx="18" ry="10" fill="#F29BB0"/>` +
-    `<path d="M512 1222 q28 26 56 0" fill="#8A3A2A" stroke="#8A3A2A" stroke-width="4" stroke-linecap="round"/>`);
+  let mRig = '';
+  mRig += g('mTail', piece([[656, 1204], [754, 1148], [736, 1218], [756, 1274], [662, 1252]], '#1374F6') +
+    `<path d="M672 1204 L738 1164 L724 1204 Z" fill="#38B6FF" opacity=".78"/>`);
+  mRig += g('mDorsal', piece([[494, 1122], [530, 1050], [584, 1014], [608, 1046], [602, 1126]], '#1374F6') +
+    `<path d="M512 1110 Q544 1050 584 1026 Q588 1058 568 1108 Z" fill="#38B6FF" opacity=".86"/>`);
+  mRig += g('mFinL', piece(ell(382, 1296, 42, 28, 28), '#1374F6') + `<ellipse cx="378" cy="1289" rx="20" ry="10" fill="#38B6FF" opacity=".72"/>`);
+  mRig += g('mFinR', piece(ell(698, 1296, 42, 28, 28), '#1374F6') + `<ellipse cx="702" cy="1289" rx="20" ry="10" fill="#38B6FF" opacity=".72"/>`);
+  mRig += piece(ell(540, 1248, 148, 140), '#1374F6');
+  mRig += `<path d="M404 1204 C434 1098, 646 1098, 676 1204 C616 1152, 464 1152, 404 1204 Z" fill="#38B6FF"/>`;
+  mRig += `<ellipse cx="540" cy="1262" rx="118" ry="110" fill="#FFFFFF"/>`;
+  mRig += `<ellipse cx="436" cy="1258" rx="15" ry="9" fill="#1374F6" opacity=".88" transform="rotate(-18 436 1258)"/>` +
+    `<ellipse cx="644" cy="1258" rx="15" ry="9" fill="#1374F6" opacity=".88" transform="rotate(18 644 1258)"/>` +
+    `<path d="M542 1306 C574 1294, 616 1304, 608 1334 C598 1358, 548 1354, 536 1330 Z" fill="#1374F6" opacity=".9"/>` +
+    `<path d="M554 1314 C576 1304, 600 1312, 594 1326 C584 1336, 560 1332, 554 1314 Z" fill="#38B6FF" opacity=".65"/>`;
+  mRig += g('mSurprised',
+    `<ellipse cx="484" cy="1218" rx="25" ry="29" fill="#0D2B6B"/><circle cx="475" cy="1207" r="9.5" fill="#FFFFFF"/><circle cx="494" cy="1228" r="4.5" fill="#FFFFFF"/>` +
+    `<ellipse cx="596" cy="1218" rx="25" ry="29" fill="#0D2B6B"/><circle cx="587" cy="1207" r="9.5" fill="#FFFFFF"/><circle cx="606" cy="1228" r="4.5" fill="#FFFFFF"/>` +
+    `<ellipse cx="458" cy="1252" rx="16" ry="9" fill="#CBE6FF"/><ellipse cx="622" cy="1252" rx="16" ry="9" fill="#CBE6FF"/>` +
+    `<ellipse cx="540" cy="1262" rx="12" ry="15" fill="#B83430" stroke="#0D2B6B" stroke-width="4"/>` +
+    `<rect x="648" y="1030" width="16" height="50" rx="8" fill="#1374F6" transform="rotate(14 656 1055)"/>` +
+    `<circle cx="646" cy="1096" r="9" fill="#30B0FF"/>`);
+  mRig += g('mThinking',
+    `<ellipse cx="484" cy="1218" rx="23" ry="27" fill="#0D2B6B"/><circle cx="478" cy="1205" r="8.5" fill="#FFFFFF"/><circle cx="492" cy="1224" r="4" fill="#FFFFFF"/>` +
+    `<ellipse cx="596" cy="1218" rx="23" ry="27" fill="#0D2B6B"/><circle cx="590" cy="1205" r="8.5" fill="#FFFFFF"/><circle cx="604" cy="1224" r="4" fill="#FFFFFF"/>` +
+    `<path d="M460 1184 Q482 1175 504 1186" fill="none" stroke="#0D2B6B" stroke-width="6" stroke-linecap="round"/>` +
+    `<path d="M576 1186 Q598 1175 620 1184" fill="none" stroke="#0D2B6B" stroke-width="6" stroke-linecap="round"/>` +
+    `<ellipse cx="460" cy="1248" rx="16" ry="9" fill="#CBE6FF"/><ellipse cx="620" cy="1248" rx="16" ry="9" fill="#CBE6FF"/>` +
+    `<path d="M526 1262 Q540 1248 554 1262" fill="none" stroke="#0D2B6B" stroke-width="6" stroke-linecap="round"/>` +
+    `<path d="M640 1044 C640 1024, 674 1024, 674 1044 C674 1058, 656 1060, 656 1074" fill="none" stroke="#1374F6" stroke-width="12" stroke-linecap="round"/>` +
+    `<circle cx="656" cy="1094" r="8" fill="#30B0FF"/>`);
+  mRig += g('mWorking',
+    `<ellipse cx="484" cy="1220" rx="22" ry="25" fill="#0D2B6B"/><circle cx="476" cy="1210" r="8" fill="#FFFFFF"/>` +
+    `<ellipse cx="596" cy="1220" rx="22" ry="25" fill="#0D2B6B"/><circle cx="588" cy="1210" r="8" fill="#FFFFFF"/>` +
+    `<path d="M460 1186 L508 1198" stroke="#0D2B6B" stroke-width="8" stroke-linecap="round"/>` +
+    `<path d="M620 1186 L572 1198" stroke="#0D2B6B" stroke-width="8" stroke-linecap="round"/>` +
+    `<ellipse cx="458" cy="1246" rx="16" ry="9" fill="#F5A6BD" opacity=".7"/><ellipse cx="622" cy="1246" rx="16" ry="9" fill="#F5A6BD" opacity=".7"/>` +
+    `<path d="M518 1254 Q540 1272 562 1254" fill="none" stroke="#0D2B6B" stroke-width="7" stroke-linecap="round"/>` +
+    `<path d="M428 1110 L404 1084 M454 1094 L444 1064" stroke="#FFB236" stroke-width="10" stroke-linecap="round"/>`);
+  mRig += g('mHappy',
+    `<path d="M460 1220 Q484 1190 508 1220" fill="none" stroke="#0D2B6B" stroke-width="9" stroke-linecap="round"/>` +
+    `<path d="M572 1220 Q596 1190 620 1220" fill="none" stroke="#0D2B6B" stroke-width="9" stroke-linecap="round"/>` +
+    `<ellipse cx="458" cy="1242" rx="18" ry="10" fill="#F5A6BD"/><ellipse cx="622" cy="1242" rx="18" ry="10" fill="#F5A6BD"/>` +
+    `<path d="M508 1240 Q540 1288 572 1240 Z" fill="#B83430" stroke="#0D2B6B" stroke-width="4" stroke-linejoin="round"/>` +
+    `<path d="M521 1259 Q540 1278 559 1259 Q540 1252 521 1259 Z" fill="#FF8B7B"/>` +
+    `<path d="M432 1106 L406 1078 M456 1088 L444 1056" stroke="#30B0FF" stroke-width="11" stroke-linecap="round"/>` +
+    `<path d="M646 1094 L672 1068 M660 1122 L692 1110" stroke="#30B0FF" stroke-width="11" stroke-linecap="round"/>`);
+  mRig += g('mWink',
+    `<ellipse cx="484" cy="1218" rx="24" ry="28" fill="#0D2B6B"/><circle cx="475" cy="1207" r="9" fill="#FFFFFF"/><circle cx="493" cy="1228" r="4" fill="#FFFFFF"/>` +
+    `<path d="M614 1200 Q570 1218 614 1232" fill="none" stroke="#0D2B6B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<ellipse cx="456" cy="1248" rx="18" ry="10" fill="#F5A6BD"/><ellipse cx="624" cy="1248" rx="18" ry="10" fill="#F5A6BD"/>` +
+    `<path d="M518 1248 Q540 1266 562 1248" fill="none" stroke="#0D2B6B" stroke-width="6.5" stroke-linecap="round"/>` +
+    `<path d="M416 1126 L378 1102 M404 1160 L362 1152 M436 1094 L416 1056" stroke="#FFA726" stroke-width="13" stroke-linecap="round"/>`);
+  ch += g('mRig', mRig);
   ch += piece(rect(150, 1500, 780, 56), '#D79B47') + piece(rect(194, 1556, 34, 280), '#B57A33') + piece(rect(852, 1556, 34, 280), '#B57A33');
-  ch += piece([[404, 1316], [436, 1306], [396, 1470], [364, 1462]], RED) + piece([[676, 1316], [644, 1306], [684, 1470], [716, 1462]], RED);
-  ch += piece(ell(374, 1474, 22, 20), '#F2C7A5') + piece(ell(706, 1474, 22, 20), '#F2C7A5');
   // bàn in (tấm PEI nhám tối) trên bàn
   ch += piece(rect(320, 1452, 440, 46), '#3A3328') + `<g opacity=".5">${Array.from({ length: 40 }, (_, k) => `<circle cx="${330 + (k * 37) % 420}" cy="${1462 + (k * 13) % 30}" r="2" fill="#8A7A5A"/>`).join('')}</g>`;
   ch += g('heat', [380, 540, 700].map(x => `<path d="M${x} 1452 q-10 -16 0 -32 t0 -32" fill="none" stroke="${ORANGE}" stroke-width="6" stroke-linecap="round"/>`).join(''));
@@ -146,6 +185,22 @@ function build() {
   ch += g('cloth', piece([[0, 0], [130, -6], [136, 60], [6, 66]].map(([x, y]) => [x + 300, y + 1440]), '#9AD5E8') +
     `<path d="M320 1460 h90 M318 1478 h96" stroke="#5AA8C8" stroke-width="4"/>`);
   ch += g('shine', star(360, 1430, 14, MUST) + star(560, 1420, 18, MUST) + star(720, 1434, 12, MUST));
+  // Bảng chào kết BASA 3D (hiện ở 20..25s, đè gọn lên phía trước bàn như pose Holding Sign)
+  ch += g('mSign',
+    `<g transform="rotate(-5 540 1384)">` +
+    `<rect x="358" y="1290" width="364" height="196" rx="34" fill="rgba(38,49,92,.22)" transform="translate(0,9)"/>` +
+    `<rect x="358" y="1290" width="364" height="196" rx="34" fill="#FFFFFF" stroke="#9CC9FF" stroke-width="10"/>` +
+    `<path d="M396 1368 Q414 1336 444 1334 L444 1398 Q414 1396 396 1368 Z" fill="#1374F6"/>` +
+    `<circle cx="416" cy="1360" r="4.5" fill="#FFFFFF"/>` +
+    `<text x="540" y="1388" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="56" letter-spacing="2" fill="#1374F6">BASA</text>` +
+    `<path d="M642 1368 L678 1334 L665 1368 L678 1402 Z" fill="#1374F6"/>` +
+    `<path d="M438 1436 L494 1436 M586 1436 L642 1436" stroke="#1374F6" stroke-width="7" stroke-linecap="round"/>` +
+    `<text x="540" y="1450" text-anchor="middle" font-family="${BV}" font-weight="900" font-size="38" letter-spacing="3" fill="#1374F6">3D</text>` +
+    `<ellipse cx="360" cy="1380" rx="28" ry="40" fill="#1374F6" transform="rotate(-14 360 1380)"/>` +
+    `<ellipse cx="354" cy="1368" rx="11" ry="18" fill="#38B6FF" opacity=".72" transform="rotate(-14 354 1368)"/>` +
+    `<ellipse cx="720" cy="1380" rx="28" ry="40" fill="#1374F6" transform="rotate(14 720 1380)"/>` +
+    `<ellipse cx="726" cy="1368" rx="11" ry="18" fill="#38B6FF" opacity=".72" transform="rotate(14 726 1368)"/>` +
+    `</g>`);
   s += g('char', ch);
 
   // con dấu
@@ -160,7 +215,7 @@ function build() {
   const hw = (id, plain, red, y) => `<clipPath id="c${id}"><rect id="r${id}" x="0" y="${y - 70}" width="0" height="110"/></clipPath>` +
     g(id, `<text x="540" y="${y}" text-anchor="middle" font-family="${PH}" font-size="66" fill="${NAVY}" stroke="${NAVY}" stroke-width="1.5" paint-order="stroke fill">${plain}<tspan fill="${RED}" stroke="none" font-family="${BV}" font-weight="700" font-size="58">${red}</tspan></text>`, `clip-path="url(#c${id})"`);
   s += hw('hw1', 'nhựa co lại, ', 'góc vểnh lên', 784) + hw('hw2', 'phòng lạnh? ', 'bàn +10°C', 784);
-  s += `<path id="ar1" d="M820 806 C 900 900 880 1250 760 1380" fill="none" stroke="${RED}" stroke-width="6" stroke-linecap="round"/><path id="ar1h" d="M770 1356 L760 1380 L786 1376" fill="none" stroke="${RED}" stroke-width="6" stroke-linecap="round"/>`;
+  s += `<path id="ar1" d="M812 804 C 862 858 854 916 824 968" fill="none" stroke="${RED}" stroke-width="6" stroke-linecap="round"/><path id="ar1h" d="M825.0 946.0 L824 968 L842.6 956.2" fill="none" stroke="${RED}" stroke-width="6" stroke-linecap="round"/>`;
 
   // thẻ mẹo
   const card = (id, small, bold, n) => g(id,
@@ -177,6 +232,31 @@ function build() {
   s += g('pin', `<circle cx="802" cy="740" r="20" fill="${RED}"/><circle cx="796" cy="734" r="6" fill="#F7B0A8"/>`);
   s += g('brand', `<text x="540" y="890" text-anchor="middle" font-family="${PH}" font-size="54" fill="${NAVY}" stroke="${NAVY}" stroke-width="1" paint-order="stroke fill">theo dõi <tspan fill="${RED}" stroke="none" font-family="${BV}" font-weight="800" font-size="48">BASA3D</tspan> nhé!</text>`);
   s += g('wish', piece(rect(150, 722, 780, 104), RED) + `<text x="540" y="794" text-anchor="middle" font-family="'Playfair Display', serif" font-weight="900" font-size="56" fill="#FFF8EC">Chúc bạn in thành công!</text>`);
+  
+  // ---- ẢNH THẬT IN 3D (POLAROID TRÁI: TRƯỚC -> SAU) ----
+  // Ảnh thật + Thẻ Bambu Studio / Thao tác nhanh đổi theo từng bước
+  s += g('realShot',
+    `<g transform="translate(0 68) rotate(-2.5 204 996)">` +
+    piece(rect(46, 856, 316, 286), '#FFFFFF') +
+    `<path d="${jag(rect(136, 840, 136, 36), 993, 2.5, 10)}" fill="${MUST}" opacity=".82" transform="rotate(-3 204 858)"/>` +
+    `<clipPath id="clipRealShot"><rect x="58" y="872" width="292" height="214" rx="8"/></clipPath>` +
+    g('rShot0', `<rect x="58" y="872" width="292" height="214" rx="8" fill="#FFFFFF"/><image href="./media/warping-real.jpg" x="58" y="872" width="292" height="214" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipRealShot)"/><rect x="58" y="872" width="292" height="214" rx="8" fill="none" stroke="#C9443A" stroke-width="5"/><text x="204" y="1126" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#C9443A">Cong góc thật</text>`) +
+    g('rShot1', `<rect x="58" y="872" width="292" height="214" rx="8" fill="#FFFFFF"/><image href="./media/fingerprints.jpg" x="58" y="872" width="292" height="214" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipRealShot)"/><rect x="58" y="872" width="292" height="214" rx="8" fill="none" stroke="#E86A17" stroke-width="5"/><text x="204" y="1126" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#E86A17">Dầu tay gây bong</text>`) +
+    g('rShot2', `<rect x="58" y="872" width="292" height="214" rx="8" fill="#FFFFFF"/><image href="./media/pei-plate.png" x="58" y="872" width="292" height="214" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipRealShot)"/><rect x="58" y="872" width="292" height="214" rx="8" fill="none" stroke="#00AE42" stroke-width="5"/><rect x="74" y="886" width="260" height="44" rx="10" fill="#00AE42" opacity=".94"/><text x="204" y="917" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#FFFFFF">QUẠT L1–3: TẮT</text><text x="204" y="1126" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#1374F6">Tắt quạt 3 lớp đầu</text>`) +
+    g('rShot3', `<rect x="58" y="872" width="292" height="214" rx="8" fill="#FFFFFF"/><image href="./media/pei-plate.png" x="58" y="872" width="292" height="214" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipRealShot)"/><rect x="58" y="872" width="292" height="214" rx="8" fill="none" stroke="#2D8A70" stroke-width="5"/><text x="204" y="1126" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#2D8A70">PEI nhám 60°C</text>`) +
+    `</g>`);
+  s += g('bsQuick',
+    `<g transform="translate(0 68) rotate(1.6 870 998)">` +
+    piece(rect(680, 864, 380, 268), '#FFFFFF') +
+    `<path d="${jag(rect(892, 848, 128, 34), 997, 2.5, 10)}" fill="#00AE42" opacity=".82" transform="rotate(6 956 865)"/>` +
+    g('bqP0', `<rect x="696" y="882" width="134" height="38" rx="9" fill="#1374F6"/><text x="763" y="910" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#FFFFFF">MẸO 1</text><text x="844" y="910" font-family="${BV}" font-weight="800" font-size="28" fill="#1E2A4A">Vệ sinh PEI</text><line x1="696" y1="932" x2="1044" y2="932" stroke="#E2E8F0" stroke-width="2.5"/><line x1="842" y1="932" x2="1032" y2="932" stroke="#1374F6" stroke-width="4.5" stroke-linecap="round"/><rect x="696" y="964" width="348" height="46" rx="9" fill="#FFF6EC" stroke="#E86A17" stroke-width="3"/><text x="870" y="996" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#E86A17">Nước ấm + rửa chén</text><rect x="696" y="1022" width="348" height="46" rx="9" fill="#F0FDF4" stroke="#00AE42" stroke-width="2.5"/><text x="870" y="1054" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#15803D">Hết dầu bám chắc</text><text x="870" y="1112" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#1374F6">BASA3D · Lau sạch bàn</text>`) +
+    g('bqP1', `<rect x="696" y="882" width="134" height="38" rx="9" fill="#00AE42"/><text x="763" y="910" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#FFFFFF">Filament</text><text x="844" y="910" font-family="${BV}" font-weight="800" font-size="28" fill="#1E2A4A">Cooling</text><line x1="696" y1="932" x2="1044" y2="932" stroke="#E2E8F0" stroke-width="2.5"/><line x1="842" y1="932" x2="1032" y2="932" stroke="#00AE42" stroke-width="4.5" stroke-linecap="round"/><g id="bqP1_r1a"><rect x="696" y="964" width="348" height="46" rx="9" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2.5"/><text x="710" y="996" font-family="${BV}" font-weight="700" font-size="28" fill="#475569">No cooling</text><text x="1030" y="996" text-anchor="end" font-family="${BV}" font-weight="800" font-size="28" fill="#1E2A4A">0 layers</text></g><g id="bqP1_r1b" style="display:none"><rect x="696" y="964" width="348" height="46" rx="9" fill="#FFF6EC" stroke="#E86A17" stroke-width="3.5" stroke-dasharray="9 5"/><text x="710" y="996" font-family="${BV}" font-weight="700" font-size="28" fill="#1E2A4A">No cooling</text><text x="1030" y="996" text-anchor="end" font-family="${BV}" font-weight="800" font-size="28" fill="#E86A17">3 layers</text></g><rect x="696" y="1022" width="348" height="46" rx="9" fill="#F0FDF4" stroke="#00AE42" stroke-width="2.5"/><text x="710" y="1054" font-family="${BV}" font-weight="700" font-size="28" fill="#475569">Fan L1–3</text><text x="1030" y="1054" text-anchor="end" font-family="${BV}" font-weight="800" font-size="28" fill="#15803D">0% Tắt</text><text x="870" y="1112" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#00AE42">Bambu Studio · Cooling</text>`) +
+    g('bqP2', `<rect x="696" y="882" width="134" height="38" rx="9" fill="#00AE42"/><text x="763" y="910" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#FFFFFF">Filament</text><text x="844" y="910" font-family="${BV}" font-weight="800" font-size="28" fill="#1E2A4A">Plate Temp</text><line x1="696" y1="932" x2="1044" y2="932" stroke="#E2E8F0" stroke-width="2.5"/><line x1="842" y1="932" x2="1032" y2="932" stroke="#00AE42" stroke-width="4.5" stroke-linecap="round"/><g id="bqP2_r1a"><rect x="696" y="964" width="348" height="46" rx="9" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2.5"/><text x="710" y="996" font-family="${BV}" font-weight="700" font-size="28" fill="#475569">PEI Temp</text><text x="1030" y="996" text-anchor="end" font-family="${BV}" font-weight="800" font-size="28" fill="#1E2A4A">55°C</text></g><g id="bqP2_r1b" style="display:none"><rect x="696" y="964" width="348" height="46" rx="9" fill="#FFF6EC" stroke="#E86A17" stroke-width="3.5" stroke-dasharray="9 5"/><text x="710" y="996" font-family="${BV}" font-weight="700" font-size="28" fill="#1E2A4A">PEI Temp</text><text x="1030" y="996" text-anchor="end" font-family="${BV}" font-weight="800" font-size="28" fill="#E86A17">60°C</text></g><rect x="696" y="1022" width="348" height="46" rx="9" fill="#F0FDF4" stroke="#00AE42" stroke-width="2.5"/><text x="710" y="1054" font-family="${BV}" font-weight="700" font-size="28" fill="#475569">Phòng lạnh</text><text x="1030" y="1054" text-anchor="end" font-family="${BV}" font-weight="800" font-size="28" fill="#15803D">+10°C</text><text x="870" y="1112" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" fill="#00AE42">Bambu Studio · PLA</text>`) +
+    g('bqRipple', `<circle cx="972" cy="988" r="24" fill="none" stroke="#00AE42" stroke-width="5"/>`) +
+    g('bqCursor', `<path d="M0 0 L0 36 L10 28 L18 44 L25 40 L17 24 L29 24 Z" fill="#1E2A4A" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"/>`) +
+    `</g>`);
+
+
   return s;
 }
 
@@ -184,7 +264,17 @@ VideoScene.define({
   duration: 25, fps: 30, width: 1080, height: 1920,
   setup() {
     document.getElementById('holes').innerHTML = Array.from({ length: 14 }, (_, i) => `<circle cx="20" cy="${90 + i * 135}" r="11" fill="#E4DCCB"/>`).join('');
-    document.getElementById('sv').innerHTML = build();
+    const SAFE_PRESETS = {
+      tiktok: { tx: 119, ty: 136, sc: 0.78 },
+      reels: { tx: 130, ty: 176, sc: 0.76 },
+      shorts: { tx: 140, ty: 196, sc: 0.74 },
+      universal: { tx: 135, ty: 178, sc: 0.75 },
+      full: { tx: 0, ty: 0, sc: 1 },
+    };
+    const rootEl = document.getElementById('root');
+    const spName = new URLSearchParams(location.search).get('safe') || rootEl?.dataset?.safeZone || 'tiktok';
+    const sp = SAFE_PRESETS[spName] || SAFE_PRESETS.tiktok;
+    document.getElementById('sv').innerHTML = `<g id="safeStage" transform="translate(${sp.tx} ${sp.ty}) scale(${sp.sc})">${build()}</g>`;
     const gc = document.getElementById('grain').getContext('2d'), r = rng(9), im = gc.createImageData(540, 960);
     for (let i = 0; i < im.data.length; i += 4) { const v = r(); const c = v < .5 ? 60 : 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = c; im.data[i + 3] = Math.floor(Math.abs(v - .5) * 2 * 26); }
     gc.putImageData(im, 0, 0);
@@ -192,15 +282,39 @@ VideoScene.define({
     for (const id of ['ar1', 'x1', 'x2']) el[id + 'L'] = el[id].getTotalLength();
     el.tks = ['cd1', 'cd2', 'cd3'].map(id => el[id].querySelector('.tk'));
     el.tkL = el.tks[0].getTotalLength();
+    for (const rid of ["realShot","rShot0","rShot1","rShot2","rShot3","bsQuick","bqCursor","bqRipple","bqP0","bqP1","bqP1_r1a","bqP1_r1b","bqP2","bqP2_r1a","bqP2_r1b"]) { const rn = document.getElementById(rid); if (rn) el[rid] = rn; }
   },
   render(t) {
     ['dc0','dc1','dc2','dc3','dc4','dc5'].forEach((id, i) => { const bb = [[40,640],[1040,520],[1040,1150],[44,1290],[1046,1400],[40,980]][i]; T(el[id], 0, 0, 1, 2 * Math.sin(t * 1.3 + i), bb[0], bb[1]); });
 
-    // nhân vật bật lên
+    // BASA Mascot bật lên + 5 biểu cảm + bảng BASA 3D lúc kết (20..25s)
     const pc = ob(clamp(t / 0.4, 0, 1));
-    T(el.char, lerp(-160, 0, pc), lerp(380, 0, pc), lerp(0.55, 1, pc) + Math.sin(t * 2.2) * 0.006, 0, 540, 1500);
+    const kCharOut = oc(prog(t, 19.9, 0.4));
+    const charSc = lerp(0.62, 0.94, kCharOut), charDy = lerp(195, 0, kCharOut);
+    T(el.char, lerp(-140, 0, pc), lerp(360, charDy, pc), lerp(0.42, charSc, pc) + Math.sin(t * 2.2) * 0.006, 0, 540, 1500);
     const happy = t >= 14.6;
-    show(el.eyesT, !happy); show(el.eyesH, happy);
+    const mState = t >= 20 ? 4 : (happy ? 3 : (t < 2.9 ? 0 : (t < 6.8 ? 1 : 2)));
+    show(el.mSurprised, mState === 0); show(el.mThinking, mState === 1); show(el.mWorking, mState === 2);
+    show(el.mHappy, mState === 3); show(el.mWink, mState === 4);
+    const blink = (t % 3.2) > 3.1;
+    if (mState === 3) el.mHappy.style.opacity = blink ? 0.35 : 1;
+    const fast = mState >= 3;
+    const wag = Math.sin(t * (fast ? 10 : 4.2)) * (fast ? 11 : 4.5);
+    T(el.mTail, 0, 0, 1, wag, 664, 1226);
+    T(el.mDorsal, 0, 0, 1, Math.sin(t * (fast ? 7 : 3)) * (fast ? 3.5 : 1.5), 550, 1120);
+    const flap = Math.sin(t * (fast ? 9 : 4.5)) * (fast ? 14 : 6);
+    T(el.mFinL, 0, mState === 4 ? 18 : 0, 1, mState === 4 ? -22 + flap * 0.3 : flap, 412, 1296);
+    T(el.mFinR, 0, mState === 4 ? 18 : 0, 1, mState === 4 ? 22 - flap * 0.3 : -flap, 668, 1296);
+    const bobY = mState === 3 ? -Math.abs(Math.sin(t * 5.5)) * 12 : (mState === 4 ? -14 + Math.sin(t * 4) * 5 : Math.sin(t * 2.5) * 4);
+    const tilt = mState === 1 ? -3 + Math.sin(t * 2) * 2 : (mState === 4 ? Math.sin(t * 3.5) * 2.5 : (mState === 0 ? Math.sin(t * 10) * 2 : 0));
+    T(el.mRig, 0, bobY, 1, tilt, 540, 1260);
+    const kSign = prog(t, 20.0, 0.38);
+    show(el.mSign, kSign > 0);
+    if (kSign > 0) {
+      const ps = ob(kSign);
+      T(el.mSign, 0, lerp(120, 0, ps) + Math.sin((t - 20) * 3.5) * 4, lerp(0.55, 1, ps), Math.sin((t - 20) * 3) * 2, 540, 1380);
+      el.mSign.style.opacity = clamp(kSign * 2.5, 0, 1);
+    }
 
     // độ cong của bản in: vểnh lên 0,6–1,6s, hạ phẳng 14,2–15,2s
     const w = oc(prog(t, 0.5, 1.1)) * (1 - io(prog(t, 14.2, 1.0)));
@@ -213,11 +327,12 @@ VideoScene.define({
     const kc = prog(t, 7.3, 1.6), clOn = kc > 0 && kc < 1; show(el.cloth, clOn);
     T(el.cloth, 330 * Math.sin(kc * Math.PI * 2) * 0.5 + 160 * kc, 6, 1, 0);
     const ksh = prog(t, 8.9, 0.6); show(el.shine, ksh > 0 && ksh < 1); T(el.shine, 0, 0, ob(Math.min(1, ksh * 2)), 0, 540, 1426); el.shine.style.opacity = 1 - Math.max(0, ksh * 2 - 1);
-    // sóng nhiệt
-    const hOn = t >= 13.9; show(el.heat, hOn); T(el.heat, 0, -((t * 30) % 20)); el.heat.style.opacity = hOn ? 0.5 + 0.5 * oc(prog(t, 13.9, 0.4)) : 0;
+    // sóng nhiệt (ẩn dần lúc chào kết 19.9s để sân khấu gọn đẹp)
+    const kOutro = oc(prog(t, 19.9, 0.35));
+    const hOn = t >= 13.9 && kOutro < 0.99; show(el.heat, hOn); T(el.heat, 0, -((t * 30) % 20)); el.heat.style.opacity = hOn ? (0.5 + 0.5 * oc(prog(t, 13.9, 0.4))) * (1 - kOutro) : 0;
 
-    // đạo cụ trái đổi theo nhịp
-    const props = [['pCold', 3.3, 6.8], ['pWipe', 7.0, 10.2], ['pFan', 10.4, 13.6], ['pTherm', 13.8, 20.5]];
+    // đạo cụ trái đổi theo nhịp (rút gọn trước 19.95s)
+    const props = [['pCold', 3.3, 6.8], ['pWipe', 7.0, 10.2], ['pFan', 10.4, 13.6], ['pTherm', 13.8, 19.95]];
     props.forEach(([id, a, b]) => {
       const on = t >= a && t < b; show(el[id], on); if (!on) return;
       const k = ob(prog(t, a, 0.35)), out = prog(t, b - 0.25, 0.25);
@@ -230,10 +345,12 @@ VideoScene.define({
     [['x1', 10.9], ['x2', 11.1]].forEach(([id, a]) => { const L = el[id + 'L'], k = clamp((t - a) / 0.2, 0, 1); el[id].setAttribute('stroke-dasharray', L); el[id].setAttribute('stroke-dashoffset', (L * (1 - k)).toFixed(1)); });
     const lev = oc(prog(t, 14.1, 1.0)); el.tlev.setAttribute('y', (1040 - 50 - 120 * lev).toFixed(1)); el.tlev.setAttribute('height', (50 + 120 * lev).toFixed(1));
 
-    // bong bóng
-    [0,1,2].forEach(i => { const k = prog(t, 1.4 + i * 0.12, 0.15); show(el['bd' + i], k > 0); T(el['bd' + i], 0, 0, ob(k), 0, [650,688,726][i], [1095,1066,1036][i]); });
-    const kb = prog(t, 1.7, 0.35); show(el.bubble, kb > 0);
-    T(el.bubble, 0, 0, ob(kb) * (1 + 0.02 * Math.sin(t * 2.4)), 0, 850, 975);
+    // bong bóng (ẩn gọn lúc chào kết 19.9..20.25s để không che tia vàng & BASA Mascot)
+    const bVis = 1 - kOutro;
+    [0,1,2].forEach(i => { const k = prog(t, 1.4 + i * 0.12, 0.15); show(el['bd' + i], k > 0 && bVis > 0.01); T(el['bd' + i], -35, 250, ob(k) * bVis * 0.85, 0, [650,688,726][i], [1095,1066,1036][i]); el['bd' + i].style.opacity = bVis; });
+    const kb = prog(t, 1.7, 0.35); show(el.bubble, kb > 0 && bVis > 0.01);
+    T(el.bubble, -45 + lerp(0, 160, kOutro), 155, ob(kb) * 1.46 * (1 + 0.02 * Math.sin(t * 2.4)) * (1 - 0.15 * kOutro), 0, 850, 975);
+    el.bubble.style.opacity = bVis;
     const flat = t >= 15.2; show(el.bWarp, !flat); show(el.bFlat, flat);
     T(el.bFlat, 0, 0, flat ? ob(prog(t, 15.2, 0.3)) : 1, 0, 855, 990);
 
@@ -250,8 +367,8 @@ VideoScene.define({
       el.ar1.setAttribute('stroke-dasharray', L); el.ar1.setAttribute('stroke-dashoffset', (L * (1 - k)).toFixed(1));
       const o = 1 - prog(t, 6.5, 0.3); el.ar1.style.opacity = o; el.ar1h.style.opacity = o; }
 
-    // thẻ mẹo
-    [['cd1', 6.8, 10.2], ['cd2', 10.2, 13.6], ['cd3', 13.6, 20.5]].forEach(([id, t0, t1], i) => {
+    // thẻ mẹo (cd3 rút gọn trước 19.95s)
+    [['cd1', 6.8, 10.2], ['cd2', 10.2, 13.6], ['cd3', 13.6, 19.95]].forEach(([id, t0, t1], i) => {
       const e = el[id], on = t >= t0 && t < t1; show(e, on); if (!on) return;
       const k = oc(clamp((t - t0) / 0.35, 0, 1)), out = prog(t, t1 - 0.3, 0.3);
       T(e, out * 1100, lerp(-120, 0, k), 1, lerp(-6, 0, k), 540, 576);
@@ -266,6 +383,72 @@ VideoScene.define({
     // đoạn kết
     { const ko = oc(prog(t, 20, 0.3)); if (ko > 0) { T(el.strip, lerp(0, 1100, ko), 0, 1, -1.5, 540, 774); el.pin.style.opacity = 1 - ko; }
       const kw = oc(prog(t, 20.15, 0.35)); show(el.wish, kw > 0); T(el.wish, lerp(-1100, 0, kw), 0, 1 + 0.03 * Math.max(0, Math.sin((t - 20.5) * 4)) * (t > 20.5 ? Math.exp(-(t - 20.5)) : 0), 1.5, 540, 774); }
+
+    // Ảnh thật + Thẻ Bambu Studio / Thao tác nhanh đổi theo từng bước
+    if (el.realShot) {
+      for (const hid of ["pCold","pWipe","pFan","pTherm"]) { if (el[hid]) show(el[hid], false); }
+      const _eb = ((x)=>{const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);}), _eo = ((x)=>1-Math.pow(1-x,3));
+      const kInR = prog(t, 0.8, 0.35), psR = _eb(kInR);
+      const kOutR = _eo(prog(t, 19.9, 0.35)), visR = 1 - kOutR;
+      let lIdx = 0; if (t >= 0) lIdx = 0; if (t >= 6.8) lIdx = 1; if (t >= 10.2) lIdx = 2; if (t >= 13.6) lIdx = 3;
+      const rBump = 1 + (Math.exp(-Math.pow((t - 6.8) * 4.5, 2)) * 0.08 + Math.exp(-Math.pow((t - 10.2) * 4.5, 2)) * 0.08 + Math.exp(-Math.pow((t - 13.6) * 4.5, 2)) * 0.08);
+      show(el.realShot, kInR > 0 && visR > 0.01);
+      if (kInR > 0 && visR > 0.01) {
+        T(el.realShot, lerp(-140, 74, psR) - lerp(0, 160, kOutR), 72, psR * 1.48 * rBump * (1 - 0.1 * kOutR), Math.sin(t * 1.4) * 1.1, 204, 1064);
+        el.realShot.style.opacity = visR.toFixed(3);
+        if (el.rShot0) show(el.rShot0, lIdx === 0); if (el.rShot1) show(el.rShot1, lIdx === 1); if (el.rShot2) show(el.rShot2, lIdx === 2); if (el.rShot3) show(el.rShot3, lIdx === 3);
+      }
+    }
+    if (el.bsQuick) {
+      const _eb = ((x)=>{const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);}), _eo = ((x)=>1-Math.pow(1-x,3));
+      const qStart = 6.8;
+      const kInQ = prog(t, qStart, 0.35), pq = _eb(kInQ);
+      const kOutQ = _eo(prog(t, 19.9, 0.35)), visQ = 1 - kOutQ;
+      const showQ = t >= qStart && visQ > 0.01;
+      if (el.bubble && t >= qStart) {
+        const bFade = 1 - prog(t, qStart, 0.22);
+        el.bubble.style.opacity = bFade.toFixed(3);
+        if (bFade <= 0.01) show(el.bubble, false);
+        ['bd0','bd1','bd2'].forEach(bid => { if (el[bid]) show(el[bid], bFade > 0.05); });
+      }
+      show(el.bsQuick, showQ);
+      if (showQ) {
+        let qIdx = 0; if (t >= 6.8) qIdx = 0; if (t >= 10.2) qIdx = 1; if (t >= 13.6) qIdx = 2;
+        const qBump = 1 + (Math.exp(-Math.pow((t - 6.8) * 4.5, 2)) * 0.06 + Math.exp(-Math.pow((t - 10.2) * 4.5, 2)) * 0.06 + Math.exp(-Math.pow((t - 13.6) * 4.5, 2)) * 0.06);
+        T(el.bsQuick, lerp(140, -70, pq) + lerp(0, 160, kOutQ), 70, pq * 1.31 * qBump * (1 - 0.1 * kOutQ), Math.sin(t * 1.3 + 1) * 1.0, 870, 1066);
+        el.bsQuick.style.opacity = visQ.toFixed(3);
+        if (el.bqP0) show(el.bqP0, qIdx === 0);
+    if (el.bqP1) show(el.bqP1, qIdx === 1); if (el.bqP1_r1a && el.bqP1_r1b) { const _c = t >= 10.9; show(el.bqP1_r1a, !_c); show(el.bqP1_r1b, _c); }
+    if (el.bqP2) show(el.bqP2, qIdx === 2); if (el.bqP2_r1a && el.bqP2_r1b) { const _c = t >= 14.3; show(el.bqP2_r1a, !_c); show(el.bqP2_r1b, _c); }
+        const qClicks = [{ tClick: 10.9, y: 990 }, { tClick: 14.3, y: 990 }];
+        let curOn = false, ripOn = false, curX = 1020, curY = 1060, ripK = 0, ripY = 990;
+        for (const ev of qClicks) {
+          if (t >= ev.tClick - 0.6 && t < ev.tClick + 0.7) {
+            curOn = true;
+            const km = _eo(prog(t, ev.tClick - 0.6, 0.55));
+            const press = Math.exp(-Math.pow((t - ev.tClick) * 14, 2));
+            curX = lerp(1025, 956, km);
+            curY = lerp(ev.y + 52, ev.y, km) + press * 5;
+            if (t >= ev.tClick && t < ev.tClick + 0.55) {
+              ripOn = true;
+              ripK = prog(t, ev.tClick, 0.55);
+              ripY = ev.y;
+            }
+          }
+        }
+        if (el.bqCursor) {
+          show(el.bqCursor, curOn);
+          if (curOn) T(el.bqCursor, curX, curY, 1, 0);
+        }
+        if (el.bqRipple) {
+          show(el.bqRipple, ripOn);
+          if (ripOn) {
+            T(el.bqRipple, 0, ripY - 990, 0.4 + ripK * 1.3, 0, 962, 990);
+            el.bqRipple.style.opacity = (1 - ripK).toFixed(3);
+          }
+        }
+      }
+    }
   },
 });
 })();

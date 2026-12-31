@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BASA3D Trend Radar — Quét Đa Nguồn &amp; Thống Kê In 3D</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark">3D</div>
+          <div>
+            <div class="brand-title">BASA3D Trend Radar</div>
+            <div class="brand-sub">Quét đa tín hiệu · Thống kê cụm chủ đề · Printables + Trend Trung Quốc</div>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <input
+            id="instantFilterInput"
+            type="search"
+            placeholder="Lọc tức thì trong danh sách đã quét (vd: fidget, clip, 实用, 摆摊, ironing...)"
+            autocomplete="off"
+          />
+          <button type="button" id="runScanBtn" class="btn btn-primary">⚡ Quét toàn bộ Radar</button>
+        </div>
+
+        <div class="top-actions">
+          <button type="button" id="openImportModalBtn" class="btn btn-cn">📥 Nạp list MW China</button>
+          <button type="button" id="openManualModalBtn" class="btn btn-accent">+ Lưu 1 link</button>
+          <button type="button" id="openGuideModalBtn" class="btn btn-ghost" title="Xem hướng dẫn săn trend & chấm điểm">📖 Hướng dẫn</button>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <div class="nav-tabs-inner">
+          <button type="button" class="tab-btn active" data-tab="dashboard">
+            📊 Thống Kê &amp; List Sẵn <span id="scannedBadge" class="badge badge-muted">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="explore">
+            🔍 Tìm Sâu &amp; Nguồn Mở Rộng
+          </button>
+          <button type="button" class="tab-btn" data-tab="queue">
+            🎬 Hàng đợi In &amp; Quay <span id="queueBadge" class="badge">0</span>
+          </button>
+          <div class="status-meta" id="scanMeta">Đang tải dữ liệu quét đa nguồn…</div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container">
+      <!-- VIEW 1: ANALYTICS DASHBOARD + FULL PRE-SCANNED LIST -->
+      <section id="viewDashboard" class="view active">
+        <div id="scanWarnings" class="warn-box" hidden></div>
+        <div id="scanError" class="error-box" hidden></div>
+
+        <!-- KPI ROW -->
+        <div class="kpi-grid" id="kpiGrid">
+          <div class="kpi-card">
+            <div class="kpi-label">Tổng mục đã quét sẵn</div>
+            <div class="kpi-value" id="kpiTotal">—</div>
+            <div class="kpi-sub" id="kpiTotalSub">Đang tổng hợp đa nguồn…</div>
+          </div>
+          <div class="kpi-card highlight">
+            <div class="kpi-label">🔥 Cơ hội cao (≥ 75đ)</div>
+            <div class="kpi-value" id="kpiHighOpp">—</div>
+            <div class="kpi-sub">Đáng ưu tiên in &amp; quay trước</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-label">✅ Thương mại OK</div>
+            <div class="kpi-value" id="kpiCommercial">—</div>
+            <div class="kpi-sub">Sạch bản quyền bán hàng</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">🧩 Dễ in / Clip ngắn</div>
+            <div class="kpi-value" id="kpiEasy">—</div>
+            <div class="kpi-sub">No Support · PIP · In nhanh</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">⭐ Xuất hiện đa bảng</div>
+            <div class="kpi-value" id="kpiMulti">—</div>
+            <div class="kpi-sub" id="kpiDeltaSub">Tín hiệu trùng khớp nhiều nguồn</div>
+          </div>
+        </div>
+
+        <!-- ANALYTICS CHARTS ROW -->
+        <div class="analytics-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <strong>📈 Thống kê Cụm Chủ Đề Đang Nóng</strong>
+                <span class="hint"> · Bấm vào 1 cụm để lọc ngay danh sách bên dưới</span>
+              </div>
+              <button type="button" id="resetClusterBtn" class="btn btn-sm btn-ghost" hidden>Hiện tất cả cụm</button>
+            </div>
+            <div id="clusterBars" class="cluster-bars"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <strong>🏆 Top 5 Cơ Hội Đáng Làm Ngay</strong>
+                <span class="hint"> · Chấm theo 4 trụ cột: Nóng + In/Lưu thật + Dễ in + Bản quyền</span>
+              </div>
+            </div>
+            <div id="topPicksList" class="top-picks"></div>
+            <div class="mini-breakdown" id="miniBreakdown"></div>
+          </div>
+        </div>
+
+        <!-- MULTI-SIGNAL FILTER BAR FOR PRE-SCANNED LIST -->
+        <div class="list-toolbar">
+          <div class="toolbar-row">
+            <div class="pill-group" id="sourcePills">
+              <button type="button" class="pill-btn active" data-src="all">Tất cả nguồn</button>
+              <button type="button" class="pill-btn" data-src="printables">🟠 Printables STL</button>
+              <button type="button" class="pill-btn" data-src="bilibili">🇨🇳 Trend Trung Quốc</button>
+              <button type="button" class="pill-btn" data-src="mw-cn">🔴 MakerWorld CN đã nạp</button>
+            </div>
+
+            <div class="view-switch">
+              <button type="button" class="btn btn-sm btn-ghost active-view" id="modeCardsBtn">🗂️ Thẻ</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="modeTableBtn">📋 Bảng số liệu</button>
+            </div>
+          </div>
+
+          <div class="toolbar-row">
+            <div class="filter-group">
+              <label class="toggle-chip">
+                <input type="checkbox" id="fHighScore" />
+                <span>🔥 Chỉ ≥ 75đ</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="fCommercial" />
+                <span>✅ Thương mại OK</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="fEasy" />
+                <span>🧩 Dễ in / Clip ngắn</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="fMulti" />
+                <span>⭐ Đa bảng</span>
+              </label>
+            </div>
+
+            <div class="filter-group">
+              <span class="filter-label">Sắp xếp:</span>
+              <select id="sortSelect" class="select-sm">
+                <option value="score">🏆 Điểm Cơ Hội (cao → thấp)</option>
+                <option value="hot">🔥 Lượt thích / Lượt xem</option>
+                <option value="proof">🛠️ Lượt in thật / Lượt lưu</option>
+                <option value="fast">⏱ Thời gian in ngắn nhất</option>
+              </select>
+              <span class="hint" id="filteredCountLabel">0 mục</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIST CONTAINER (CARDS OR TABLE) -->
+        <div id="scannedCardsGrid" class="models-grid"></div>
+        <div id="scannedTableWrap" class="table-wrap" hidden></div>
+      </section>
+
+      <!-- VIEW 2: DEEP EXPLORE & EXTERNAL RADAR SHORTCUTS -->
+      <section id="viewExplore" class="view">
+        <div class="panel mwcn-panel">
+          <div class="panel-head">
+            <div>
+              <span class="pill-source mwcn">🇨🇳 MAKERWORLD CHINA</span>
+              <strong>Mở nhanh kho mẫu bản Trung (ít đụng hàng) &amp; dịch từ khóa tự động</strong>
+            </div>
+            <button type="button" id="openImportModalBtn2" class="btn btn-sm btn-cn">📥 Nạp danh sách từ trang MW China về app</button>
+          </div>
+          <form id="deepSearchForm" class="deep-search-row">
+            <input
+              id="deepSearchInput"
+              type="search"
+              placeholder="Gõ từ khóa (Việt / Anh / Trung, vd: fidget, kẹp túi, giá đỡ, ironing...)"
+              autocomplete="off"
+            />
+            <button type="submit" class="btn btn-primary">Tìm live Printables</button>
+            <button type="button" id="searchMakerWorldCnBtn" class="btn btn-cn">Tìm MW China 🇨🇳 ↗</button>
+            <button type="button" id="searchMakerWorldBtn" class="btn btn-ghost">Tìm MW Global ↗</button>
+          </form>
+          <div id="mwCnPresets" class="chip-row" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="pill-source mw">MAKERWORLD GLOBAL</span>
+              <strong>Lối tắt bản Quốc tế</strong>
+            </div>
+          </div>
+          <div id="mwPresets" class="chip-row"></div>
+        </div>
+
+        <div class="panel" id="contestsPanel" hidden>
+          <div class="panel-head">
+            <div>
+              <span class="pill-source pr">PRINTABLES CONTESTS</span>
+              <strong>Cuộc thi đang diễn ra</strong>
+            </div>
+          </div>
+          <div id="contestsList" class="chip-row"></div>
+        </div>
+
+        <div id="deepSearchResultHead" class="search-banner" hidden>
+          <span id="deepSearchResultText"></span>
+          <button type="button" id="clearDeepSearchBtn" class="btn btn-sm btn-ghost">✕ Xóa</button>
+        </div>
+        <div id="deepSearchGrid" class="models-grid"></div>
+      </section>
+
+      <!-- VIEW 3: QUEUE -->
+      <section id="viewQueue" class="view">
+        <div class="queue-header">
+          <div>
+            <h2>🎬 Hàng đợi In &amp; Quay BASA3D</h2>
+            <p class="hint">Lưu mẫu từ bảng thống kê hoặc nạp từ MakerWorld China, ghi màu nhựa &amp; hook 2 giây đầu để lên lịch quay.</p>
+          </div>
+          <div class="queue-actions">
+            <a href="/api/saved/export.md" class="btn btn-ghost" download>📥 Xuất kế hoạch (.md)</a>
+            <button type="button" id="openManualModalBtn2" class="btn btn-accent">+ Thêm mẫu mới</button>
+          </div>
+        </div>
+
+        <div id="queueStatusPills" class="pill-group queue-filters"></div>
+        <div id="queueGrid" class="queue-grid"></div>
+      </section>
+    </main>
+
+    <!-- MODAL 1: ADD SINGLE LINK -->
+    <div id="manualModal" class="modal-backdrop" hidden>
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>+ Lưu 1 mẫu vào Hàng đợi In &amp; Quay</h3>
+          <button type="button" class="icon-btn close-modal" data-close="manualModal">✕</button>
+        </div>
+        <form id="manualForm" class="modal-form">
+          <label>
+            <span>Link mẫu (MakerWorld China, MakerWorld Global, Printables...)</span>
+            <input id="mUrl" type="url" placeholder="https://makerworld.com.cn/zh/models/..." />
+          </label>
+          <label>
+            <span>Tên mẫu *</span>
+            <input id="mName" type="text" required placeholder="vd: Clicky Keycap Fidget v2" />
+          </label>
+          <div class="form-row-2">
+            <label>
+              <span>Thời gian in dự kiến</span>
+              <input id="mDuration" type="text" placeholder="vd: 35 phút" />
+            </label>
+            <label>
+              <span>Màu nhựa định in</span>
+              <input id="mColor" type="text" placeholder="vd: Matte Cam / Trắng" />
+            </label>
+          </div>
+          <label>
+            <span>Bản quyền thương mại</span>
+            <select id="mCommercial">
+              <option value="unknown">Chưa kiểm tra</option>
+              <option value="true">✅ Thương mại OK (được bán)</option>
+              <option value="false">⚠️ Phi thương mại (chỉ quay tham khảo / không bán)</option>
+            </select>
+          </label>
+          <label>
+            <span>Ý tưởng Hook 2 giây đầu (Less-Voice)</span>
+            <input id="mHook" type="text" placeholder="vd: Cận tay bấm tách 3 nhịp rồi cắt sang cảnh bóc bàn PEI" />
+          </label>
+          <label>
+            <span>Ghi chú thêm</span>
+            <textarea id="mNotes" rows="2" placeholder="Support? Infill? Cần thêm nam châm / switch MX?"></textarea>
+          </label>
+          <div class="modal-foot">
+            <button type="button" class="btn btn-ghost close-modal" data-close="manualModal">Hủy</button>
+            <button type="submit" class="btn btn-primary">Lưu vào hàng đợi</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 2: BULK IMPORT MAKERWORLD CHINA INTO ANALYTICS -->
+    <div id="importModal" class="modal-backdrop" hidden>
+      <div class="modal-card modal-wide">
+        <div class="modal-head">
+          <h3>📥 Nạp hàng loạt mẫu từ MakerWorld China vào Bảng Thống Kê</h3>
+          <button type="button" class="icon-btn close-modal" data-close="importModal">✕</button>
+        </div>
+        <div class="import-help">
+          <p>
+            Vì <code>makerworld.com.cn</code> bật lớp xác minh Cloudflare nên server không tự cào ngầm được.
+            Bạn có thể gom <strong>20–40 mẫu 1 lần</strong> vào ngay bảng thống kê của app bằng 1 trong 2 cách:
+          </p>
+          <ol>
+            <li><strong>Cách nhanh nhất (lấy đủ ảnh + tên + link):</strong> Mở trang trending trên <code>makerworld.com.cn</code> → bấm <strong>Copy lệnh lấy list</strong> bên dưới → dán vào DevTools Console (`Option+Cmd+J`) → dán kết quả JSON vào ô này.</li>
+            <li><strong>Cách đơn giản:</strong> Dán thẳng danh sách nhiều dòng dạng <code>Tên mẫu | https://makerworld.com.cn/zh/models/...</code>.</li>
+          </ol>
+          <button type="button" id="copyExtractorBtn" class="btn btn-sm btn-ghost">📋 Copy lệnh lấy list trên trang MakerWorld CN</button>
+        </div>
+        <form id="importForm" class="modal-form" style="margin-top:10px;">
+          <label>
+            <span>Dán JSON hoặc danh sách nhiều dòng (Tên | Link)</span>
+            <textarea id="importText" rows="7" required placeholder='[{"name":"Mẫu 1","url":"https://makerworld.com.cn/zh/models/...","thumbnail":"..."}]&#10;hoặc từng dòng:&#10;Kẹp túi khủng long | https://makerworld.com.cn/zh/models/12345'></textarea>
+          </label>
+          <div class="modal-foot">
+            <button type="button" class="btn btn-ghost close-modal" data-close="importModal">Đóng</button>
+            <button type="submit" class="btn btn-primary">Nạp vào Bảng Thống Kê</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 3: IN-APP QUICK GUIDE -->
+    <div id="guideModal" class="modal-backdrop" hidden>
+      <div class="modal-card modal-wide guide-modal">
+        <div class="modal-head">
+          <h3>📖 Hướng dẫn săn trend &amp; chọn mẫu quay BASA3D (10 phút/tuần)</h3>
+          <button type="button" class="icon-btn close-modal" data-close="guideModal">✕</button>
+        </div>
+        <div class="guide-body">
+          <div class="guide-section">
+            <h4>1. Quy trình 4 bước chọn mẫu nhanh</h4>
+            <ol>
+              <li>Bấm <strong>⚡ Quét toàn bộ Radar</strong> (~5s) để gom 100+ mẫu Printables STL (8 bảng xếp hạng) + video Trend Trung Quốc (Bilibili).</li>
+              <li>Nhìn biểu đồ <strong>📈 Cụm Chủ Đề</strong> → ưu tiên cụm có nhãn <strong>🇨🇳 Sóng TQ</strong> (đi trước Việt Nam 2–4 tuần) và bấm vào cụm để lọc nhanh.</li>
+              <li>Bật lọc <strong>🔥 ≥ 75đ</strong> + <strong>🧩 Dễ in</strong> (và bật <strong>✅ Thương mại OK</strong> nếu định in bán). Chuyển sang <strong>📋 Bảng số liệu</strong> để so sánh nhanh lượt in thật (<code>Makes</code>) và tỉ lệ <code>Lưu/Like</code>.</li>
+              <li>Bấm <strong>+ Lưu in &amp; quay</strong> → sang tab <strong>🎬 Hàng đợi</strong> ghi màu nhựa, hook 2s đầu rồi bấm <strong>📥 Xuất kế hoạch (.md)</strong>.</li>
+            </ol>
+          </div>
+
+          <div class="guide-section">
+            <h4>2. Giải thích 4 trụ cột Điểm Cơ Hội (0–100đ)</h4>
+            <div class="guide-grid-4">
+              <div class="guide-box"><strong>🔥 Độ nóng (30đ)</strong><span>Likes, Downloads, Views + thưởng xuất hiện Đa bảng</span></div>
+              <div class="guide-box"><strong>🛠️ Hành động thật (25đ)</strong><span>Số lượt <em>đã in thật</em> (Makes) hoặc tỉ lệ <em>Lưu/Like</em></span></div>
+              <div class="guide-box"><strong>🎬 Dễ in &amp; Less-Voice (30đ)</strong><span>No Support, Print-in-Place, ASMR/Fidget, in ≤ 90p</span></div>
+              <div class="guide-box"><strong>⚖️ Bản quyền (15đ)</strong><span>Thương mại OK (15đ) · Tham khảo (10đ) · NC (4đ)</span></div>
+            </div>
+          </div>
+
+          <div class="guide-section">
+            <h4>3. Nạp hàng loạt mẫu MakerWorld China (ít đụng hàng)</h4>
+            <p>Vào tab <strong>🔍 Tìm Sâu</strong> → mở 1 lối tắt <strong>🇨🇳 MAKERWORLD CHINA</strong> → mở Console trình duyệt (<code>Option+Cmd+J</code>) → bấm <strong>📥 Nạp list MW China</strong> ở góc trên để copy lệnh lấy 20–40 mẫu dán thẳng vào bảng thống kê chung.</p>
+          </div>
+
+          <div class="guide-section">
+            <h4>4. Quy tắc quay Less-Voice &amp; An toàn nền tảng</h4>
+            <ul>
+              <li><strong>3 góc quay chuẩn:</strong> Cận tay 45° (nền tối trơn) · Ngang bàn in PEI 30° (tiếng bóc tách ASMR) · Macro đèn chiếu xiên 30° (soi bề mặt Before/After).</li>
+              <li><strong>Chống bóp view:</strong> Học cấu trúc &amp; nhịp cắt, nhưng <strong>tự quay 100% footage gốc</strong>. Không re-up clip người khác; không chạy ads bán mẫu <code>NC</code> hoặc nhân vật bản quyền IP.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <span class="hint" style="margin-right:auto;">Tài liệu đầy đủ: <code>trend-radar/README.md</code></span>
+          <button type="button" class="btn btn-primary close-modal" data-close="guideModal">Đã hiểu</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

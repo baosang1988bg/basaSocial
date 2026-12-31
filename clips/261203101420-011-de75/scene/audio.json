@@ -1,9 +1,4 @@
 {
-  "music": {
-    "style": "chill",
-    "gain": -9,
-    "seed": 13
-  },
   "sfx": [
     {
       "t": 0.05,
@@ -138,8 +133,7 @@
       },
       {
         "t": 16.05,
-        "text": "Vì PLA mềm từ khoảng 45 độ, dễ tắc đầu in.",
-        "say": "Vì pê lờ a mềm từ khoảng bốn lăm độ, dễ tắc đầu in."
+        "text": "Vì buồng nóng quá 40 đến 45 độ dễ làm PLA mềm sớm, tắc đầu in."
       },
       {
         "t": 20,

@@ -1,0 +1,9 @@
+{
+  "title": "Bản in bị cong góc Warping (Format 011-story-v2)",
+  "format": "011-story-v2",
+  "durationS": 48,
+  "sources": [
+    "https://wiki.bambulab.com/en/knowledge-sharing/printed-model-warping",
+    "https://wiki.bambulab.com/en/software/bambu-studio/chamber-temperature"
+  ]
+}

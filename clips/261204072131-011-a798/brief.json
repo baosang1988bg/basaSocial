@@ -1,0 +1,11 @@
+{
+  "templateId": "011",
+  "durationS": 25,
+  "topic": "Muốn bản in cứng hơn: tăng Infill hay tăng Vỏ?",
+  "tip": "Tăng số lớp vỏ (Wall loops) từ 2 lên 3–4 lớp giúp bản in cứng hơn hẳn tăng % infill. Đổi kiểu điền từ Grid sang Gyroid để đường in không tự cắt chồng nhau và không va đầu phun ở tốc độ cao.",
+  "sources": [
+    "https://wiki.bambulab.com/en/software/bambu-studio/fill-patterns",
+    "https://wiki.bambulab.com/en/software/bambu-studio/parameter/strength"
+  ],
+  "notes": "Clip 07 — giọng Trúc Ly, mẫu 011 giấy cắt dán, 2 khối cắt mặt cắt Grid và Gyroid."
+}

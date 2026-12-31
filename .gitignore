@@ -1,13 +1,26 @@
 node_modules/
+.venv-tts/
 *.log
 .DS_Store
 # lumreels/ la repo git rieng -> khong theo doi. Nguon clip dong bo qua clips/ (scripts/sync-clips.mjs).
 lumreels/
 _to_delete/
 videos/
+books/renders/
+books/voice-settings.local.json
 logs/
 _claude_tmp/
 *.tgz
 *.backup
 *.backup.json
+*.bak
 assets/*_log.txt
+trend-radar/data/*.json
+# Bao ve bien moi truong / token quang cao & social
+.env
+.env.*
+!.env.example
+# Video that tu quay: chi luu cau hinh reel.json trong git, bo qua clip tho & build tam
+**/.build/
+templates/basa3d-real-reel/demo/
+projects/basa3d-real/*/raw/

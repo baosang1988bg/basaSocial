@@ -1,0 +1,18 @@
+# Cuốn sách 100 năm tuổi giải mã tính cách người Việt
+Sách: Việt Nam Phong Tục — Phan Kế Bính
+Trụ cột: Văn hoá, Phong tục & Ẩm thực | Công thức: D | Mẫu LumReels: 011 | Giọng VieNeu: Trúc Ly | Thời lượng: 45s
+
+## HOOK (0–3s)
+Nếu chỉ đọc 1 cuốn sách để hiểu vì sao người Việt ta sống như hôm nay — hãy đọc Việt Nam Phong Tục!
+
+## NỘI DUNG CHÍNH
+Viết năm 1915 bởi học giả Phan Kế Bính, đây là cuốn sách đầu tiên bằng chữ quốc ngữ ghi lại trọn vẹn đời sống người Việt: từ cưới hỏi, giỗ chạp, hội làng đến cách ăn trầu, uống rượu. Cái hay nhất không chỉ là kể lại phong tục, mà ở cuối mỗi mục cụ đều viết phần "Xét ra" — khen thẳng cái đẹp cần giữ, chê thẳng hủ tục rườm rà cần bỏ. Đọc sau hơn 100 năm vẫn thấy trúng phóc những chuyện ta đang bàn hôm nay.
+
+## QUOTE CARD / ĐIỂM NHẤN
+Việt Nam Phong Tục — Phan Kế Bính (1915): Hiểu nếp xưa để giữ điều hay, bỏ điều dở.
+
+## ĐOẠN KẾT & CTA
+Lưu lại để tìm đọc! Bạn muốn mình bóc tập tục nào đầu tiên?
+
+## LỆNH LUMREELS GỢI Ý
+node lumreels/cli.mjs make --template 011 --content books/exports/viet-nam-phong-tuc-ep01.txt --duration 45 --mode manual --music auto --voice none --json

@@ -1,0 +1,41 @@
+{
+  "id": "261204235805-042-fa10",
+  "templateId": "042",
+  "templateTitle": "Áp phích Bauhaus phá ngộ nhận",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "LẦM TƯỞNG: TRẢ GÓP 0% LÀ MIỄN PHÍ\nCon số 0% bị chém vỡ thành mảnh hình học.\nSỰ THẬT: Phí chuyển đổi và phí ẩn thường từ 3–6%* tùy thẻ và kỳ hạn.\nBạn từng dính phí ẩn nào chưa? · CON SỐ BIẾT NÓI",
+  "durationS": 16,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "upbeat",
+    "voice": "none",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "done",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-04T23:58:05.998Z",
+  "updatedAt": "2026-12-05T00:11:32.761Z",
+  "engine": "manual",
+  "output": {
+    "mp4": "out.mp4",
+    "preview": "preview.jpg",
+    "width": 1080,
+    "height": 1920,
+    "fps": "30/1",
+    "duration": 16,
+    "exported": "/Users/sangpls/Documents/AI00/BaSaSocial/videos/2026-12-05-042-lam-tuong-tra-gop-0-la-mien-phi-con-so-0.mp4"
+  }
+}

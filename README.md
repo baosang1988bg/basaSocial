@@ -1,3 +1,5 @@
+> **Người mới bắt đầu dự án BaSaSocial?** Xem ngay **[GUIDE.md](./GUIDE.md)** — hướng dẫn cài đặt môi trường và sử dụng toàn bộ hệ thống chi tiết từng bước (macOS & Windows), không cần hỏi thêm.
+
 # Claude × agy Orchestrator
 
 Claude Code là **đầu não** (Plan / Route / Review). Google Antigravity CLI (`agy`) là **Executor**. Web UI cục bộ cho bạn xem và can thiệp mọi lúc.

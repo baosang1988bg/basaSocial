@@ -1,0 +1,41 @@
+{
+  "id": "261210120626-011-273a",
+  "templateId": "011",
+  "templateTitle": "Giấy cắt dán giải thích",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "BASA3D-19-v2: Mặt trên bản in bị rỗ lỗ lộ lưới Infill (Pillowing)?",
+  "durationS": 48,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "none",
+    "voice": "auto",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "done",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-10T12:06:26.189Z",
+  "updatedAt": "2026-12-10T13:07:05.539Z",
+  "engine": "manual",
+  "output": {
+    "mp4": "out.mp4",
+    "preview": "preview.jpg",
+    "width": 1080,
+    "height": 1920,
+    "fps": "30/1",
+    "duration": 48,
+    "exported": "/Users/sangpls/Documents/AI00/BaSaSocial/videos/2026-12-10-011-basa3d-19-v2-mat-tren-ban-in-bi-ro-lo-lo.mp4"
+  }
+}

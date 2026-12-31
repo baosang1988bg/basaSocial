@@ -1,0 +1,11 @@
+{
+  "templateId": "011",
+  "durationS": 25,
+  "topic": "Vì sao 1 món đồ in 3D mất tới vài tiếng?",
+  "tip": "Đầu phun chuẩn 0,4 mm đắp từng lớp siêu mỏng từ 0,08 mm (siêu mịn, lâu) đến 0,28 mm (nhanh, đồ kỹ thuật), chuẩn cân bằng là 0,20 mm. Bật Variable Layer Height để đoạn thẳng in nhanh và đoạn cong siêu mịn.",
+  "sources": [
+    "https://wiki.bambulab.com/en/software/bambu-studio/adaptive-layer-height",
+    "https://wiki.bambulab.com/en/software/bambu-studio/parameter/layer-height"
+  ],
+  "notes": "Clip 09 — Trụ cột B (khách hàng shop BASA IN3D), giọng Trúc Ly."
+}

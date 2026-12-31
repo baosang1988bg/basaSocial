@@ -1,0 +1,32 @@
+{
+  "id": "261204092310-006-7a3f",
+  "templateId": "006",
+  "templateTitle": "Bản đồ giấy da, chibi đối đầu",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "NĂM 938 · TRẬN BẠCH ĐẰNG\nNGÔ QUYỀN vs QUÂN NAM HÁN\nLưu Hoằng Tháo đưa chiến thuyền lớn vượt biển vào cửa sông Bạch Đằng.\nNgô Quyền cho đóng hàng nghìn cọc gỗ bịt sắt nhọn cắm ngầm dưới lòng sông.\nLúc triều lên, thuyền nhỏ Đại Việt giả thua nhử quân địch vào sâu trận địa.\nKhi nước rút, cọc nhọn đâm thủng chiến thuyền, quân Nam Hán tan tác hoàn toàn.\nBạn có biết cách người xưa đóng cọc dưới sông sâu? Xem Phần 2!",
+  "durationS": 25,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "auto",
+    "voice": "auto",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "sonnet",
+    "id": "claude-sonnet-5-5",
+    "why": "mẫu 2D"
+  },
+  "guidanceLang": "auto",
+  "status": "waiting_agent",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-04T09:23:11.003Z",
+  "updatedAt": "2026-12-04T09:23:11.008Z",
+  "engine": "manual"
+}

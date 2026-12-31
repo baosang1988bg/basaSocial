@@ -1,0 +1,1555 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-07T03:22:06.134Z",
+  "projectGoal": {
+    "name": "Trích Lục 150 Sách Hay → Video Ngắn",
+    "channelId": "sach-hay",
+    "channelName": "Mỗi Ngày 1 Trang Sách",
+    "targetDurationS": 40,
+    "platforms": [
+      "TikTok VN",
+      "Facebook Reels",
+      "YouTube Shorts"
+    ]
+  },
+  "books": {
+    "viet-nam-phong-tuc": {
+      "status": "rendered",
+      "checklist": {
+        "catalogChecked": true,
+        "dossierWritten": true,
+        "nuggetsSelected": true,
+        "scriptsReady": true,
+        "lumreelsExported": true,
+        "renderedMp4": true,
+        "published": false
+      },
+      "episodes": [
+        {
+          "id": "ep-01-jmr6",
+          "number": 1,
+          "title": "Cuốn sách 100 năm tuổi giải mã tính cách người Việt",
+          "formula": "D",
+          "durationS": 45,
+          "template": "011",
+          "voice": "Trúc Ly",
+          "hook": "Nếu chỉ đọc 1 cuốn sách để hiểu vì sao người Việt ta sống như hôm nay — hãy đọc Việt Nam Phong Tục!",
+          "script": "Viết năm 1915 bởi học giả Phan Kế Bính, đây là cuốn sách đầu tiên bằng chữ quốc ngữ ghi lại trọn vẹn đời sống người Việt: từ cưới hỏi, giỗ chạp, hội làng đến cách ăn trầu, uống rượu. Cái hay nhất không chỉ là kể lại phong tục, mà ở cuối mỗi mục cụ đều viết phần \"Xét ra\" — khen thẳng cái đẹp cần giữ, chê thẳng hủ tục rườm rà cần bỏ. Đọc sau hơn 100 năm vẫn thấy trúng phóc những chuyện ta đang bàn hôm nay.",
+          "quoteCard": "Việt Nam Phong Tục — Phan Kế Bính (1915): Hiểu nếp xưa để giữ điều hay, bỏ điều dở.",
+          "cta": "Lưu lại để tìm đọc! Bạn muốn mình bóc tập tục nào đầu tiên?",
+          "status": "rendered",
+          "lumreelsJobId": "261207025231-011-da45",
+          "exportPath": "books/exports/viet-nam-phong-tuc-ep01.txt",
+          "createdAt": "2026-12-06T14:49:38.034Z",
+          "updatedAt": "2026-12-07T03:06:11.291Z",
+          "music": "chill",
+          "visualCombo": "editorial-hybrid",
+          "layoutMode": "visual-focus",
+          "visualStyle": "ink-watercolor",
+          "visuals": {
+            "hook": {
+              "kind": "story-illustration",
+              "source": "ai-hybrid",
+              "localPath": "./media/hybrid-hook.jpg",
+              "caption": "Cuốn sách mở ra đời sống văn hoá Việt",
+              "paperFilter": true,
+              "showSource": false,
+              "callout": "Việt Nam Phong Tục · 1915",
+              "crop": {
+                "x": 50,
+                "y": 58,
+                "zoom": 1.04,
+                "motion": "ken-burns"
+              },
+              "focusEnd": {
+                "x": 50,
+                "y": 38,
+                "zoom": 1.16
+              }
+            },
+            "card-1": {
+              "kind": "story-illustration",
+              "source": "ai-hybrid",
+              "localPath": "./media/hybrid-author-1915.jpg",
+              "caption": "Học giả Phan Kế Bính bên đèn dầu năm 1915",
+              "paperFilter": true,
+              "showSource": false,
+              "callout": "1915 · Phan Kế Bính",
+              "crop": {
+                "x": 56,
+                "y": 46,
+                "zoom": 1.02,
+                "motion": "ken-burns"
+              },
+              "focusEnd": {
+                "x": 46,
+                "y": 54,
+                "zoom": 1.15
+              }
+            },
+            "card-2": {
+              "kind": "collage-reveal",
+              "source": "editorial-hybrid",
+              "caption": "4 nếp sinh hoạt cổ truyền người Việt",
+              "payload": {
+                "title": "Từ Nếp Nhà Đến Hội Làng Xưa",
+                "items": [
+                  {
+                    "label": "Cưới hỏi",
+                    "sub": "Tráp lễ & rước dâu",
+                    "localPath": "./media/hybrid-cuoi.jpg",
+                    "rotate": -2.4,
+                    "at": 0
+                  },
+                  {
+                    "label": "Giỗ chạp",
+                    "sub": "Mâm cỗ gia tiên",
+                    "localPath": "./media/hybrid-gio.jpg",
+                    "rotate": 2,
+                    "at": 0.14
+                  },
+                  {
+                    "label": "Hội làng",
+                    "sub": "Đình làng & cờ hội",
+                    "localPath": "./media/hybrid-hoilang.jpg",
+                    "rotate": -1.8,
+                    "at": 0.28
+                  },
+                  {
+                    "label": "Trầu & Rượu",
+                    "sub": "Đầu câu chuyện",
+                    "localPath": "./media/hybrid-trau.jpg",
+                    "rotate": 2.2,
+                    "at": 0.42
+                  }
+                ]
+              }
+            },
+            "card-3": {
+              "kind": "split-compare",
+              "source": "editorial-hybrid",
+              "caption": "Đối chiếu phần Xét ra: Cái đẹp giữ vs Hủ tục bỏ",
+              "payload": {
+                "title": "Cuối Mỗi Mục Đều Có Phần \"Xét Ra\"",
+                "revealAt": 0.48,
+                "left": {
+                  "tone": "good",
+                  "badge": "KHEN THẲNG · CẦN GIỮ",
+                  "heading": "Nếp đẹp trọng tình nghĩa",
+                  "items": [
+                    "Hiếu kính tổ tiên, giữ đạo gia đình",
+                    "Gắn kết xóm làng, trọng lễ mở đầu"
+                  ]
+                },
+                "right": {
+                  "tone": "bad",
+                  "badge": "CHÊ THẲNG · CẦN BỎ",
+                  "heading": "Hủ tục rườm rà, tốn kém",
+                  "items": [
+                    "Cỗ bàn phô trương, thách cưới nặng nề",
+                    "Mê tín lạc hậu, lệ làng cục bộ"
+                  ],
+                  "strike": true,
+                  "stamp": "NÊN BỎ"
+                }
+              }
+            },
+            "card-4": {
+              "kind": "timeline-bridge",
+              "source": "editorial-hybrid",
+              "caption": "Cầu nối 1915 đến hôm nay",
+              "payload": {
+                "title": "Vẫn Trúng Phóc Chuyện Hôm Nay",
+                "bridgeLabel": "HƠN 100 NĂM VẪN ĐÚNG",
+                "from": {
+                  "year": "1915",
+                  "title": "Trang viết Phan Kế Bính",
+                  "sub": "Khuyên giữ cái lễ ấm cúng, bỏ phô trương",
+                  "localPath": "./media/hybrid-author-1915.jpg"
+                },
+                "to": {
+                  "year": "HÔM NAY",
+                  "title": "Câu chuyện đời sống hiện đại",
+                  "sub": "Cưới tối giản, trọng chân tình, bớt hình thức",
+                  "localPath": "./media/hybrid-today.jpg"
+                }
+              }
+            },
+            "card-5": {
+              "kind": "builtin-sketch",
+              "source": "builtin",
+              "svgId": "cuon-sach",
+              "localPath": "",
+              "caption": "Cuốn sách mở & Tia sáng",
+              "license": "Built-in Offline",
+              "motion": "stroke-draw"
+            },
+            "card-6": {
+              "kind": "image",
+              "source": "wikimedia",
+              "localPath": "./media/scene-card-6.jpg",
+              "caption": "Ha-Noi-Co-Giaoduc.net (6)",
+              "license": "Public domain",
+              "motion": "ken-burns"
+            },
+            "quote": {
+              "kind": "book-highlight",
+              "source": "editorial-hybrid",
+              "caption": "Trang sách trích dẫn tô dạ quang",
+              "payload": {
+                "chapter": "VIỆT NAM PHONG TỤC · 1915",
+                "pageLabel": "MỤC XÉT RA",
+                "quote": "Hiểu nếp xưa để giữ điều hay, bỏ điều dở.",
+                "highlights": [
+                  "Hiểu nếp xưa",
+                  "giữ điều hay",
+                  "bỏ điều dở"
+                ],
+                "source": "Phan Kế Bính · Việt Nam Phong Tục",
+                "sealText": "1915"
+              }
+            },
+            "cta": {
+              "kind": "book-anchor-cta",
+              "source": "editorial-hybrid",
+              "caption": "Bìa sách Việt Nam Phong Tục + câu hỏi bình luận",
+              "payload": {
+                "coverImage": "./media/hybrid-hook.jpg",
+                "bookTitle": "Việt Nam Phong Tục",
+                "bookAuthor": "Phan Kế Bính · 1915",
+                "question": "Bạn muốn mình bóc tập tục nào đầu tiên?",
+                "actionLabel": "LƯU LẠI & BÌNH LUẬN"
+              }
+            }
+          },
+          "timelineOverrides": null,
+          "storyboard": [
+            {
+              "slot": "hook",
+              "badgeLabel": "SÁCH ĐÁNG ĐỌC NHẤT",
+              "text": "Nếu chỉ đọc 1 cuốn sách để hiểu vì sao người Việt ta sống như hôm nay — hãy đọc Việt Nam Phong Tục!",
+              "say": "Nếu chỉ đọc một cuốn sách để hiểu vì sao người Việt ta sống như hôm nay, hãy đọc Việt Nam Phong Tục!",
+              "visual": {
+                "kind": "story-illustration",
+                "source": "ai-hybrid",
+                "localPath": "./media/hybrid-hook.jpg",
+                "caption": "Cuốn sách mở ra đời sống văn hoá Việt",
+                "paperFilter": true,
+                "showSource": false,
+                "callout": "Việt Nam Phong Tục · 1915",
+                "crop": {
+                  "x": 50,
+                  "y": 58,
+                  "zoom": 1.04,
+                  "motion": "ken-burns"
+                },
+                "focusEnd": {
+                  "x": 50,
+                  "y": 38,
+                  "zoom": 1.16
+                }
+              }
+            },
+            {
+              "slot": "card-1",
+              "badgeLabel": "TÁC PHẨM NĂM 1915",
+              "text": "Viết năm 1915 bởi học giả Phan Kế Bính, đây là cuốn sách đầu tiên bằng chữ quốc ngữ ghi lại trọn vẹn đời sống người Việt.",
+              "say": "Viết năm 1915 bởi học giả Phan Kế Bính, đây là cuốn sách đầu tiên bằng chữ quốc ngữ ghi lại trọn vẹn đời sống người Việt.",
+              "visual": {
+                "kind": "story-illustration",
+                "source": "ai-hybrid",
+                "localPath": "./media/hybrid-author-1915.jpg",
+                "caption": "Học giả Phan Kế Bính bên đèn dầu năm 1915",
+                "paperFilter": true,
+                "showSource": false,
+                "callout": "1915 · Phan Kế Bính",
+                "crop": {
+                  "x": 56,
+                  "y": 46,
+                  "zoom": 1.02,
+                  "motion": "ken-burns"
+                },
+                "focusEnd": {
+                  "x": 46,
+                  "y": 54,
+                  "zoom": 1.15
+                }
+              }
+            },
+            {
+              "slot": "card-2",
+              "badgeLabel": "TRỌN VẸN NẾP SỐNG VIỆT",
+              "text": "Từ cưới hỏi, giỗ chạp, hội làng đến cách ăn trầu, uống rượu.",
+              "say": "Từ cưới hỏi, giỗ chạp, hội làng đến cách ăn trầu, uống rượu.",
+              "visual": {
+                "kind": "collage-reveal",
+                "source": "editorial-hybrid",
+                "caption": "4 nếp sinh hoạt cổ truyền người Việt",
+                "payload": {
+                  "title": "Từ Nếp Nhà Đến Hội Làng Xưa",
+                  "items": [
+                    {
+                      "label": "Cưới hỏi",
+                      "sub": "Tráp lễ & rước dâu",
+                      "localPath": "./media/hybrid-cuoi.jpg",
+                      "rotate": -2.4,
+                      "at": 0
+                    },
+                    {
+                      "label": "Giỗ chạp",
+                      "sub": "Mâm cỗ gia tiên",
+                      "localPath": "./media/hybrid-gio.jpg",
+                      "rotate": 2,
+                      "at": 0.14
+                    },
+                    {
+                      "label": "Hội làng",
+                      "sub": "Đình làng & cờ hội",
+                      "localPath": "./media/hybrid-hoilang.jpg",
+                      "rotate": -1.8,
+                      "at": 0.28
+                    },
+                    {
+                      "label": "Trầu & Rượu",
+                      "sub": "Đầu câu chuyện",
+                      "localPath": "./media/hybrid-trau.jpg",
+                      "rotate": 2.2,
+                      "at": 0.42
+                    }
+                  ]
+                }
+              },
+              "weight": 90
+            },
+            {
+              "slot": "card-3",
+              "badgeLabel": "ĐIỂM ĐẮT GIÁ NHẤT",
+              "text": "Cái hay nhất không chỉ là kể lại phong tục, mà ở cuối mỗi mục cụ đều viết phần \"Xét ra\" — khen thẳng cái đẹp cần giữ, chê thẳng hủ tục rườm rà cần bỏ.",
+              "say": "Cái hay nhất không chỉ là kể lại phong tục, mà ở cuối mỗi mục cụ đều viết phần Xét ra, khen thẳng cái đẹp cần giữ, chê thẳng hủ tục rườm rà cần bỏ.",
+              "visual": {
+                "kind": "split-compare",
+                "source": "editorial-hybrid",
+                "caption": "Đối chiếu phần Xét ra: Cái đẹp giữ vs Hủ tục bỏ",
+                "payload": {
+                  "title": "Cuối Mỗi Mục Đều Có Phần \"Xét Ra\"",
+                  "revealAt": 0.48,
+                  "left": {
+                    "tone": "good",
+                    "badge": "KHEN THẲNG · CẦN GIỮ",
+                    "heading": "Nếp đẹp trọng tình nghĩa",
+                    "items": [
+                      "Hiếu kính tổ tiên, giữ đạo gia đình",
+                      "Gắn kết xóm làng, trọng lễ mở đầu"
+                    ]
+                  },
+                  "right": {
+                    "tone": "bad",
+                    "badge": "CHÊ THẲNG · CẦN BỎ",
+                    "heading": "Hủ tục rườm rà, tốn kém",
+                    "items": [
+                      "Cỗ bàn phô trương, thách cưới nặng nề",
+                      "Mê tín lạc hậu, lệ làng cục bộ"
+                    ],
+                    "strike": true,
+                    "stamp": "NÊN BỎ"
+                  }
+                }
+              }
+            },
+            {
+              "slot": "card-4",
+              "badgeLabel": "VƯỢT HƠN MỘT THẾ KỶ",
+              "text": "Đọc sau hơn 100 năm vẫn thấy trúng phóc những chuyện ta đang bàn hôm nay.",
+              "say": "Đọc sau hơn một trăm năm vẫn thấy trúng phóc những chuyện ta đang bàn hôm nay.",
+              "visual": {
+                "kind": "timeline-bridge",
+                "source": "editorial-hybrid",
+                "caption": "Cầu nối 1915 đến hôm nay",
+                "payload": {
+                  "title": "Vẫn Trúng Phóc Chuyện Hôm Nay",
+                  "bridgeLabel": "HƠN 100 NĂM VẪN ĐÚNG",
+                  "from": {
+                    "year": "1915",
+                    "title": "Trang viết Phan Kế Bính",
+                    "sub": "Khuyên giữ cái lễ ấm cúng, bỏ phô trương",
+                    "localPath": "./media/hybrid-author-1915.jpg"
+                  },
+                  "to": {
+                    "year": "HÔM NAY",
+                    "title": "Câu chuyện đời sống hiện đại",
+                    "sub": "Cưới tối giản, trọng chân tình, bớt hình thức",
+                    "localPath": "./media/hybrid-today.jpg"
+                  }
+                }
+              }
+            },
+            {
+              "slot": "quote",
+              "badgeLabel": "TRÍCH DẪN ĐẮT GIÁ",
+              "text": "Việt Nam Phong Tục — Phan Kế Bính (1915): Hiểu nếp xưa để giữ điều hay, bỏ điều dở.",
+              "say": "Việt Nam Phong Tục, Phan Kế Bính, năm 1915: Hiểu nếp xưa để giữ điều hay, bỏ điều dở.",
+              "visual": {
+                "kind": "book-highlight",
+                "source": "editorial-hybrid",
+                "caption": "Trang sách trích dẫn tô dạ quang",
+                "payload": {
+                  "chapter": "VIỆT NAM PHONG TỤC · 1915",
+                  "pageLabel": "MỤC XÉT RA",
+                  "quote": "Hiểu nếp xưa để giữ điều hay, bỏ điều dở.",
+                  "highlights": [
+                    "Hiểu nếp xưa",
+                    "giữ điều hay",
+                    "bỏ điều dở"
+                  ],
+                  "source": "Phan Kế Bính · Việt Nam Phong Tục",
+                  "sealText": "1915"
+                }
+              }
+            },
+            {
+              "slot": "cta",
+              "badgeLabel": "LƯU LẠI ĐỂ ĐỌC",
+              "text": "Lưu lại để tìm đọc! Bạn muốn mình bóc tập tục nào đầu tiên?",
+              "say": "Lưu lại để tìm đọc! Bạn muốn mình bóc tập tục nào đầu tiên?",
+              "visual": {
+                "kind": "book-anchor-cta",
+                "source": "editorial-hybrid",
+                "caption": "Bìa sách Việt Nam Phong Tục + câu hỏi bình luận",
+                "payload": {
+                  "coverImage": "./media/hybrid-hook.jpg",
+                  "bookTitle": "Việt Nam Phong Tục",
+                  "bookAuthor": "Phan Kế Bính · 1915",
+                  "question": "Bạn muốn mình bóc tập tục nào đầu tiên?",
+                  "actionLabel": "LƯU LẠI & BÌNH LUẬN"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "ep-02-jmra",
+          "number": 2,
+          "title": "Vì sao \"Miếng trầu là đầu câu chuyện\"?",
+          "formula": "A",
+          "durationS": 35,
+          "template": "011",
+          "voice": "Trúc Ly",
+          "hook": "Tại sao người Việt xưa gặp nhau việc đầu tiên không phải bắt tay, mà là mời miếng trầu?",
+          "script": "Trong Việt Nam Phong Tục, Phan Kế Bính kể: từ nhà giàu đến nhà nghèo, hỏi vợ, kết bạn hay hòa giải xích mích đều phải có cơi trầu mở lời. Miếng trầu thực chất là một tín hiệu mở lòng cực tinh tế — mời trầu là tỏ thiện chí, nhận trầu là đồng ý ngồi xuống nói chuyện tử tế. Dù ngày nay ta đổi sang ly trà hay tách cà phê, tinh thần \"trọng lễ mở đầu\" ấy vẫn còn nguyên giá trị.",
+          "quoteCard": "Miếng trầu không phải món ăn vặt — mà là lời mở đầu của sự tôn trọng.",
+          "cta": "Ở quê bạn ngày cưới hỏi giờ còn giữ tục têm trầu cánh phượng không? Comment nhé!",
+          "status": "scripted",
+          "lumreelsJobId": "",
+          "exportPath": "",
+          "createdAt": "2026-12-06T14:49:38.038Z",
+          "updatedAt": "2026-12-06T14:49:38.038Z"
+        },
+        {
+          "id": "ep-03-jmre",
+          "number": 3,
+          "title": "\"Phép vua thua lệ làng\" thực chất vận hành ra sao?",
+          "formula": "B",
+          "durationS": 40,
+          "template": "011",
+          "voice": "Trúc Ly",
+          "hook": "Nghe câu \"Phép vua thua lệ làng\" suốt, nhưng bạn có biết lệ làng xưa mạnh tới cỡ nào không?",
+          "script": "Theo Việt Nam Phong Tục, mỗi làng Việt xưa có một bản hương ước riêng do dân làng tự lập và xử ngay tại đình làng. Nhờ lệ làng mà cộng đồng cực kỳ đoàn kết, đùm bọc nhau lúc hoạn nạn. Nhưng Phan Kế Bính cũng chỉ thẳng mặt trái: nhiều nơi biến lệ làng thành khao vọng tốn kém, cục bộ và nể nang. Hiểu lệ làng xưa, bạn sẽ hiểu ngay vì sao người Việt hôm nay rất trọng chữ tình nhưng đôi khi lại ngại va chạm nguyên tắc.",
+          "quoteCard": "Hương ước tạo nên sức mạnh cộng đồng — nhưng quá đà sẽ thành rào cản.",
+          "cta": "Theo bạn, \"lệ làng\" thời hiện đại còn xuất hiện ở đâu? Chia sẻ dưới bình luận nhé!",
+          "status": "scripted",
+          "lumreelsJobId": "",
+          "exportPath": "",
+          "createdAt": "2026-12-06T14:49:38.042Z",
+          "updatedAt": "2026-12-06T14:49:38.042Z"
+        },
+        {
+          "id": "ep-04-jmri",
+          "number": 4,
+          "title": "Nghi lễ cưới xưa: Rườm rà hay đầy ý nghĩa?",
+          "formula": "C",
+          "durationS": 40,
+          "template": "011",
+          "voice": "Trúc Ly",
+          "hook": "Nhiều người bảo cưới hỏi ngày xưa rườm rà — nhưng đọc kỹ mới thấy ý nghĩa cực sâu!",
+          "script": "Phan Kế Bính ghi lại: từ dạm ngõ, ăn hỏi đến rước dâu, mỗi nghi lễ ban đầu sinh ra để hai bên gia đình có thời gian tìm hiểu kỹ và ràng buộc trách nhiệm lâu dài với cuộc hôn nhân. Chính cụ cũng khuyên nên giữ cái lễ trang trọng ấm cúng, còn thói thách cưới nặng nề hay cỗ bàn phô trương thì nên bỏ. Hóa ra trào lưu \"cưới tối giản nhưng trọn nghĩa\" bây giờ đã được cụ nhắc từ hơn một thế kỷ trước!",
+          "quoteCard": "Giữ cái lễ để trọn nghĩa — bỏ phô trương để trọn vui.",
+          "cta": "Bạn thích đám cưới đủ nghi lễ truyền thống hay tối giản ấm cúng? Lưu video và bình luận nhé!",
+          "status": "scripted",
+          "lumreelsJobId": "",
+          "exportPath": "",
+          "createdAt": "2026-12-06T14:49:38.046Z",
+          "updatedAt": "2026-12-06T14:49:38.046Z"
+        }
+      ],
+      "notes": "Cuốn #1 Pha 1 · Public Domain · Ưu tiên dựng mẫu 011 giấy cắt dán, giọng Trúc Ly.",
+      "updatedAt": "2026-12-07T03:06:11.291Z"
+    },
+    "viet-nam-su-luoc": {
+      "status": "rendered",
+      "checklist": {
+        "catalogChecked": true,
+        "dossierWritten": true,
+        "nuggetsSelected": true,
+        "scriptsReady": true,
+        "lumreelsExported": true,
+        "renderedMp4": true,
+        "published": false
+      },
+      "episodes": [
+        {
+          "id": "ep-01-jms0",
+          "number": 1,
+          "title": "Vì sao cuốn sử viết năm 1920 vẫn là sách nhập môn Sử Việt hay nhất?",
+          "formula": "D",
+          "durationS": 45,
+          "template": "006",
+          "voice": "Thiện Minh",
+          "hook": "Từng thấy lịch sử Việt Nam khó nhớ vì toàn mốc năm rời rạc? Cuốn sách hơn 100 năm tuổi này sẽ đổi góc nhìn của bạn!",
+          "script": "Trước Trần Trọng Kim, sử nước ta chủ yếu viết bằng chữ Hán theo lối biên niên rời rạc. Năm 1920, ông viết Việt Nam Sử Lược bằng chữ quốc ngữ trong sáng, nối liền 4.000 năm từ Hồng Bàng đến cận đại theo mạch nguyên nhân và kết quả rõ ràng. Đọc hết cuốn này giống như bạn có trong tay tấm bản đồ tổng của cả dân tộc — sau đó đọc bất kỳ trận đánh hay triều đại nào cũng khớp ngay vị trí.",
+          "quoteCard": "Việt Nam Sử Lược — Trần Trọng Kim: Tấm bản đồ tổng của 4.000 năm lịch sử.",
+          "cta": "Lưu lại danh sách sách phải đọc! Bạn đã đọc cuốn này chưa?",
+          "status": "rendered",
+          "lumreelsJobId": "261207025741-006-7e04",
+          "exportPath": "",
+          "createdAt": "2026-12-06T14:49:38.064Z",
+          "updatedAt": "2026-12-07T02:58:56.661Z",
+          "music": "epic",
+          "visualCombo": "editorial-hybrid",
+          "layoutMode": "visual-focus",
+          "visualStyle": "woodblock-vn",
+          "visuals": {
+            "hook": {
+              "kind": "story-illustration",
+              "source": "ai-hybrid",
+              "localPath": "./media/hybrid-hook.jpg",
+              "caption": "Cuốn sử cổ mở ra bản đồ hình chữ S rực sáng",
+              "paperFilter": true,
+              "showSource": false,
+              "callout": "Việt Nam Sử Lược · 1920",
+              "crop": {
+                "x": 50,
+                "y": 56,
+                "zoom": 1.04,
+                "motion": "ken-burns"
+              },
+              "focusEnd": {
+                "x": 50,
+                "y": 38,
+                "zoom": 1.16
+              }
+            },
+            "card-1": {
+              "kind": "split-compare",
+              "source": "editorial-hybrid",
+              "caption": "So sánh sử biên niên chữ Hán rời rạc vs Việt Nam Sử Lược chữ quốc ngữ",
+              "payload": {
+                "title": "Bước Ngoặt Viết Sử Năm 1920",
+                "revealAt": 0.48,
+                "left": {
+                  "tone": "bad",
+                  "badge": "TRƯỚC NĂM 1920",
+                  "heading": "Sử biên niên chữ Hán rời rạc",
+                  "items": [
+                    "Chép rời rạc theo năm, khó nhìn mạch nối",
+                    "Người đọc phổ thông khó tiếp cận"
+                  ],
+                  "strike": true,
+                  "stamp": "KHÓ NHỚ"
+                },
+                "right": {
+                  "tone": "good",
+                  "badge": "VIỆT NAM SỬ LƯỢC (1920)",
+                  "heading": "Chữ quốc ngữ trong sáng, liền mạch",
+                  "items": [
+                    "Gọn gàng, dễ đọc với mọi thế hệ người Việt",
+                    "Trở thành sách nhập môn Sử Việt kinh điển"
+                  ]
+                }
+              }
+            },
+            "card-2": {
+              "kind": "timeline-bridge",
+              "source": "editorial-hybrid",
+              "caption": "Xâu chuỗi 4.000 năm từ Hồng Bàng đến cận đại",
+              "payload": {
+                "title": "Xâu Chuỗi Trọn Vẹn Dòng Chảy Sử Việt",
+                "bridgeLabel": "4.000 NĂM · MẠCH NHÂN – QUẢ",
+                "from": {
+                  "year": "HỒNG BÀNG",
+                  "title": "Buổi đầu dựng nước & các triều đại",
+                  "sub": "Thấy rõ nguyên nhân hưng thịnh và suy vong",
+                  "localPath": "./media/hybrid-author-1920.jpg"
+                },
+                "to": {
+                  "year": "CẬN ĐẠI",
+                  "title": "Bức tranh thống nhất 4 thiên niên kỷ",
+                  "sub": "Hiểu bản chất lịch sử thay vì học thuộc năm",
+                  "localPath": "./media/hybrid-map.jpg"
+                }
+              }
+            },
+            "card-3": {
+              "kind": "story-illustration",
+              "source": "ai-hybrid",
+              "localPath": "./media/hybrid-map.jpg",
+              "caption": "Tấm bản đồ tổng 4.000 năm Sử Việt",
+              "paperFilter": true,
+              "showSource": false,
+              "callout": "Bản đồ 4.000 năm Sử Việt",
+              "crop": {
+                "x": 46,
+                "y": 34,
+                "zoom": 1.06,
+                "motion": "ken-burns"
+              },
+              "focusEnd": {
+                "x": 54,
+                "y": 62,
+                "zoom": 1.16
+              }
+            },
+            "quote": {
+              "kind": "book-highlight",
+              "source": "editorial-hybrid",
+              "caption": "Trang sách tô dạ quang",
+              "payload": {
+                "chapter": "VIỆT NAM SỬ LƯỢC · 1920",
+                "pageLabel": "NHẬP MÔN",
+                "quote": "Tấm bản đồ tổng của 4.000 năm lịch sử dân tộc.",
+                "highlights": [
+                  "Tấm bản đồ tổng",
+                  "4.000 năm lịch sử"
+                ],
+                "source": "Trần Trọng Kim · Việt Nam Sử Lược (1920)",
+                "sealText": "1920"
+              }
+            },
+            "cta": {
+              "kind": "book-anchor-cta",
+              "source": "editorial-hybrid",
+              "caption": "Bìa sách Việt Nam Sử Lược + CTA",
+              "payload": {
+                "coverImage": "./media/hybrid-hook.jpg",
+                "bookTitle": "Việt Nam Sử Lược",
+                "bookAuthor": "Trần Trọng Kim · 1920",
+                "question": "Bạn đã đọc Việt Nam Sử Lược chưa? Bình luận nhé!",
+                "actionLabel": "LƯU VÀO TỦ SÁCH NGAY"
+              }
+            }
+          },
+          "timelineOverrides": null,
+          "storyboard": [
+            {
+              "slot": "hook",
+              "badgeLabel": "SÁCH NHẬP MÔN SỬ VIỆT",
+              "text": "Từng thấy lịch sử Việt Nam khó nhớ vì toàn mốc năm rời rạc? Cuốn sách hơn 100 năm tuổi này sẽ đổi góc nhìn của bạn!",
+              "say": "Từng thấy lịch sử Việt Nam khó nhớ vì toàn mốc năm rời rạc? Cuốn sách hơn một trăm năm tuổi này sẽ đổi góc nhìn của bạn!",
+              "visual": {
+                "kind": "story-illustration",
+                "source": "ai-hybrid",
+                "localPath": "./media/hybrid-hook.jpg",
+                "caption": "Cuốn sử cổ mở ra bản đồ hình chữ S rực sáng",
+                "paperFilter": true,
+                "showSource": false,
+                "callout": "Việt Nam Sử Lược · 1920",
+                "crop": {
+                  "x": 50,
+                  "y": 56,
+                  "zoom": 1.04,
+                  "motion": "ken-burns"
+                },
+                "focusEnd": {
+                  "x": 50,
+                  "y": 38,
+                  "zoom": 1.16
+                }
+              }
+            },
+            {
+              "slot": "card-1",
+              "badgeLabel": "BƯỚC NGOẶT NĂM 1920",
+              "text": "Trước Trần Trọng Kim, sử nước ta chủ yếu viết bằng chữ Hán theo lối biên niên rời rạc. Năm 1920, ông viết Việt Nam Sử Lược bằng chữ quốc ngữ trong sáng.",
+              "visual": {
+                "kind": "split-compare",
+                "source": "editorial-hybrid",
+                "caption": "So sánh sử biên niên chữ Hán rời rạc vs Việt Nam Sử Lược chữ quốc ngữ",
+                "payload": {
+                  "title": "Bước Ngoặt Viết Sử Năm 1920",
+                  "revealAt": 0.48,
+                  "left": {
+                    "tone": "bad",
+                    "badge": "TRƯỚC NĂM 1920",
+                    "heading": "Sử biên niên chữ Hán rời rạc",
+                    "items": [
+                      "Chép rời rạc theo năm, khó nhìn mạch nối",
+                      "Người đọc phổ thông khó tiếp cận"
+                    ],
+                    "strike": true,
+                    "stamp": "KHÓ NHỚ"
+                  },
+                  "right": {
+                    "tone": "good",
+                    "badge": "VIỆT NAM SỬ LƯỢC (1920)",
+                    "heading": "Chữ quốc ngữ trong sáng, liền mạch",
+                    "items": [
+                      "Gọn gàng, dễ đọc với mọi thế hệ người Việt",
+                      "Trở thành sách nhập môn Sử Việt kinh điển"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "slot": "card-2",
+              "badgeLabel": "MẠCH NHÂN – QUẢ RÕ RÀNG",
+              "text": "Ông nối liền 4.000 năm từ Hồng Bàng đến cận đại theo mạch nguyên nhân và kết quả rõ ràng.",
+              "say": "Ông nối liền bốn nghìn năm từ Hồng Bàng đến cận đại theo mạch nguyên nhân và kết quả rõ ràng.",
+              "visual": {
+                "kind": "timeline-bridge",
+                "source": "editorial-hybrid",
+                "caption": "Xâu chuỗi 4.000 năm từ Hồng Bàng đến cận đại",
+                "payload": {
+                  "title": "Xâu Chuỗi Trọn Vẹn Dòng Chảy Sử Việt",
+                  "bridgeLabel": "4.000 NĂM · MẠCH NHÂN – QUẢ",
+                  "from": {
+                    "year": "HỒNG BÀNG",
+                    "title": "Buổi đầu dựng nước & các triều đại",
+                    "sub": "Thấy rõ nguyên nhân hưng thịnh và suy vong",
+                    "localPath": "./media/hybrid-author-1920.jpg"
+                  },
+                  "to": {
+                    "year": "CẬN ĐẠI",
+                    "title": "Bức tranh thống nhất 4 thiên niên kỷ",
+                    "sub": "Hiểu bản chất lịch sử thay vì học thuộc năm",
+                    "localPath": "./media/hybrid-map.jpg"
+                  }
+                }
+              }
+            },
+            {
+              "slot": "card-3",
+              "badgeLabel": "TẤM BẢN ĐỒ TỔNG",
+              "text": "Đọc hết cuốn này giống như bạn có trong tay tấm bản đồ tổng của cả dân tộc — sau đó đọc bất kỳ trận đánh hay triều đại nào cũng khớp ngay vị trí.",
+              "say": "Đọc hết cuốn này giống như bạn có trong tay tấm bản đồ tổng của cả dân tộc, sau đó đọc bất kỳ trận đánh hay triều đại nào cũng khớp ngay vị trí.",
+              "visual": {
+                "kind": "story-illustration",
+                "source": "ai-hybrid",
+                "localPath": "./media/hybrid-map.jpg",
+                "caption": "Tấm bản đồ tổng 4.000 năm Sử Việt",
+                "paperFilter": true,
+                "showSource": false,
+                "callout": "Bản đồ 4.000 năm Sử Việt",
+                "crop": {
+                  "x": 46,
+                  "y": 34,
+                  "zoom": 1.06,
+                  "motion": "ken-burns"
+                },
+                "focusEnd": {
+                  "x": 54,
+                  "y": 62,
+                  "zoom": 1.16
+                }
+              }
+            },
+            {
+              "slot": "quote",
+              "badgeLabel": "TRÍCH DẪN ĐẮT GIÁ",
+              "text": "Việt Nam Sử Lược — Trần Trọng Kim: Tấm bản đồ tổng của 4.000 năm lịch sử.",
+              "say": "Việt Nam Sử Lược, Trần Trọng Kim: Tấm bản đồ tổng của bốn nghìn năm lịch sử.",
+              "visual": {
+                "kind": "book-highlight",
+                "source": "editorial-hybrid",
+                "caption": "Trang sách tô dạ quang",
+                "payload": {
+                  "chapter": "VIỆT NAM SỬ LƯỢC · 1920",
+                  "pageLabel": "NHẬP MÔN",
+                  "quote": "Tấm bản đồ tổng của 4.000 năm lịch sử dân tộc.",
+                  "highlights": [
+                    "Tấm bản đồ tổng",
+                    "4.000 năm lịch sử"
+                  ],
+                  "source": "Trần Trọng Kim · Việt Nam Sử Lược (1920)",
+                  "sealText": "1920"
+                }
+              }
+            },
+            {
+              "slot": "cta",
+              "badgeLabel": "LƯU LẠI ĐỂ ĐỌC",
+              "text": "Lưu lại danh sách sách phải đọc! Bạn đã đọc cuốn này chưa?",
+              "visual": {
+                "kind": "book-anchor-cta",
+                "source": "editorial-hybrid",
+                "caption": "Bìa sách Việt Nam Sử Lược + CTA",
+                "payload": {
+                  "coverImage": "./media/hybrid-hook.jpg",
+                  "bookTitle": "Việt Nam Sử Lược",
+                  "bookAuthor": "Trần Trọng Kim · 1920",
+                  "question": "Bạn đã đọc Việt Nam Sử Lược chưa? Bình luận nhé!",
+                  "actionLabel": "LƯU VÀO TỦ SÁCH NGAY"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "ep-02-jms3",
+          "number": 2,
+          "title": "Điểm ăn tiền nhất của Trần Trọng Kim: Những \"lời bàn\" công tâm",
+          "formula": "C",
+          "durationS": 40,
+          "template": "006",
+          "voice": "Thiện Minh",
+          "hook": "Điều khiến Việt Nam Sử Lược khác hẳn sách chép sự kiện khô khan nằm ở 2 chữ: \"Lời bàn\".",
+          "script": "Kết thúc mỗi triều đại lớn, Trần Trọng Kim không vội sang trang mà dừng lại phân tích sòng phẳng cả công lẫn tội: vì sao lúc đầu hưng thịnh nhờ khoan thư sức dân và trọng người tài, rồi vì sao suy yếu khi nội bộ chia rẽ, xa rời dân chúng. Đọc sử theo cách đó không phải để học thuộc lòng năm tháng, mà để thấy quy luật thịnh – suy lặp đi lặp lại trong mọi tổ chức và đời người.",
+          "quoteCard": "Đọc sử không để thuộc mốc năm — mà để nhìn ra quy luật thịnh suy.",
+          "cta": "Triều đại nào trong sử Việt để lại cho bạn nhiều bài học nhất?",
+          "status": "scripted",
+          "lumreelsJobId": "",
+          "exportPath": "",
+          "createdAt": "2026-12-06T14:49:38.067Z",
+          "updatedAt": "2026-12-07T03:10:12.971Z",
+          "music": "epic",
+          "visualCombo": "editorial-hybrid",
+          "layoutMode": "visual-focus",
+          "visualStyle": "ink-watercolor"
+        },
+        {
+          "id": "ep-03-jms7",
+          "number": 3,
+          "title": "Sợi chỉ đỏ chiến lược giúp nước nhỏ thắng đế chế lớn",
+          "formula": "B",
+          "durationS": 40,
+          "template": "006",
+          "voice": "Thiện Minh",
+          "hook": "Từ Bạch Đằng, Như Nguyệt đến 3 lần thắng Nguyên Mông — điểm chung lớn nhất là gì?",
+          "script": "Đọc liền mạch Việt Nam Sử Lược, bạn sẽ thấy một sợi chỉ đỏ chiến lược xuyên suốt nghìn năm: lấy yếu thắng mạnh không bao giờ bằng cách đối đầu trực diện ở nơi địch mạnh nhất. Ngô Quyền mượn con nước triều, Lý Thường Kiệt chọn sông Cầu chặn bước, nhà Trần bỏ trống kinh thành cắt đứt lương thảo. Bài học còn nguyên giá trị hôm nay: khi nguồn lực ít hơn, hãy thắng bằng cách chọn đúng chiến trường và đúng thời điểm.",
+          "quoteCard": "Khi lực nhỏ hơn đối thủ, thắng nhờ chọn đúng chiến trường và nhịp thời gian.",
+          "cta": "Lưu lại bài học chiến lược này và xem thêm các trận đánh ở kênh Sử Việt 30s nhé!",
+          "status": "scripted",
+          "lumreelsJobId": "",
+          "exportPath": "",
+          "createdAt": "2026-12-06T14:49:38.071Z",
+          "updatedAt": "2026-12-06T14:49:38.071Z"
+        },
+        {
+          "id": "ep-04-jmsa",
+          "number": 4,
+          "title": "Góc nhìn điềm tĩnh về hơn 200 năm Trịnh – Nguyễn phân tranh",
+          "formula": "A",
+          "durationS": 40,
+          "template": "006",
+          "voice": "Thiện Minh",
+          "hook": "Hơn 200 năm chia cắt Đàng Trong – Đàng Ngoài là bi kịch, nhưng cũng tạo ra một bước ngoặt lịch sử ít ai ghép lại.",
+          "script": "Trong Việt Nam Sử Lược, Trần Trọng Kim không chỉ kể những trận giao tranh khốc liệt bên sông Gianh, mà còn cho thấy song song với thời chia cắt ấy là công cuộc Nam tiến bền bỉ của các chúa Nguyễn và lưu dân — khai phá dần vào tận đồng bằng sông Cửu Long, tạo nên dáng hình chữ S trọn vẹn hôm nay. Đọc sử đủ hai mặt giúp ta hiểu và trân trọng bản sắc của từng vùng đất nước mình hơn.",
+          "quoteCard": "Lịch sử hiếm khi chỉ có đen và trắng — nhìn đủ hai mặt mới thấy hết chiều sâu.",
+          "cta": "Bạn thích đọc giai đoạn nào nhất trong lịch sử Việt Nam? Bình luận nhé!",
+          "status": "scripted",
+          "lumreelsJobId": "",
+          "exportPath": "",
+          "createdAt": "2026-12-06T14:49:38.074Z",
+          "updatedAt": "2026-12-06T14:49:38.074Z"
+        }
+      ],
+      "notes": "Cuốn #2 Pha 1 · Public Domain · Nối chéo cực tốt với kênh Sử Việt 30s (mẫu 006, giọng Thiện Minh).",
+      "updatedAt": "2026-12-07T03:10:12.971Z"
+    },
+    "thuat-xu-the-cua-nguoi-xua": {
+      "status": "rendered",
+      "checklist": {
+        "catalogChecked": true,
+        "dossierWritten": true,
+        "nuggetsSelected": true,
+        "scriptsReady": true,
+        "lumreelsExported": true,
+        "renderedMp4": true,
+        "published": false
+      },
+      "episodes": [
+        {
+          "id": "ep-01-jmsk",
+          "number": 1,
+          "title": "Vì sao người càng có uy càng nói ít?",
+          "formula": "B",
+          "durationS": 40,
+          "template": "011",
+          "voice": "Hải Đăng",
+          "hook": "Có bao giờ bạn thấy người nói nhiều nhất trong phòng họp lại không phải người có tiếng nói nặng nhất?",
+          "script": "Một bài học rất sắc trong Thuật Xử Thế Của Người Xưa là: nói quá nhiều lúc cảm xúc dâng cao chỉ khiến bạn lộ sơ hở và tự hạ giá trị lời nói của mình. Người bản lĩnh thường nghe hết, suy nghĩ 3 giây rồi chỉ nói đúng 1–2 câu trúng trọng tâm. Sự điềm tĩnh và tiết chế lời nói tự nó tạo ra uy tín mạnh hơn mọi màn tranh luận dài dòng.",
+          "quoteCard": "Nói ít đi một nửa, nhưng đúng trọng tâm — sức nặng lời nói tăng gấp đôi.",
+          "cta": "Lưu lại để thử áp dụng ngay trong cuộc họp tuần này nhé!",
+          "status": "rendered",
+          "lumreelsJobId": "261207025459-011-cf38",
+          "exportPath": "books/exports/thuat-xu-the-cua-nguoi-xua-ep01.txt",
+          "createdAt": "2026-12-06T14:49:38.084Z",
+          "updatedAt": "2026-12-07T02:55:52.844Z",
+          "visualCombo": "editorial-hybrid",
+          "layoutMode": "visual-focus",
+          "visualStyle": "ink-watercolor",
+          "visuals": {
+            "hook": {
+              "kind": "story-illustration",
+              "source": "ai-hybrid",
+              "localPath": "./media/hybrid-hook.jpg",
+              "caption": "Phòng họp 2 thái cực: nói tràn lan vs điềm tĩnh lắng nghe",
+              "paperFilter": true,
+              "showSource": false,
+              "callout": "Thuật Xử Thế Của Người Xưa",
+              "crop": {
+                "x": 34,
+                "y": 56,
+                "zoom": 1.08,
+                "motion": "ken-burns"
+              },
+              "focusEnd": {
+                "x": 74,
+                "y": 38,
+                "zoom": 1.18
+              }
+            },
+            "card-1": {
+              "kind": "split-compare",
+              "source": "editorial-hybrid",
+              "caption": "So sánh giữ uy vs nói quá nhiều lúc cảm xúc dâng cao",
+              "payload": {
+                "title": "Khi Cảm Xúc Dâng Cao Trong Cuộc Họp",
+                "revealAt": 0.36,
+                "left": {
+                  "tone": "good",
+                  "badge": "GIỮ ĐƯỢC UY",
+                  "heading": "Điềm tĩnh & biết dừng đúng lúc",
+                  "items": [
+                    "Giữ kín sơ hở, quan sát rõ toàn cục",
+                    "Mỗi lời nói ra đều có sức nặng"
+                  ]
+                },
+                "right": {
+                  "tone": "bad",
+                  "badge": "MẤT SỨC NẶNG",
+                  "heading": "Nói quá nhiều lúc nóng vội",
+                  "items": [
+                    "Dễ lộ sơ hở và điểm yếu cảm xúc",
+                    "Tự hạ giá trị lời nói của chính mình"
+                  ],
+                  "strike": true,
+                  "stamp": "NÊN TRÁNH"
+                }
+              }
+            },
+            "card-2": {
+              "kind": "timeline-bridge",
+              "source": "editorial-hybrid",
+              "caption": "Quy tắc nghe hết -> nghĩ 3 giây -> chốt 1-2 câu trúng tâm",
+              "payload": {
+                "title": "Bản Lĩnh Của Người Ít Lời",
+                "bridgeLabel": "NGHĨ 3 GIÂY TRƯỚC KHI NÓI",
+                "from": {
+                  "year": "NGHE HẾT",
+                  "title": "Lắng nghe trọn vẹn & giữ nhịp",
+                  "sub": "Không vội ngắt lời, đọc vị đúng vấn đề",
+                  "localPath": "./media/hybrid-pause.jpg"
+                },
+                "to": {
+                  "year": "1–2 CÂU",
+                  "title": "Chốt đúng trọng tâm vấn đề",
+                  "sub": "Gọn, sắc và đi thẳng vào giải pháp",
+                  "localPath": "./media/hybrid-impact.jpg"
+                }
+              }
+            },
+            "card-3": {
+              "kind": "story-illustration",
+              "source": "ai-hybrid",
+              "localPath": "./media/hybrid-impact.jpg",
+              "caption": "Một mũi tên trúng hồng tâm",
+              "paperFilter": true,
+              "showSource": false,
+              "callout": "Ít lời · Trúng tâm",
+              "crop": {
+                "x": 50,
+                "y": 50,
+                "zoom": 1.02,
+                "motion": "ken-burns"
+              },
+              "focusEnd": {
+                "x": 50,
+                "y": 50,
+                "zoom": 1.15
+              }
+            },
+            "card-4": {
+              "kind": "svg-sketch",
+              "source": "cocomaterial",
+              "localPath": "./media/scene-card-4.svg",
+              "caption": "Don Quixote 3",
+              "license": "CC0",
+              "motion": "stroke-draw"
+            },
+            "quote": {
+              "kind": "book-highlight",
+              "source": "editorial-hybrid",
+              "caption": "Trang sách tô dạ quang",
+              "payload": {
+                "chapter": "THUẬT XỬ THẾ CỦA NGƯỜI XƯA",
+                "pageLabel": "NGUYÊN TẮC",
+                "quote": "Nói ít đi một nửa, nhưng đúng trọng tâm — sức nặng lời nói tăng gấp đôi.",
+                "highlights": [
+                  "Nói ít đi một nửa",
+                  "đúng trọng tâm",
+                  "tăng gấp đôi"
+                ],
+                "source": "Ngô Nguyên Phi · Thuật Xử Thế Của Người Xưa",
+                "sealText": "UY"
+              }
+            },
+            "cta": {
+              "kind": "book-anchor-cta",
+              "source": "editorial-hybrid",
+              "caption": "Bìa sách Thuật Xử Thế + CTA",
+              "payload": {
+                "coverImage": "./media/hybrid-hook.jpg",
+                "bookTitle": "Thuật Xử Thế Của Người Xưa",
+                "bookAuthor": "Ngô Nguyên Phi",
+                "question": "Bạn sẽ thử quy tắc nghĩ 3 giây trong cuộc họp tuần này chứ?",
+                "actionLabel": "LƯU LẠI ĐỂ THỬ NGAY"
+              }
+            }
+          },
+          "music": "chill",
+          "timelineOverrides": null,
+          "storyboard": [
+            {
+              "slot": "hook",
+              "badgeLabel": "NGHỊCH LÝ PHÒNG HỌP",
+              "text": "Có bao giờ bạn thấy người nói nhiều nhất trong phòng họp lại không phải người có tiếng nói nặng nhất?",
+              "visual": {
+                "kind": "story-illustration",
+                "source": "ai-hybrid",
+                "localPath": "./media/hybrid-hook.jpg",
+                "caption": "Phòng họp 2 thái cực: nói tràn lan vs điềm tĩnh lắng nghe",
+                "paperFilter": true,
+                "showSource": false,
+                "callout": "Thuật Xử Thế Của Người Xưa",
+                "crop": {
+                  "x": 34,
+                  "y": 56,
+                  "zoom": 1.08,
+                  "motion": "ken-burns"
+                },
+                "focusEnd": {
+                  "x": 74,
+                  "y": 38,
+                  "zoom": 1.18
+                }
+              }
+            },
+            {
+              "slot": "card-1",
+              "badgeLabel": "BÀI HỌC XỬ THẾ",
+              "text": "Một bài học rất sắc trong Thuật Xử Thế Của Người Xưa là: nói quá nhiều lúc cảm xúc dâng cao chỉ khiến bạn lộ sơ hở và tự hạ giá trị lời nói của mình.",
+              "say": "Một bài học rất sắc trong Thuật Xử Thế Của Người Xưa là, nói quá nhiều lúc cảm xúc dâng cao chỉ khiến bạn lộ sơ hở và tự hạ giá trị lời nói của mình.",
+              "visual": {
+                "kind": "split-compare",
+                "source": "editorial-hybrid",
+                "caption": "So sánh giữ uy vs nói quá nhiều lúc cảm xúc dâng cao",
+                "payload": {
+                  "title": "Khi Cảm Xúc Dâng Cao Trong Cuộc Họp",
+                  "revealAt": 0.36,
+                  "left": {
+                    "tone": "good",
+                    "badge": "GIỮ ĐƯỢC UY",
+                    "heading": "Điềm tĩnh & biết dừng đúng lúc",
+                    "items": [
+                      "Giữ kín sơ hở, quan sát rõ toàn cục",
+                      "Mỗi lời nói ra đều có sức nặng"
+                    ]
+                  },
+                  "right": {
+                    "tone": "bad",
+                    "badge": "MẤT SỨC NẶNG",
+                    "heading": "Nói quá nhiều lúc nóng vội",
+                    "items": [
+                      "Dễ lộ sơ hở và điểm yếu cảm xúc",
+                      "Tự hạ giá trị lời nói của chính mình"
+                    ],
+                    "strike": true,
+                    "stamp": "NÊN TRÁNH"
+                  }
+                }
+              }
+            },
+            {
+              "slot": "card-2",
+              "badgeLabel": "QUY TẮC 3 GIÂY",
+              "text": "Người bản lĩnh thường nghe hết, suy nghĩ 3 giây rồi chỉ nói đúng 1–2 câu trúng trọng tâm.",
+              "say": "Người bản lĩnh thường nghe hết, suy nghĩ ba giây rồi chỉ nói đúng một đến hai câu trúng trọng tâm.",
+              "visual": {
+                "kind": "timeline-bridge",
+                "source": "editorial-hybrid",
+                "caption": "Quy tắc nghe hết -> nghĩ 3 giây -> chốt 1-2 câu trúng tâm",
+                "payload": {
+                  "title": "Bản Lĩnh Của Người Ít Lời",
+                  "bridgeLabel": "NGHĨ 3 GIÂY TRƯỚC KHI NÓI",
+                  "from": {
+                    "year": "NGHE HẾT",
+                    "title": "Lắng nghe trọn vẹn & giữ nhịp",
+                    "sub": "Không vội ngắt lời, đọc vị đúng vấn đề",
+                    "localPath": "./media/hybrid-pause.jpg"
+                  },
+                  "to": {
+                    "year": "1–2 CÂU",
+                    "title": "Chốt đúng trọng tâm vấn đề",
+                    "sub": "Gọn, sắc và đi thẳng vào giải pháp",
+                    "localPath": "./media/hybrid-impact.jpg"
+                  }
+                }
+              }
+            },
+            {
+              "slot": "card-3",
+              "badgeLabel": "UY TÍN TỰ NHIÊN",
+              "text": "Sự điềm tĩnh và tiết chế lời nói tự nó tạo ra uy tín mạnh hơn mọi màn tranh luận dài dòng.",
+              "visual": {
+                "kind": "story-illustration",
+                "source": "ai-hybrid",
+                "localPath": "./media/hybrid-impact.jpg",
+                "caption": "Một mũi tên trúng hồng tâm",
+                "paperFilter": true,
+                "showSource": false,
+                "callout": "Ít lời · Trúng tâm",
+                "crop": {
+                  "x": 50,
+                  "y": 50,
+                  "zoom": 1.02,
+                  "motion": "ken-burns"
+                },
+                "focusEnd": {
+                  "x": 50,
+                  "y": 50,
+                  "zoom": 1.15
+                }
+              }
+            },
+            {
+              "slot": "quote",
+              "badgeLabel": "TRÍCH DẪN ĐẮT GIÁ",
+              "text": "Nói ít đi một nửa, nhưng đúng trọng tâm — sức nặng lời nói tăng gấp đôi.",
+              "say": "Nói ít đi một nửa, nhưng đúng trọng tâm, sức nặng lời nói tăng gấp đôi.",
+              "visual": {
+                "kind": "book-highlight",
+                "source": "editorial-hybrid",
+                "caption": "Trang sách tô dạ quang",
+                "payload": {
+                  "chapter": "THUẬT XỬ THẾ CỦA NGƯỜI XƯA",
+                  "pageLabel": "NGUYÊN TẮC",
+                  "quote": "Nói ít đi một nửa, nhưng đúng trọng tâm — sức nặng lời nói tăng gấp đôi.",
+                  "highlights": [
+                    "Nói ít đi một nửa",
+                    "đúng trọng tâm",
+                    "tăng gấp đôi"
+                  ],
+                  "source": "Ngô Nguyên Phi · Thuật Xử Thế Của Người Xưa",
+                  "sealText": "UY"
+                }
+              }
+            },
+            {
+              "slot": "cta",
+              "badgeLabel": "ÁP DỤNG TUẦN NÀY",
+              "text": "Lưu lại để thử áp dụng ngay trong cuộc họp tuần này nhé!",
+              "visual": {
+                "kind": "book-anchor-cta",
+                "source": "editorial-hybrid",
+                "caption": "Bìa sách Thuật Xử Thế + CTA",
+                "payload": {
+                  "coverImage": "./media/hybrid-hook.jpg",
+                  "bookTitle": "Thuật Xử Thế Của Người Xưa",
+                  "bookAuthor": "Ngô Nguyên Phi",
+                  "question": "Bạn sẽ thử quy tắc nghĩ 3 giây trong cuộc họp tuần này chứ?",
+                  "actionLabel": "LƯU LẠI ĐỂ THỬ NGAY"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "ep-02-jmsn",
+          "number": 2,
+          "title": "3 phép thử nhìn thấu một người không cần chờ 10 năm",
+          "formula": "B",
+          "durationS": 40,
+          "template": "011",
+          "voice": "Hải Đăng",
+          "hook": "Lúc vui vẻ thuận lợi thì ai cũng dễ tỏ ra tử tế — vậy làm sao nhìn đúng người trước khi hợp tác?",
+          "script": "Thuật Xử Thế Của Người Xưa đúc kết cách quan sát người rất thực tế qua 3 tình huống: một là khi đụng chạm lợi ích tiền bạc, hai là khi gặp sự cố bất ngờ không kịp chuẩn bị, và ba là cách họ đối xử với người yếu thế hơn mình. Phản xạ tự nhiên ở ba thời điểm đó nói thật hơn hàng trăm lời hứa lúc bình yên.",
+          "quoteCard": "Muốn hiểu một người, hãy nhìn lúc có lợi ích, lúc gặp biến cố và lúc họ có quyền.",
+          "cta": "Trong 3 phép thử này, bạn thấy cái nào chuẩn nhất? Comment chia sẻ nhé!",
+          "status": "exported",
+          "lumreelsJobId": "261207032054-011-b858",
+          "exportPath": "books/exports/thuat-xu-the-cua-nguoi-xua-ep02.txt",
+          "createdAt": "2026-12-06T14:49:38.087Z",
+          "updatedAt": "2026-12-07T03:22:06.134Z",
+          "music": "chill",
+          "visualCombo": "editorial-hybrid",
+          "layoutMode": "visual-focus",
+          "visualStyle": "ink-watercolor",
+          "visuals": {
+            "hook": {
+              "kind": "svg-sketch",
+              "source": "cocomaterial",
+              "localPath": "./media/scene-hook.svg",
+              "caption": "Don Quixote 3",
+              "license": "CC0",
+              "motion": "stroke-draw"
+            },
+            "card-1": {
+              "kind": "builtin-sketch",
+              "source": "builtin",
+              "svgId": "tra-dao",
+              "localPath": "",
+              "caption": "Ấm trà đối ẩm & Chuyện xử thế",
+              "license": "Built-in Offline",
+              "motion": "stroke-draw"
+            },
+            "card-2": {
+              "kind": "svg-sketch",
+              "source": "cocomaterial",
+              "localPath": "./media/scene-card-2.svg",
+              "caption": "Don Quixote 3",
+              "license": "CC0",
+              "motion": "stroke-draw"
+            },
+            "card-3": {
+              "kind": "builtin-sketch",
+              "source": "builtin",
+              "svgId": "nhan-vat-suy-tu",
+              "localPath": "",
+              "caption": "Nhân vật suy ngẫm & Bong bóng ý tưởng",
+              "license": "Built-in Offline",
+              "motion": "stroke-draw"
+            },
+            "card-4": {
+              "kind": "svg-sketch",
+              "source": "cocomaterial",
+              "localPath": "./media/scene-card-4.svg",
+              "caption": "Don Quixote 3",
+              "license": "CC0",
+              "motion": "stroke-draw"
+            },
+            "quote": {
+              "kind": "builtin-sketch",
+              "source": "builtin",
+              "svgId": "dau-trien",
+              "localPath": "",
+              "caption": "Dấu ấn triện đỏ & Quote đắt giá",
+              "license": "Built-in Offline",
+              "motion": "stroke-draw"
+            },
+            "cta": {
+              "kind": "builtin-sketch",
+              "source": "builtin",
+              "svgId": "bong-den",
+              "localPath": "",
+              "caption": "Bóng đèn Ý tưởng & Nút Lưu",
+              "license": "Built-in Offline",
+              "motion": "stroke-draw"
+            }
+          }
+        },
+        {
+          "id": "ep-03-jmsr",
+          "number": 3,
+          "title": "Tại sao người khôn không bao giờ tranh thắng miệng?",
+          "formula": "B",
+          "durationS": 35,
+          "template": "011",
+          "voice": "Hải Đăng",
+          "hook": "Thắng một cuộc cãi vã, bạn được gì? Thường là mất thời gian và có thêm một người khó chịu với mình!",
+          "script": "Một nguyên tắc vàng của người xưa về xử thế: tuyệt đối không hơn thua câu chữ ở những chuyện vụn vặt. Khi bạn dồn năng lượng để chứng minh mình đúng bằng lời nói, bạn đã tiêu hao sự tập trung cho mục tiêu lớn hơn. Người khôn chọn giữ hòa khí, âm thầm làm ra kết quả — vì kết quả là câu trả lời thuyết phục nhất mà không cần to tiếng.",
+          "quoteCard": "Đừng tranh thắng bằng câu nói cuối cùng — hãy thắng bằng kết quả.",
+          "cta": "Lưu lại nhắc mình mỗi khi định tranh cãi trên mạng hay ngoài đời nhé!",
+          "status": "exported",
+          "lumreelsJobId": "",
+          "exportPath": "books/exports/thuat-xu-the-cua-nguoi-xua-ep03.txt",
+          "createdAt": "2026-12-06T14:49:38.091Z",
+          "updatedAt": "2026-12-06T15:19:53.496Z"
+        }
+      ],
+      "notes": "Cuốn #3 Pha 1 · Review & biên tập ý tưởng hoàn toàn bằng lời tự viết · Mẫu 011, giọng Hải Đăng.",
+      "updatedAt": "2026-12-07T03:22:06.134Z"
+    }
+  },
+  "updates": [
+    {
+      "id": "upd-mxcpfb92-bac8",
+      "at": "2026-12-07T03:22:06.134Z",
+      "type": "episode",
+      "message": "Tập \"3 phép thử nhìn thấu một người không cần chờ 10 năm\" (Thuật Xử Thế Của Người Xưa) → Đã xuất LumReels.",
+      "bookId": "thuat-xu-the-cua-nguoi-xua",
+      "bookTitle": "Thuật Xử Thế Của Người Xưa",
+      "episodeId": "ep-02-jmsn"
+    },
+    {
+      "id": "upd-mxcpen6b-77f9",
+      "at": "2026-12-07T03:21:34.931Z",
+      "type": "episode",
+      "message": "Tập \"3 phép thử nhìn thấu một người không cần chờ 10 năm\" (Thuật Xử Thế Của Người Xưa) → Đã render MP4.",
+      "bookId": "thuat-xu-the-cua-nguoi-xua",
+      "bookTitle": "Thuật Xử Thế Của Người Xưa",
+      "episodeId": "ep-02-jmsn"
+    },
+    {
+      "id": "upd-mxcolj4o-58f8",
+      "at": "2026-12-07T02:58:56.664Z",
+      "type": "episode",
+      "message": "Tập \"Vì sao cuốn sử viết năm 1920 vẫn là sách nhập môn Sử Việt hay nhất?\" (Việt Nam Sử Lược) → Đã render MP4.",
+      "bookId": "viet-nam-su-luoc",
+      "bookTitle": "Việt Nam Sử Lược",
+      "episodeId": "ep-01-jms0"
+    },
+    {
+      "id": "upd-mxcohlak-6228",
+      "at": "2026-12-07T02:55:52.844Z",
+      "type": "episode",
+      "message": "Tập \"Vì sao người càng có uy càng nói ít?\" (Thuật Xử Thế Của Người Xưa) → Đã render MP4.",
+      "bookId": "thuat-xu-the-cua-nguoi-xua",
+      "bookTitle": "Thuật Xử Thế Của Người Xưa",
+      "episodeId": "ep-01-jmsk"
+    },
+    {
+      "id": "upd-mxckvm7z-4eaf",
+      "at": "2026-12-07T01:14:48.767Z",
+      "type": "episode",
+      "message": "Tập \"Cuốn sách 100 năm tuổi giải mã tính cách người Việt\" (Việt Nam Phong Tục) → Đã render MP4.",
+      "bookId": "viet-nam-phong-tuc",
+      "bookTitle": "Việt Nam Phong Tục",
+      "episodeId": "ep-01-jmr6"
+    },
+    {
+      "id": "upd-mxbzmmeq-ac24",
+      "at": "2026-12-06T15:19:57.170Z",
+      "type": "episode",
+      "message": "Tập \"Vì sao người càng có uy càng nói ít?\" (Thuật Xử Thế Của Người Xưa) → Đã xuất LumReels.",
+      "bookId": "thuat-xu-the-cua-nguoi-xua",
+      "bookTitle": "Thuật Xử Thế Của Người Xưa",
+      "episodeId": "ep-01-jmsk"
+    },
+    {
+      "id": "upd-mxbzmkxq-38a0",
+      "at": "2026-12-06T15:19:55.262Z",
+      "type": "episode",
+      "message": "Tập \"3 phép thử nhìn thấu một người không cần chờ 10 năm\" (Thuật Xử Thế Của Người Xưa) → Đã xuất LumReels.",
+      "bookId": "thuat-xu-the-cua-nguoi-xua",
+      "bookTitle": "Thuật Xử Thế Của Người Xưa",
+      "episodeId": "ep-02-jmsn"
+    },
+    {
+      "id": "upd-mxbzmjko-b7f8",
+      "at": "2026-12-06T15:19:53.496Z",
+      "type": "episode",
+      "message": "Tập \"Tại sao người khôn không bao giờ tranh thắng miệng?\" (Thuật Xử Thế Của Người Xưa) → Đã xuất LumReels.",
+      "bookId": "thuat-xu-the-cua-nguoi-xua",
+      "bookTitle": "Thuật Xử Thế Của Người Xưa",
+      "episodeId": "ep-03-jmsr"
+    },
+    {
+      "id": "upd-mxbzmcc1-9989",
+      "at": "2026-12-06T15:19:44.113Z",
+      "type": "book",
+      "message": "Cập nhật \"Việt Nam Sử Lược\": cập nhật checklist.",
+      "bookId": "viet-nam-su-luoc",
+      "bookTitle": "Việt Nam Sử Lược",
+      "episodeId": null
+    },
+    {
+      "id": "upd-mxbzmbd6-dfe5",
+      "at": "2026-12-06T15:19:42.858Z",
+      "type": "book",
+      "message": "Cập nhật \"Việt Nam Sử Lược\": cập nhật checklist.",
+      "bookId": "viet-nam-su-luoc",
+      "bookTitle": "Việt Nam Sử Lược",
+      "episodeId": null
+    },
+    {
+      "id": "upd-mxbzlag8-6256",
+      "at": "2026-12-06T15:18:55.016Z",
+      "type": "sync",
+      "message": "Đồng bộ danh mục công khai: 150 đầu sách (+0 so với lần trước).",
+      "bookId": null,
+      "bookTitle": null,
+      "episodeId": null
+    },
+    {
+      "id": "upd-mxbzl127-5da7",
+      "at": "2026-12-06T15:18:42.847Z",
+      "type": "sync",
+      "message": "Đồng bộ danh mục công khai: 150 đầu sách (+0 so với lần trước).",
+      "bookId": null,
+      "bookTitle": null,
+      "episodeId": null
+    },
+    {
+      "id": "upd-mxbzgvkt-b707",
+      "at": "2026-12-06T15:15:29.117Z",
+      "type": "milestone",
+      "message": "Hoàn thiện toàn bộ Book Studio (Catalog 150 sách, Phân tích, Kế hoạch 3 Pha, 3 Hồ sơ Pha 1 + 11 kịch bản, HTTP API + SSE, Web UI 5 phân hệ) và pass 100% test Unit/API/E2E Chrome.",
+      "bookId": null,
+      "bookTitle": null,
+      "episodeId": null
+    },
+    {
+      "id": "upd-mxbyjmsr-3c63",
+      "at": "2026-12-06T14:49:38.091Z",
+      "type": "milestone",
+      "message": "Hoàn tất Mốc 2: lập kế hoạch books/PLAN.md, hoàn thiện 3 Hồ sơ trích lục Pha 1 + 11 kịch bản video (đã xuất thử 1 brief LumReels).",
+      "bookId": null,
+      "bookTitle": null,
+      "episodeId": null
+    },
+    {
+      "id": "upd-mxbyjmsr-ea79",
+      "at": "2026-12-06T14:49:38.091Z",
+      "type": "episode",
+      "message": "Thêm Tập #3 cho \"Thuật Xử Thế Của Người Xưa\": Tại sao người khôn không bao giờ tranh thắng miệng?",
+      "bookId": "thuat-xu-the-cua-nguoi-xua",
+      "bookTitle": "Thuật Xử Thế Của Người Xưa",
+      "episodeId": "ep-03-jmsr"
+    },
+    {
+      "id": "upd-mxbyjmsn-9864",
+      "at": "2026-12-06T14:49:38.087Z",
+      "type": "episode",
+      "message": "Thêm Tập #2 cho \"Thuật Xử Thế Của Người Xưa\": 3 phép thử nhìn thấu một người không cần chờ 10 năm",
+      "bookId": "thuat-xu-the-cua-nguoi-xua",
+      "bookTitle": "Thuật Xử Thế Của Người Xưa",
+      "episodeId": "ep-02-jmsn"
+    },
+    {
+      "id": "upd-mxbyjmsk-67b8",
+      "at": "2026-12-06T14:49:38.084Z",
+      "type": "episode",
+      "message": "Thêm Tập #1 cho \"Thuật Xử Thế Của Người Xưa\": Vì sao người càng có uy càng nói ít?",
+      "bookId": "thuat-xu-the-cua-nguoi-xua",
+      "bookTitle": "Thuật Xử Thế Của Người Xưa",
+      "episodeId": "ep-01-jmsk"
+    },
+    {
+      "id": "upd-mxbyjmse-64cc",
+      "at": "2026-12-06T14:49:38.078Z",
+      "type": "book",
+      "message": "Khởi tạo Hồ sơ trích lục & bộ kịch bản Pha 1 cho sách thuat-xu-the-cua-nguoi-xua.",
+      "bookId": "thuat-xu-the-cua-nguoi-xua",
+      "bookTitle": "Thuật Xử Thế Của Người Xưa",
+      "episodeId": null
+    },
+    {
+      "id": "upd-mxbyjmsa-4107",
+      "at": "2026-12-06T14:49:38.074Z",
+      "type": "episode",
+      "message": "Thêm Tập #4 cho \"Việt Nam Sử Lược\": Góc nhìn điềm tĩnh về hơn 200 năm Trịnh – Nguyễn phân tranh",
+      "bookId": "viet-nam-su-luoc",
+      "bookTitle": "Việt Nam Sử Lược",
+      "episodeId": "ep-04-jmsa"
+    },
+    {
+      "id": "upd-mxbyjms7-5be1",
+      "at": "2026-12-06T14:49:38.071Z",
+      "type": "episode",
+      "message": "Thêm Tập #3 cho \"Việt Nam Sử Lược\": Sợi chỉ đỏ chiến lược giúp nước nhỏ thắng đế chế lớn",
+      "bookId": "viet-nam-su-luoc",
+      "bookTitle": "Việt Nam Sử Lược",
+      "episodeId": "ep-03-jms7"
+    },
+    {
+      "id": "upd-mxbyjms3-67ad",
+      "at": "2026-12-06T14:49:38.067Z",
+      "type": "episode",
+      "message": "Thêm Tập #2 cho \"Việt Nam Sử Lược\": Điểm ăn tiền nhất của Trần Trọng Kim: Những \"lời bàn\" công tâm",
+      "bookId": "viet-nam-su-luoc",
+      "bookTitle": "Việt Nam Sử Lược",
+      "episodeId": "ep-02-jms3"
+    },
+    {
+      "id": "upd-mxbyjms0-cb69",
+      "at": "2026-12-06T14:49:38.064Z",
+      "type": "episode",
+      "message": "Thêm Tập #1 cho \"Việt Nam Sử Lược\": Vì sao cuốn sử viết năm 1920 vẫn là sách nhập môn Sử Việt hay nhất?",
+      "bookId": "viet-nam-su-luoc",
+      "bookTitle": "Việt Nam Sử Lược",
+      "episodeId": "ep-01-jms0"
+    },
+    {
+      "id": "upd-mxbyjmrt-a832",
+      "at": "2026-12-06T14:49:38.057Z",
+      "type": "book",
+      "message": "Khởi tạo Hồ sơ trích lục & bộ kịch bản Pha 1 cho sách viet-nam-su-luoc.",
+      "bookId": "viet-nam-su-luoc",
+      "bookTitle": "Việt Nam Sử Lược",
+      "episodeId": null
+    },
+    {
+      "id": "upd-mxbyjmro-aa0b",
+      "at": "2026-12-06T14:49:38.052Z",
+      "type": "episode",
+      "message": "Tập \"Cuốn sách 100 năm tuổi giải mã tính cách người Việt\" (Việt Nam Phong Tục) → Đã xuất LumReels.",
+      "bookId": "viet-nam-phong-tuc",
+      "bookTitle": "Việt Nam Phong Tục",
+      "episodeId": "ep-01-jmr6"
+    },
+    {
+      "id": "upd-mxbyjmri-e731",
+      "at": "2026-12-06T14:49:38.046Z",
+      "type": "episode",
+      "message": "Thêm Tập #4 cho \"Việt Nam Phong Tục\": Nghi lễ cưới xưa: Rườm rà hay đầy ý nghĩa?",
+      "bookId": "viet-nam-phong-tuc",
+      "bookTitle": "Việt Nam Phong Tục",
+      "episodeId": "ep-04-jmri"
+    },
+    {
+      "id": "upd-mxbyjmre-c9ca",
+      "at": "2026-12-06T14:49:38.042Z",
+      "type": "episode",
+      "message": "Thêm Tập #3 cho \"Việt Nam Phong Tục\": \"Phép vua thua lệ làng\" thực chất vận hành ra sao?",
+      "bookId": "viet-nam-phong-tuc",
+      "bookTitle": "Việt Nam Phong Tục",
+      "episodeId": "ep-03-jmre"
+    },
+    {
+      "id": "upd-mxbyjmra-69da",
+      "at": "2026-12-06T14:49:38.038Z",
+      "type": "episode",
+      "message": "Thêm Tập #2 cho \"Việt Nam Phong Tục\": Vì sao \"Miếng trầu là đầu câu chuyện\"?",
+      "bookId": "viet-nam-phong-tuc",
+      "bookTitle": "Việt Nam Phong Tục",
+      "episodeId": "ep-02-jmra"
+    },
+    {
+      "id": "upd-mxbyjmr6-f37f",
+      "at": "2026-12-06T14:49:38.034Z",
+      "type": "episode",
+      "message": "Thêm Tập #1 cho \"Việt Nam Phong Tục\": Cuốn sách 100 năm tuổi giải mã tính cách người Việt",
+      "bookId": "viet-nam-phong-tuc",
+      "bookTitle": "Việt Nam Phong Tục",
+      "episodeId": "ep-01-jmr6"
+    },
+    {
+      "id": "upd-mxbyjmqy-4da9",
+      "at": "2026-12-06T14:49:38.026Z",
+      "type": "book",
+      "message": "Khởi tạo Hồ sơ trích lục & bộ kịch bản Pha 1 cho sách viet-nam-phong-tuc.",
+      "bookId": "viet-nam-phong-tuc",
+      "bookTitle": "Việt Nam Phong Tục",
+      "episodeId": null
+    },
+    {
+      "id": "upd-mxbyhhuf-7018",
+      "at": "2026-12-06T14:47:58.359Z",
+      "type": "sync",
+      "message": "Đồng bộ danh mục công khai: 150 đầu sách (+0 so với lần trước).",
+      "bookId": null,
+      "bookTitle": null,
+      "episodeId": null
+    }
+  ]
+}

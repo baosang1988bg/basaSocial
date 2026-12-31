@@ -1,0 +1,12 @@
+{
+  "templateId": "011",
+  "durationS": 25,
+  "topic": "Chọn nhựa PLA, PETG hay TPU?",
+  "tip": "PLA dễ in/đẹp nhưng mềm ở 54–57°C (hợp trưng bày); PETG chịu nhiệt ~68–71°C, sấy 65–70°C 8h (đồ dùng hằng ngày); TPU dẻo chống sốc, hút ẩm mạnh, bắt buộc sấy 70°C 8h. Không sấy chung PLA ở 65–70°C.",
+  "sources": [
+    "https://wiki.bambulab.com/en/filament-acc/filament/dry-filament",
+    "https://wiki.bambulab.com/en/knowledge-sharing/filament-guide",
+    "https://wiki.bambulab.com/en/filament-acc/filament/print-tpu"
+  ],
+  "notes": "Clip 05 — giọng Trúc Ly, mẫu 011 giấy cắt dán, 3 cuộn nhựa thật trên bàn."
+}

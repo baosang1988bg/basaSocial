@@ -1,0 +1,28 @@
+{
+  "templateId": "011",
+  "durationS": 25,
+  "topic": "Demo Blueprint V2 — Vì sao lỗ ốc in 3D luôn bị chật & X-Y Hole Compensation",
+  "style": "Hybrid 3DMartos CAD Blueprint + creative3dp Mascot Pointer + Bambu Studio Live UI + BASA Mascot Holding Sign",
+  "sources": [
+    "https://wiki.bambulab.com/en/software/bambu-studio/xy-hole-contour-compensation"
+  ],
+  "slots": {
+    "hook": "Vì sao lỗ ốc in 3D lúc nào cũng bị chật?",
+    "problem": "Máy in không hỏng: 2 cái bẫy làm co lỗ từ bên trong",
+    "trap1": "Bẫy #1: Lưới đa giác STL ăn lẹm vào trong",
+    "trap2": "Bẫy #2: Đầu phun 200°C đi vòng hẹp kéo sợi nhựa nóng co về tâm",
+    "solution": "Bambu Studio · Quality → X-Y hole compensation: +0.20 mm",
+    "rules": [
+      "Lỗ ốc bị chật → X-Y Hole: +0.15 đến +0.20 mm",
+      "Viền ngoài lệch → X-Y Contour: chỉnh riêng",
+      "Mẹo đo chuẩn → Nhập 1/2 độ lệch thước kẹp"
+    ],
+    "outro": "Chúc bạn in thành công! Theo dõi BASA3D nhé!"
+  },
+  "calc": {
+    "formula": "Đường kính thực tế tăng = 2 × giá trị X-Y Hole Compensation",
+    "assumptions": "Lỗ thiết kế CAD 5.0 mm cho ốc M5 in thực tế co còn 4.6 mm (thiếu 0.4 mm đường kính) → bù bán kính +0.20 mm.",
+    "checks": "4.6 + 2 * 0.20 = 5.0 mm; cạnh ngoài 20.0 mm giữ nguyên vì X-Y Contour = 0 mm."
+  },
+  "notes": "Bản demo kết hợp phong cách CAD Blueprint của 3DMartos và Mascot cầm que chỉ của creative3dp cho kênh BASA3D."
+}

@@ -1,0 +1,21 @@
+{
+  "music": { "style": "tense", "gain": -9, "seed": 101 },
+  "sfx": [
+    { "t": 0.4, "name": "whoosh", "gain": -10 },
+    { "t": 3.5, "name": "click", "gain": -10 },
+    { "t": 7.6, "name": "riser", "gain": -9 },
+    { "t": 8.15, "name": "impact", "gain": -4 },
+    { "t": 13.0, "name": "swoosh", "gain": -9 },
+    { "t": 17.8, "name": "pop", "gain": -8 }
+  ],
+  "voice": {
+    "speaker": "am_michael",
+    "lines": [
+      { "t": 0.1, "text": "What if the Sun vanished right now?" },
+      { "t": 3.5, "text": "For 8 minutes, nothing changes. Light is still traveling." },
+      { "t": 8.2, "text": "Then the sky turns pitch black. Earth shoots into space at 30 km per second." },
+      { "t": 13.0, "text": "Within a year, global temperatures plunge to minus 70 degrees Celsius." },
+      { "t": 17.8, "text": "Could humanity survive underground? Drop your answer below!" }
+    ]
+  }
+}

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<style>
+  html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#0A0C0F; }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden; background:#0A0C0F; }
+  #sky { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+  #sv { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+  #stampCv { position:absolute; left:70px; top:1150px; width:940px; height:320px; transform-origin:470px 160px; pointer-events:none; }
+  #sub {
+    position:absolute; left:68px; right:68px; top:1495px;
+    text-align:center; font-family:'Montserrat', sans-serif; font-weight:800;
+    font-size:56px; line-height:1.25; color:#F2F4F5;
+    text-shadow:0 4px 18px rgba(0,0,0,0.92);
+  }
+  #sub .ghost { color:rgba(242,244,245,0.28); }
+  #sub .amber { color:#F2A93B; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="22" data-fps="30" data-width="1080" data-height="1920">
+  <canvas id="sky" width="1080" height="1920"></canvas>
+  <svg id="sv" viewBox="0 0 1080 1920"></svg>
+  <canvas id="stampCv" width="940" height="320"></canvas>
+  <div id="sub"></div>
+</div>
+<script>
+(function(){
+const { prog, ease, lerp, clamp, rng } = VideoScene;
+const oc = ease.outCubic, ob = ease.outBack, io = ease.inOutCubic;
+const JBM = "'JetBrains Mono', monospace", MON = "'Montserrat', sans-serif";
+let el = {}, skyCtx, rainDrops = [], clouds = [];
+
+const CUES = [
+  { t0: 1.4, t1: 5.1, words: [['A',0],['ghost',0],['ship',0],['drifting',0],['with',0],['torn',0],['SAILS.',1]], times: [1.4,1.65,1.95,2.35,2.85,3.15,3.55] },
+  { t0: 5.2, t1: 9.0, words: [['Cabin',0],['lamps',0],['burning,',0],['dinner',0],['still',0],['WARM.',1]], times: [5.2,5.6,6.05,6.65,7.05,7.45] },
+  { t0: 9.1, t1: 12.8, words: [['Six',0],['months',0],['of',0],['cargo',0],['left',0],['UNTOUCHED.',1]], times: [9.1,9.45,9.85,10.1,10.6,11.0] },
+  { t0: 12.9, t1: 16.2, words: [['Only',0],['one',0],['lifeboat',0],['cut',0],['LOOSE...',1]], times: [12.9,13.3,13.65,14.25,14.65] },
+];
+
+function initAtmosphere() {
+  const r = rng(1872);
+  rainDrops = Array.from({ length: 240 }, () => ({
+    x: r() * 1240 - 80, y: r() * 1920, len: 38 + r() * 64, sp: 1450 + r() * 650, a: 0.14 + r() * 0.18
+  }));
+  clouds = Array.from({ length: 18 }, () => ({
+    x: r() * 1300 - 110, y: 140 + r() * 1050, rx: 180 + r() * 240, ry: 55 + r() * 75, sp: 12 + r() * 20, a: 0.08 + r() * 0.12
+  }));
+}
+
+function drawStampOnce() {
+  const c = document.getElementById('stampCv'), ctx = c.getContext('2d'), r = rng(404);
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.save();
+  ctx.translate(470, 160);
+  ctx.rotate(-4 * Math.PI / 180);
+
+  const drawShape = (ox, oy, alpha) => {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = '#E5484D';
+    ctx.fillStyle = '#E5484D';
+    ctx.lineWidth = 12;
+    ctx.strokeRect(-390 + ox, -124 + oy, 780, 248);
+    ctx.lineWidth = 5;
+    ctx.strokeRect(-370 + ox, -104 + oy, 740, 208);
+    ctx.font = '900 94px Montserrat, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('ALL 10', ox, -34 + oy);
+    ctx.fillText('VANISHED.', ox, 54 + oy);
+    ctx.restore();
+  };
+  drawShape(2, 2, 0.42);
+  drawShape(0, 0, 1.0);
+
+  // Đục chấm thiếu mực kiểu con dấu thật
+  ctx.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 360; i++) {
+    const x = -400 + r() * 800, y = -132 + r() * 264, rad = 1.2 + r() * 4.2;
+    ctx.fillStyle = `rgba(0,0,0,${(0.35 + r() * 0.55).toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawStorm(t) {
+  const W = 1080, H = 1920, ctx = skyCtx;
+  // Flash sấm chớp duy nhất tại 16.5s
+  const flash = t >= 16.45 && t < 16.95 ? Math.max(0, 1 - Math.abs(t - 16.58) * 5.2) : 0;
+
+  // Bầu trời đêm bão & mặt biển đen lạnh
+  const skyG = ctx.createLinearGradient(0, 0, 0, H);
+  skyG.addColorStop(0, flash > 0.3 ? '#6F8192' : '#0A0C0F');
+  skyG.addColorStop(0.35, flash > 0.3 ? '#8A9AA8' : '#26303A');
+  skyG.addColorStop(0.60, '#121820');
+  skyG.addColorStop(1, '#06080B');
+  ctx.fillStyle = skyG;
+  ctx.fillRect(0, 0, W, H);
+
+  // Trăng tròn bạc phía sau mây (60–75% ngang, 28% dọc)
+  const mx = 735, my = 560;
+  const halo = ctx.createRadialGradient(mx, my, 36, mx, my, 210);
+  halo.addColorStop(0, 'rgba(196,208,218,0.45)');
+  halo.addColorStop(0.5, 'rgba(130,150,168,0.16)');
+  halo.addColorStop(1, 'rgba(20,26,34,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath(); ctx.arc(mx, my, 210, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#C4CDD4';
+  ctx.beginPath(); ctx.arc(mx, my, 58, 0, Math.PI * 2); ctx.fill();
+
+  // Dải mây & sương trôi ngang liên tục
+  for (const cl of clouds) {
+    const x = ((cl.x + t * cl.sp) % 1460) - 190;
+    const cg = ctx.createRadialGradient(x, cl.y, 10, x, cl.y, cl.rx);
+    cg.addColorStop(0, `rgba(110,126,142,${(cl.a + (t > 17 ? 0.05 : 0)).toFixed(2)})`);
+    cg.addColorStop(1, 'rgba(20,26,34,0)');
+    ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.ellipse(x, cl.y, cl.rx, cl.ry, 0, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Mưa xiên 10 độ liên tục
+  ctx.strokeStyle = 'rgba(220,232,242,0.26)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (const d of rainDrops) {
+    const y = (d.y + t * d.sp) % (H + 120) - 60;
+    const x = (d.x - t * d.sp * 0.176 + 2400) % 1240 - 80;
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - d.len * 0.176, y + d.len);
+  }
+  ctx.stroke();
+
+  // Tia chớp rẽ nhánh bên mép trái lúc 16.5s
+  if (flash > 0.08) {
+    ctx.save();
+    ctx.strokeStyle = `rgba(235,246,255,${flash.toFixed(2)})`;
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(210, 0); ctx.lineTo(175, 210); ctx.lineTo(245, 390); ctx.lineTo(148, 660); ctx.lineTo(205, 860); ctx.lineTo(130, 1140);
+    ctx.stroke();
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(245, 390); ctx.lineTo(340, 520);
+    ctx.moveTo(148, 660); ctx.lineTo(76, 810);
+    ctx.stroke();
+    ctx.fillStyle = `rgba(190,214,232,${(flash * 0.42).toFixed(2)})`;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+
+  // Vignette tối mạnh trên và dưới
+  const vig = ctx.createLinearGradient(0, 0, 0, H);
+  vig.addColorStop(0, 'rgba(6,8,11,0.88)');
+  vig.addColorStop(0.22, 'rgba(6,8,11,0)');
+  vig.addColorStop(0.75, 'rgba(6,8,11,0)');
+  vig.addColorStop(1, 'rgba(6,8,11,0.92)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function buildSvg() {
+  return `
+  <defs>
+    <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFD470" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#F2B544" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#F2B544" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Nhãn hồ sơ góc trên trái -->
+  <g id="fileTag">
+    <circle cx="80" cy="158" r="11" fill="#FF3B30"/>
+    <text x="108" y="169" font-family="${JBM}" font-weight="700" font-size="30" letter-spacing="6" fill="#E8EDF2">UNSOLVED</text>
+  </g>
+
+  <!-- Năm & tọa độ gõ kiểu máy đánh chữ -->
+  <text id="yearTxt" x="540" y="328" text-anchor="middle" font-family="${JBM}" font-weight="700" font-size="112" fill="#F2F4F5"></text>
+  <text id="coordTxt" x="540" y="394" text-anchor="middle" font-family="${JBM}" font-weight="600" font-size="29" letter-spacing="4" fill="#AEB6BD"></text>
+
+  <!-- Tàu buồm Mary Celeste 2 cột buồm rách giữa sóng bão -->
+  <g id="ship">
+    <!-- Dây buồm mảnh -->
+    <path d="M368 620 L140 990 M368 620 L590 960 M655 560 L368 740 M655 560 L930 980" stroke="rgba(180,192,204,0.35)" stroke-width="3"/>
+    <!-- 2 cột buồm -->
+    <rect x="362" y="610" width="14" height="390" fill="#11151B"/>
+    <rect x="648" y="545" width="16" height="455" fill="#11151B"/>
+    <!-- Buồm rách tả tơi bán trong suốt -->
+    <path id="sail1" d="M372 645 Q475 725 462 848 L434 832 L416 862 L392 840 L372 868 Z" fill="rgba(201,206,211,0.68)"/>
+    <path id="sail2" d="M660 580 Q795 690 778 856 L746 836 L722 872 L696 844 L660 878 Z" fill="rgba(201,206,211,0.72)"/>
+    <path d="M362 668 Q265 745 278 846 L312 832 L338 854 L362 838 Z" fill="rgba(186,194,202,0.52)"/>
+    <!-- Giá xuồng cứu sinh trống rỗng ở đuôi tàu -->
+    <path d="M842 964 L880 916 M896 968 L924 924" stroke="#242C36" stroke-width="6" stroke-linecap="round"/>
+    <path d="M880 916 L882 954 M924 924 L922 956" stroke="#AEB6BD" stroke-width="3" stroke-dasharray="6 6"/>
+    <!-- Thân tàu bóng đen -->
+    <path d="M126 986 L952 968 L878 1096 L218 1096 Z" fill="#14181D" stroke="#28313C" stroke-width="4"/>
+    <path d="M126 986 L58 948 L164 986 Z" fill="#14181D"/>
+    <!-- Cửa sổ cabin phát sáng vàng ấm duy nhất -->
+    <circle cx="775" cy="1024" r="56" fill="url(#lampGlow)"/>
+    <rect x="756" y="1010" width="38" height="28" rx="4" fill="#F2B544"/>
+    <circle cx="712" cy="1026" r="36" fill="url(#lampGlow)"/>
+    <rect x="700" y="1016" width="24" height="20" rx="3" fill="#F2B544"/>
+    <!-- Khoang hàng giữa thân tàu -->
+    <rect x="445" y="994" width="110" height="44" rx="4" fill="#1E252E" stroke="#364250" stroke-width="3"/>
+  </g>
+
+  <!-- 4 lớp sóng trắng mỏng dưới thân tàu -->
+  <path id="w0" fill="none" stroke="rgba(220,232,242,0.28)" stroke-width="4"/>
+  <path id="w1" fill="none" stroke="rgba(220,232,242,0.22)" stroke-width="3"/>
+  <path id="w2" fill="none" stroke="rgba(220,232,242,0.16)" stroke-width="3"/>
+
+  <!-- Vòng tròn khoanh manh mối + đường chỉ nhãn -->
+  <g id="clueWrap">
+    <circle id="clueRing" cx="775" cy="1024" r="58" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+    <polyline id="clueLine" points="732,1068 580,1212 100,1212" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+    <text id="clueTxt" x="104" y="1256" font-family="${JBM}" font-weight="700" font-size="32" fill="#F2F4F5"></text>
+  </g>
+
+  <!-- Dòng kết hồ sơ (17.2–22s) -->
+  <text id="endCap" x="540" y="1668" text-anchor="middle" font-family="${JBM}" font-weight="700" font-size="30" letter-spacing="5" fill="#AEB6BD"></text>`;
+}
+
+VideoScene.define({
+  duration: 22, fps: 30, width: 1080, height: 1920,
+  setup() {
+    skyCtx = document.getElementById('sky').getContext('2d');
+    initAtmosphere();
+    drawStampOnce();
+    document.getElementById('sv').innerHTML = buildSvg();
+    for (const id of ['yearTxt','coordTxt','ship','w0','w1','w2','clueWrap','clueRing','clueLine','clueTxt','stampCv','endCap','sub'])
+      el[id] = document.getElementById(id);
+    el.ringL = 2 * Math.PI * 58;
+  },
+  render(t) {
+    drawStorm(t);
+    const blink = Math.floor(t * 2.5) % 2 === 0 ? '_' : '';
+
+    // 1. Gõ năm "1872." từ khung 0 + tọa độ từ 0.55s
+    const yStr = '1872.';
+    const yn = clamp(Math.floor(2 + t * 8), 2, yStr.length);
+    el.yearTxt.textContent = yStr.slice(0, yn) + (yn < yStr.length ? blink : '');
+
+    const cStr = "ATLANTIC OCEAN · 38°20'N 17°15'W";
+    const cn = t < 0.55 ? 0 : clamp(Math.floor((t - 0.55) * 44), 0, cStr.length);
+    el.coordTxt.textContent = cn ? cStr.slice(0, cn) + (cn < cStr.length ? blink : '') : '';
+
+    // 2. Con tàu lắc lư liên tục theo sóng bão
+    const bobY = Math.sin(t * 2.1) * 16, tilt = Math.sin(t * 1.55) * 1.8;
+    const zoom = lerp(1.0, 1.045, t / 22);
+    el.ship.setAttribute('transform', `translate(540, ${(1020 + bobY).toFixed(1)}) rotate(${tilt.toFixed(2)}) scale(${zoom.toFixed(4)}) translate(-540, -1020)`);
+
+    // 3. Sóng trắng lăn tăn
+    for (let k = 0; k < 3; k++) {
+      let d = `M 0 ${1086 + k * 28}`;
+      for (let x = 0; x <= 1080; x += 60) {
+        const y = 1086 + k * 28 + Math.sin(x * 0.015 + t * (2.4 + k * 0.5) + k * 2) * (10 - k * 2);
+        d += ` L ${x} ${y.toFixed(1)}`;
+      }
+      el['w' + k].setAttribute('d', d);
+    }
+
+    // 4. 3 manh mối khoanh tròn (5.2s -> 16.0s)
+    const clueOn = t >= 5.2 && t < 16.2;
+    el.clueWrap.style.display = clueOn ? 'inline' : 'none';
+    if (clueOn) {
+      let cx = 775, cy = 1024, baseTxt = 'CABIN TABLE · ', hiTxt = 'STILL WARM', t0 = 5.2;
+      if (t >= 9.1 && t < 12.9) {
+        const k = io(prog(t, 9.1, 0.35));
+        cx = lerp(775, 500, k); cy = lerp(1024, 1016, k);
+        baseTxt = 'CARGO & FOOD · '; hiTxt = 'UNTOUCHED'; t0 = 9.1;
+      } else if (t >= 12.9) {
+        const k = io(prog(t, 12.9, 0.35));
+        cx = lerp(500, 895, k); cy = lerp(1016, 944, k);
+        baseTxt = 'LIFEBOAT · '; hiTxt = 'CUT LOOSE'; t0 = 12.9;
+      }
+      el.clueRing.setAttribute('cx', cx.toFixed(1));
+      el.clueRing.setAttribute('cy', cy.toFixed(1));
+      const rk = clamp((t - 5.2) / 0.35, 0, 1);
+      el.clueRing.setAttribute('stroke-dasharray', el.ringL.toFixed(1));
+      el.clueRing.setAttribute('stroke-dashoffset', (el.ringL * (1 - rk)).toFixed(1));
+      el.clueLine.setAttribute('points', `${(cx - 42).toFixed(0)},${(cy + 42).toFixed(0)} ${(cx - 115).toFixed(0)},1212 100,1212`);
+
+      const full = baseTxt + hiTxt;
+      const n = clamp(Math.floor((t - t0 - 0.15) * 42), 0, full.length);
+      const shownBase = baseTxt.slice(0, Math.min(n, baseTxt.length));
+      const shownHi = n > baseTxt.length ? hiTxt.slice(0, n - baseTxt.length) : '';
+      el.clueTxt.innerHTML = `${shownBase}<tspan fill="#F2A93B">${shownHi}</tspan>`;
+    }
+
+    // 5. Phụ đề karaoke (ẩn trước khi chớp + đóng dấu ở 16.4s)
+    const cue = CUES.find((c) => t >= c.t0 && t < c.t1);
+    if (cue && t < 16.3) {
+      el.sub.innerHTML = cue.words.map(([w, amb], i) => {
+        const lit = t >= cue.times[i];
+        return `<span class="${!lit ? 'ghost' : amb ? 'amber' : ''}">${w}</span>`;
+      }).join(' ');
+      el.sub.style.opacity = (1 - prog(t, cue.t1 - 0.18, 0.18)).toFixed(2);
+    } else {
+      el.sub.innerHTML = '';
+    }
+
+    // 6. Con dấu đỏ "ALL 10 VANISHED." đập xuống ngay lúc sét đánh (16.55s)
+    const stOn = t >= 16.55;
+    el.stampCv.style.display = stOn ? 'block' : 'none';
+    if (stOn) {
+      const k = clamp((t - 16.55) / 0.14, 0, 1);
+      const sc = lerp(1.65, 1.0, ob(k));
+      const sh = t - 16.55 < 0.3 ? Math.sin((t - 16.55) * 70) * 6 * (1 - (t - 16.55) / 0.3) : 0;
+      el.stampCv.style.transform = `translate(${sh.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
+    }
+
+    // 7. Chú thích kết gõ máy đánh chữ (17.2–22s)
+    const eStr = 'MARY CELESTE · 1872 · WHAT HAPPENED?';
+    const en = t < 17.2 ? 0 : clamp(Math.floor((t - 17.2) * 28), 0, eStr.length);
+    el.endCap.textContent = en ? eStr.slice(0, en) + (en < eStr.length ? blink : '') : '';
+  },
+});
+})();
+</script>
+</body>
+</html>

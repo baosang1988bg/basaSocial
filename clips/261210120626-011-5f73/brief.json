@@ -1,0 +1,9 @@
+{
+  "title": "Mặt ngoài bản in bị gợn sóng mờ — Ghosting / Ringing (Format 011-story-v2)",
+  "format": "011-story-v2",
+  "durationS": 48,
+  "sources": [
+    "https://wiki.bambulab.com/en/general/vibration-compensation",
+    "https://wiki.bambulab.com/en/x1/maintenance/belt-tension"
+  ]
+}

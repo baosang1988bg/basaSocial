@@ -1,0 +1,11 @@
+{
+  "templateId": "011",
+  "durationS": 25,
+  "topic": "Tắc đầu phun: xử lý sao cho đúng?",
+  "tip": "Tắc nhẹ: nung ~220°C (PLA) rồi dùng kim thông đẩy nhẹ. Tắc sâu/cặn cháy: kéo lạnh Cold Pull (70–100°C). Nếu tháo cụm đùn bằng lục giác H2.0/H1.5 thì tắt nguồn rút điện trước.",
+  "sources": [
+    "https://wiki.bambulab.com/en/x1/troubleshooting/nozzle-clog",
+    "https://wiki.bambulab.com/en/a1-mini/troubleshooting/nozzle-clog"
+  ],
+  "notes": "Clip 06 — giọng Hải Đăng, mẫu 011 giấy cắt dán, đầu phun cắt lớp thật."
+}

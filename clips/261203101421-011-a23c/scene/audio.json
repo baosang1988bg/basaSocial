@@ -1,9 +1,4 @@
 {
-  "music": {
-    "style": "chill",
-    "gain": -9,
-    "seed": 12
-  },
   "sfx": [
     {
       "t": 0.05,

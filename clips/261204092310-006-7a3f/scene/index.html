@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<style>
+  html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#C9A470; }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden; background:#C9A470; }
+  #map { position:absolute; left:-90px; top:-160px; width:1260px; height:2240px; transform-origin:540px 960px; }
+  #sv { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="25" data-fps="30" data-width="1080" data-height="1920">
+  <canvas id="map" width="1260" height="2240"></canvas>
+  <svg id="sv" viewBox="0 0 1080 1920"></svg>
+</div>
+<script>
+(function(){
+const { prog, ease, lerp, clamp, rng } = VideoScene;
+const ob = ease.outBack, oc = ease.outCubic, io = ease.inOutCubic;
+const PF = "'Playfair Display', serif", BV = "'Be Vietnam Pro', sans-serif", PH = "'Patrick Hand', sans-serif";
+const INK = '#2B1D14', RED = '#B3262E', GOLD = '#D4A23C', IVORY = '#F3ECDD', SEA = '#5E8C99', PURP = '#5B2A86';
+let el = {};
+
+function drawParchmentMap() {
+  const c = document.getElementById('map'), ctx = c.getContext('2d');
+  const W = c.width, H = c.height, r = rng(938);
+
+  // Nền giấy da
+  ctx.fillStyle = '#D9B98A';
+  ctx.fillRect(0, 0, W, H);
+
+  // Vết ố loang giấy cổ
+  for (let i = 0; i < 65; i++) {
+    const x = r() * W, y = r() * H, rad = 80 + r() * 260;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+    g.addColorStop(0, i % 2 ? 'rgba(155,112,62,0.14)' : 'rgba(245,232,202,0.16)');
+    g.addColorStop(1, 'rgba(155,112,62,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  // Nếp gấp bản đồ cổ
+  ctx.strokeStyle = 'rgba(90,62,32,0.16)';
+  ctx.lineWidth = 2;
+  for (const y of [680, 1460]) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(630, 0); ctx.lineTo(630, H); ctx.stroke();
+
+  // Sông Bạch Đằng & vịnh biển phía Đông (phải)
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(1260, 420);
+  ctx.bezierCurveTo(960, 460, 820, 620, 660, 740);
+  ctx.bezierCurveTo(500, 860, 340, 840, 140, 960);
+  ctx.lineTo(140, 1130);
+  ctx.bezierCurveTo(380, 1020, 560, 1040, 740, 930);
+  ctx.bezierCurveTo(920, 820, 1030, 960, 1260, 1060);
+  ctx.closePath();
+  ctx.fillStyle = SEA;
+  ctx.fill();
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = '#4A3520';
+  ctx.stroke();
+
+  // Nét sóng gạch mực trên sông biển
+  ctx.strokeStyle = 'rgba(243,236,221,0.38)';
+  ctx.lineWidth = 3;
+  for (let i = 0; i < 48; i++) {
+    const x = 220 + r() * 980, y = 520 + r() * 540;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + 18, y - 8, x + 36, y);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Vùng lãnh thổ Đại Việt (xanh rêu bên trái)
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(360, 620, 250, 170, -0.2, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(154,163,74,0.28)';
+  ctx.fill();
+  ctx.setLineDash([14, 10]);
+  ctx.strokeStyle = '#4E5B24';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.restore();
+
+  // Núi vẽ nét mực kiểu khắc gỗ
+  ctx.strokeStyle = '#4A3520';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  const peaks = [[210, 460], [290, 430], [370, 470], [450, 410], [240, 1290], [340, 1260], [880, 1240], [980, 1280], [200, 1680], [960, 1660]];
+  for (const [x, y] of peaks) {
+    ctx.beginPath();
+    ctx.moveTo(x - 36, y + 26); ctx.lineTo(x, y - 24); ctx.lineTo(x + 36, y + 26);
+    ctx.moveTo(x, y - 24); ctx.lineTo(x + 8, y + 18);
+    ctx.stroke();
+  }
+
+  // Hoa hồng la bàn góc trái dưới
+  ctx.save();
+  ctx.translate(220, 1940);
+  ctx.strokeStyle = 'rgba(74,53,32,0.55)';
+  ctx.fillStyle = 'rgba(74,53,32,0.45)';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(0, 0, 68, 0, Math.PI * 2); ctx.stroke();
+  for (let a = 0; a < 4; a++) {
+    ctx.save(); ctx.rotate((a * Math.PI) / 2);
+    ctx.beginPath(); ctx.moveTo(0, -64); ctx.lineTo(13, 0); ctx.lineTo(0, 64); ctx.lineTo(-13, 0); ctx.closePath();
+    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -64); ctx.lineTo(13, 0); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // Vignette nâu cổ mạnh 4 góc
+  const vig = ctx.createRadialGradient(W * 0.5, H * 0.48, 320, W * 0.5, H * 0.5, 1180);
+  vig.addColorStop(0, 'rgba(90,56,24,0)');
+  vig.addColorStop(0.75, 'rgba(90,56,24,0.22)');
+  vig.addColorStop(1, 'rgba(66,38,14,0.68)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function chibiHero() {
+  return `
+    <ellipse cx="0" cy="112" rx="64" ry="18" fill="rgba(43,29,20,0.32)"/>
+    <!-- Áo choàng đỏ -->
+    <path d="M-52 38 Q-74 96 -58 106 L58 106 Q74 96 52 38 Z" fill="#B3262E" stroke="${INK}" stroke-width="5"/>
+    <!-- Thân giáp vàng đồng -->
+    <rect x="-40" y="34" width="80" height="68" rx="18" fill="#D4A23C" stroke="${INK}" stroke-width="5"/>
+    <path d="M-40 68 H40" stroke="#7A5214" stroke-width="6"/>
+    <!-- Kiếm -->
+    <path d="M48 64 L92 14" stroke="#E8EDF2" stroke-width="11" stroke-linecap="round"/>
+    <path d="M48 64 L92 14" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M36 52 L60 74" stroke="${GOLD}" stroke-width="9" stroke-linecap="round"/>
+    <!-- Đầu chibi -->
+    <circle cx="0" cy="-22" r="62" fill="#F6D0AE" stroke="${INK}" stroke-width="5"/>
+    <!-- Mũ giáp đồng + chùm lông đỏ -->
+    <path d="M-64 -32 C-64 -92 64 -92 64 -32 Z" fill="url(#gGold)" stroke="${INK}" stroke-width="5"/>
+    <path d="M-12 -86 Q0 -132 34 -116 Q16 -96 14 -82 Z" fill="#B3262E" stroke="${INK}" stroke-width="4"/>
+    <ellipse cx="-24" cy="-62" rx="18" ry="8" fill="#FFF8E8" opacity=".65" transform="rotate(-18 -24 -62)"/>
+    <!-- Mắt to biểu cảm quyết đoán -->
+    <circle cx="-22" cy="-12" r="9" fill="${INK}"/><circle cx="22" cy="-12" r="9" fill="${INK}"/>
+    <circle cx="-25" cy="-15" r="3" fill="#FFF"/><circle cx="19" cy="-15" r="3" fill="#FFF"/>
+    <path d="M-36 -28 L-10 -22 M36 -28 L10 -22" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M-12 12 Q0 20 12 12" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+    <!-- Nhãn giấy dán -->
+    <g transform="translate(0, 146) rotate(-2)">
+      <rect x="-92" y="-26" width="184" height="52" rx="6" fill="#F4EEDF" stroke="#6E4E2E" stroke-width="3"/>
+      <text x="0" y="10" text-anchor="middle" font-family="${PH}" font-size="38" fill="${INK}">Ngô Quyền</text>
+    </g>`;
+}
+
+function chibiEnemy() {
+  return `
+    <ellipse cx="0" cy="112" rx="64" ry="18" fill="rgba(43,29,20,0.32)"/>
+    <!-- Áo bào tím viền vàng -->
+    <path d="M-54 34 L54 34 L66 108 L-66 108 Z" fill="${PURP}" stroke="${INK}" stroke-width="5"/>
+    <path d="M0 34 V108" stroke="${GOLD}" stroke-width="8"/>
+    <!-- Đầu chibi -->
+    <circle cx="0" cy="-22" r="60" fill="#F4CBA8" stroke="${INK}" stroke-width="5"/>
+    <!-- Mũ miện vàng -->
+    <path d="M-56 -42 L-40 -90 L0 -68 L40 -90 L56 -42 Z" fill="url(#gGold)" stroke="${INK}" stroke-width="5"/>
+    <ellipse cx="-18" cy="-64" rx="14" ry="6" fill="#FFF8E8" opacity=".6"/>
+    <!-- Mắt & râu -->
+    <circle cx="-20" cy="-14" r="9" fill="${INK}"/><circle cx="20" cy="-14" r="9" fill="${INK}"/>
+    <circle cx="-23" cy="-17" r="3" fill="#FFF"/><circle cx="17" cy="-17" r="3" fill="#FFF"/>
+    <path d="M-24 12 Q0 2 24 12" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+    <!-- Dấu ! hoảng hốt -->
+    <g id="shock">
+      <circle cx="0" cy="-138" r="30" fill="${RED}" stroke="${IVORY}" stroke-width="4"/>
+      <text x="0" y="-124" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="44" fill="${IVORY}">!</text>
+    </g>
+    <g transform="translate(0, 146) rotate(2)">
+      <rect x="-86" y="-26" width="172" height="52" rx="6" fill="#F4EEDF" stroke="#6E4E2E" stroke-width="3"/>
+      <text x="0" y="10" text-anchor="middle" font-family="${PH}" font-size="38" fill="${INK}">Nam Hán</text>
+    </g>`;
+}
+
+function buildSvg() {
+  return `
+  <defs>
+    <radialGradient id="gGold" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#F6DC8C"/><stop offset="60%" stop-color="#D4A23C"/><stop offset="100%" stop-color="#8A5E14"/>
+    </radialGradient>
+    <radialGradient id="gWax" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#D43A42"/><stop offset="65%" stop-color="#A51E2A"/><stop offset="100%" stop-color="#6B1018"/>
+    </radialGradient>
+    <clipPath id="cSub"><rect id="rSub" x="100" y="1210" width="0" height="110"/></clipPath>
+  </defs>
+
+  <!-- Vùng xâm lược bừng cam + viền nét đứt đỏ -->
+  <g id="enemyZone">
+    <ellipse cx="835" cy="705" rx="220" ry="155" fill="rgba(217,139,75,0.36)" stroke="${RED}" stroke-width="6" stroke-dasharray="16 12"/>
+  </g>
+
+  <!-- Đường hành quân địch (từ biển vào sông) & đường phản công Đại Việt -->
+  <path id="routeEnemy" d="M960 660 C860 700 760 740 610 780" fill="none" stroke="${RED}" stroke-width="10" stroke-linecap="round" stroke-dasharray="18 14"/>
+  <polygon id="routeEnemyH" points="610,780 644,758 640,796" fill="${RED}"/>
+  <path id="routeHero" d="M270 590 C380 650 470 720 555 755" fill="none" stroke="#2D5A27" stroke-width="10" stroke-linecap="round" stroke-dasharray="18 14"/>
+  <polygon id="routeHeroH" points="555,755 518,754 532,724" fill="#2D5A27"/>
+
+  <!-- Bãi cọc gỗ bịt sắt Bạch Đằng -->
+  <g id="stakes">
+    ${[465, 515, 565, 615, 665, 715].map((x, i) => `
+      <g transform="translate(${x}, ${770 + (i % 2) * 28})">
+        <rect x="-8" y="-36" width="16" height="54" fill="#6E4726" stroke="${INK}" stroke-width="3"/>
+        <polygon points="-10,-34 0,-64 10,-34" fill="#8C97A4" stroke="${INK}" stroke-width="3"/>
+      </g>`).join('')}
+  </g>
+
+  <!-- Thuyền chiến Nam Hán (bị đâm thủng khi triều rút) -->
+  <g id="ships">
+    ${[[660, 748], [760, 712]].map(([x, y], i) => `
+      <g id="ship${i}" transform="translate(${x}, ${y})">
+        <path d="M-54 8 Q0 36 54 8 L42 -12 H-42 Z" fill="#6E4726" stroke="${INK}" stroke-width="4"/>
+        <path d="M0 -12 V-66 L36 -26 Z" fill="#F4EEDF" stroke="${INK}" stroke-width="3"/>
+      </g>`).join('')}
+  </g>
+
+  <!-- Nhân vật chibi 2 phe -->
+  <g id="hero" transform="translate(260, 560)">${chibiHero()}</g>
+  <g id="enemy" transform="translate(835, 680)">${chibiEnemy()}</g>
+
+  <!-- 2 thanh kiếm chéo đụng độ + tia loé -->
+  <g id="swords" transform="translate(540, 620)">
+    <g id="swL"><path d="M-12 72 L12 -78" stroke="#F4F6F8" stroke-width="16" stroke-linecap="round"/><path d="M-12 72 L12 -78" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M-30 34 L18 44" stroke="${GOLD}" stroke-width="11" stroke-linecap="round"/></g>
+    <g id="swR"><path d="M12 72 L-12 -78" stroke="#F4F6F8" stroke-width="16" stroke-linecap="round"/><path d="M12 72 L-12 -78" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M30 34 L-18 44" stroke="${GOLD}" stroke-width="11" stroke-linecap="round"/></g>
+    <circle id="flash" cx="0" cy="-6" r="54" fill="#FFF4C2" opacity=".85"/>
+  </g>
+
+  <!-- Dấu sáp đỏ mốc năm 938 -->
+  <g id="wax" transform="translate(918, 232)">
+    <circle cx="0" cy="8" r="102" fill="rgba(43,29,20,0.34)"/>
+    <path d="M-98,-8 C-102,-64 -54,-104 4,-100 C62,-104 106,-58 98,6 C104,64 56,108 -6,102 C-66,106 -104,54 -98,-8 Z" fill="url(#gWax)"/>
+    <circle cx="0" cy="0" r="80" fill="none" stroke="rgba(90,14,20,0.6)" stroke-width="5"/>
+    <text x="0" y="14" text-anchor="middle" font-family="${PF}" font-weight="900" font-size="68" fill="${IVORY}">938</text>
+    <text x="0" y="52" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="28" letter-spacing="5" fill="#F2C46B">SCN</text>
+  </g>
+
+  <!-- Hộp tiêu đề trung tâm (57–73%) -->
+  <g id="titleBox">
+    <rect x="82" y="1102" width="916" height="274" rx="10" fill="rgba(43,29,20,0.28)" transform="translate(0,10)"/>
+    <rect x="82" y="1102" width="916" height="274" rx="10" fill="${IVORY}" stroke="${GOLD}" stroke-width="5"/>
+    <!-- 4 đinh tán kim cương -->
+    ${[[106,1126],[974,1126],[106,1352],[974,1352]].map(([x,y]) => `<polygon points="${x},${y-9} ${x+9},${y} ${x},${y+9} ${x-9},${y}" fill="${GOLD}"/>`).join('')}
+    <!-- Nhãn series -->
+    <rect x="330" y="1066" width="420" height="62" rx="31" fill="#3A2A1C" stroke="${GOLD}" stroke-width="3"/>
+    <text x="540" y="1108" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="32" letter-spacing="5" fill="${IVORY}">SỬ VIỆT 30S</text>
+    <!-- Dòng 1 serif -->
+    <text x="540" y="1206" text-anchor="middle" font-family="${PF}" font-weight="900" font-size="72" fill="${INK}">Năm <tspan fill="${RED}">938</tspan> · Bạch Đằng</text>
+    <!-- Dòng 2 viết tay (đổi theo nhịp câu chuyện) -->
+    <g id="subWrap" clip-path="url(#cSub)">
+      <text id="subTxt" x="540" y="1294" text-anchor="middle" font-family="${PH}" font-size="56" fill="${INK}" stroke="${INK}" stroke-width="1.2" paint-order="stroke fill">Ngô Quyền đấu <tspan fill="${RED}" stroke="none" font-family="${BV}" font-weight="800" font-size="50">quân Nam Hán</tspan></text>
+    </g>
+    <path id="uline" d="M565 1314 Q725 1304 895 1316" fill="none" stroke="${RED}" stroke-width="8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Thẻ diễn biến 3 nhịp (hiện giữa hộp tiêu đề và ruy băng từ 5s → 20s) -->
+  <g id="beatCard">
+    <rect x="128" y="1420" width="824" height="118" rx="10" fill="rgba(43,29,20,0.28)" transform="translate(0,8)"/>
+    <rect x="128" y="1420" width="824" height="118" rx="10" fill="#3A2A1C" stroke="${GOLD}" stroke-width="4"/>
+    <text id="beatTitle" x="540" y="1472" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="34" fill="#F2C46B">NHỊP 1 · NAM HÁN VƯỢT BIỂN</text>
+    <text id="beatDesc" x="540" y="1518" text-anchor="middle" font-family="${BV}" font-weight="700" font-size="32" fill="${IVORY}">Thuyền lớn tiến sâu vào cửa sông</text>
+  </g>
+
+  <!-- Ruy băng CTA đỏ hai đuôi cắt V (20–25s) -->
+  <g id="ribbon" transform="translate(540, 1650)">
+    <polygon points="-450,-56 450,-56 416,0 450,56 -450,56 -416,0" fill="rgba(43,29,20,0.32)" transform="translate(0,10)"/>
+    <polygon points="-450,-56 450,-56 416,0 450,56 -450,56 -416,0" fill="#A51E2A"/>
+    <polygon points="-432,-44 432,-44 402,0 432,44 -432,44 -402,0" fill="none" stroke="#F2C46B" stroke-width="3" stroke-dasharray="10 8"/>
+    <text x="-96" y="14" text-anchor="middle" font-family="${PF}" font-weight="900" font-size="44" fill="${IVORY}">Đóng cọc sao?</text>
+    <text x="192" y="14" text-anchor="middle" font-family="${BV}" font-weight="800" font-size="42" fill="#F2C46B">Phần 2</text>
+    <path d="M294 0 H348 M330 -16 L350 0 L330 16" fill="none" stroke="#F2C46B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>`;
+}
+
+VideoScene.define({
+  duration: 25, fps: 30, width: 1080, height: 1920,
+  setup() {
+    drawParchmentMap();
+    document.getElementById('sv').innerHTML = buildSvg();
+    for (const id of ['map','wax','titleBox','rSub','uline','enemyZone','routeEnemy','routeEnemyH','routeHero','routeHeroH','stakes','ships','ship0','ship1','hero','enemy','shock','swords','swL','swR','flash','beatCard','beatTitle','beatDesc','ribbon'])
+      el[id] = document.getElementById(id);
+    el.uL = el.uline.getTotalLength();
+    el.reL = el.routeEnemy.getTotalLength();
+    el.rhL = el.routeHero.getTotalLength();
+  },
+  render(t) {
+    const show = (e, on) => { e.style.display = on ? 'inline' : 'none'; };
+
+    // 1. Camera pan + đẩy chậm liên tục trên bản đồ giấy da
+    const panX = lerp(24, -36, io(t / 25)), panY = lerp(26, -34, io(t / 25)), sc = lerp(1.0, 1.09, t / 25);
+    el.map.style.transform = `translate(${panX.toFixed(1)}px, ${panY.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+
+    // 2. Dấu sáp đỏ 938 đập xuống ngay 0s
+    const kw = clamp(t / 0.35, 0, 1);
+    const ws = lerp(1.65, 1.0, ob(kw)), wr = lerp(-22, -8, oc(kw));
+    el.wax.setAttribute('transform', `translate(918, 232) rotate(${wr.toFixed(1)}) scale(${ws.toFixed(3)})`);
+    el.wax.style.opacity = lerp(0.45, 1, kw);
+
+    // 3. Hộp tiêu đề bật lên (0.8s) + dòng viết tay lộ + gạch chân bút lông
+    const kb = ob(prog(t, 0.7, 0.35));
+    show(el.titleBox, t >= 0.7);
+    el.titleBox.setAttribute('transform', `translate(540,1240) scale(${lerp(0.88, 1, kb).toFixed(3)}) translate(-540,-1240)`);
+    el.titleBox.style.opacity = clamp((t - 0.7) / 0.25, 0, 1);
+    el.rSub.setAttribute('width', (880 * clamp((t - 1.1) / 0.9, 0, 1)).toFixed(0));
+    const ku = clamp((t - 2.0) / 0.35, 0, 1);
+    el.uline.setAttribute('stroke-dasharray', el.uL);
+    el.uline.setAttribute('stroke-dashoffset', (el.uL * (1 - ku)).toFixed(1));
+
+    // 4. Vùng địch & phe Nam Hán trượt vào (2.2s), đường hành quân vẽ dần (4.5s)
+    const ke = oc(prog(t, 2.2, 0.5));
+    show(el.enemyZone, ke > 0); el.enemyZone.style.opacity = ke;
+    const ex = lerp(1140, 835, ke), ebob = Math.sin(t * 3.1) * 5;
+    el.enemy.setAttribute('transform', `translate(${ex.toFixed(1)}, ${(680 + ebob).toFixed(1)})`);
+    show(el.shock, t >= 14.2);
+    if (t >= 14.2) {
+      const ksh = ob(prog(t, 14.2, 0.25));
+      el.shock.setAttribute('transform', `scale(${ksh.toFixed(3)}) rotate(${(Math.sin(t * 20) * 6 * Math.max(0, 1 - (t - 14.2))).toFixed(1)})`);
+    }
+
+    // 5. Đường hành quân Nam Hán + thuyền chiến tiến vào (4.5–10s)
+    const kre = prog(t, 4.5, 1.4);
+    show(el.routeEnemy, kre > 0); show(el.routeEnemyH, kre >= 1);
+    el.routeEnemy.setAttribute('stroke-dasharray', el.reL);
+    el.routeEnemy.setAttribute('stroke-dashoffset', (el.reL * (1 - kre)).toFixed(1));
+    const kshIn = oc(prog(t, 5.2, 1.6));
+    show(el.ships, kshIn > 0);
+    const sink = oc(prog(t, 15.0, 1.0));
+    el.ship0.setAttribute('transform', `translate(${lerp(960, 620, kshIn).toFixed(1)}, ${(760 + sink * 26).toFixed(1)}) rotate(${(sink * -22).toFixed(1)})`);
+    el.ship1.setAttribute('transform', `translate(${lerp(1040, 710, kshIn).toFixed(1)}, ${(720 + sink * 22).toFixed(1)}) rotate(${(sink * 18).toFixed(1)})`);
+
+    // 6. Bãi cọc bịt sắt nhô lên (9.5s trở đi, nổi rõ nhất khi triều rút 14.5s)
+    const kst = ob(prog(t, 9.5, 0.6));
+    show(el.stakes, kst > 0);
+    el.stakes.setAttribute('transform', `translate(0, ${lerp(42, t >= 14.5 ? -10 : 6, kst).toFixed(1)})`);
+    el.stakes.style.opacity = t >= 14.5 ? 1 : 0.72 * kst;
+
+    // 7. Ngô Quyền tiến quân theo đường phản công (13.5–16.5s)
+    const krh = prog(t, 13.5, 1.2);
+    show(el.routeHero, krh > 0); show(el.routeHeroH, krh >= 1);
+    el.routeHero.setAttribute('stroke-dasharray', el.rhL);
+    el.routeHero.setAttribute('stroke-dashoffset', (el.rhL * (1 - krh)).toFixed(1));
+    const hAdv = io(prog(t, 13.8, 1.8)), hbob = Math.sin(t * 3.5) * 5;
+    el.hero.setAttribute('transform', `translate(${lerp(250, 420, hAdv).toFixed(1)}, ${(560 + lerp(0, 110, hAdv) + hbob).toFixed(1)})`);
+
+    // 8. Cao trào kiếm chéo (chỉ hiện từ 15.5s)
+    const swOn = t >= 15.5;
+    show(el.swords, swOn);
+    if (swOn) {
+      const ksw = ob(prog(t, 15.5, 0.35));
+      el.swL.setAttribute('transform', `rotate(${lerp(0, 42, ksw).toFixed(1)}) scale(${ksw.toFixed(3)})`);
+      el.swR.setAttribute('transform', `rotate(${lerp(0, -42, ksw).toFixed(1)}) scale(${ksw.toFixed(3)})`);
+      el.flash.style.opacity = t < 16.2 ? Math.max(0, 1 - Math.abs(t - 15.65) * 2.5).toFixed(2) : '0';
+    }
+
+    // 9. Thẻ diễn biến 3 nhịp (4.5 → 20s)
+    const beatOn = t >= 4.5 && t < 20.0;
+    show(el.beatCard, beatOn);
+    if (beatOn) {
+      if (t < 9.5) {
+        el.beatTitle.textContent = 'NHỊP 1 · QUÂN NAM HÁN TIẾN SÂU';
+        el.beatDesc.textContent = 'Thuyền chiến lớn vượt biển vào sông Bạch Đằng';
+      } else if (t < 14.5) {
+        el.beatTitle.textContent = 'NHỊP 2 · BÃI CỌC NGẦM BỊT SẮT';
+        el.beatDesc.textContent = 'Thuyền nhẹ Đại Việt giả thua nhử địch lúc triều lên';
+      } else {
+        el.beatTitle.textContent = 'NHỊP 3 · TRIỀU RÚT · PHẢN CÔNG!';
+        el.beatDesc.textContent = 'Cọc nhọn đâm thủng thuyền · Nam Hán đại bại';
+      }
+      const bIn = oc(prog(t, 4.5, 0.3)), bOut = prog(t, 19.6, 0.4);
+      el.beatCard.style.opacity = (bIn * (1 - bOut)).toFixed(2);
+    }
+
+    // 10. Ruy băng CTA Phần 2 (chỉ hiện từ 19.8s)
+    const rbOn = t >= 19.8;
+    show(el.ribbon, rbOn);
+    if (rbOn) {
+      const krb = ob(prog(t, 19.8, 0.4));
+      el.ribbon.setAttribute('transform', `translate(540, ${lerp(1740, 1620, krb).toFixed(1)}) scale(${lerp(0.2, 1, krb).toFixed(3)}, 1)`);
+    }
+  },
+});
+})();
+</script>
+</body>
+</html>

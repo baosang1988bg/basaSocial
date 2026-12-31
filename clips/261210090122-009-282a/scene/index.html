@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px; height: 1920px; overflow: hidden;
+    background: #090C14;
+    font-family: 'Space Grotesk', sans-serif;
+    color: #F1F5F9;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #root {
+    position: relative;
+    width: 1080px; height: 1920px;
+    overflow: hidden;
+    background: #090C14;
+  }
+
+  /* Full-bleed background stays 1080x1920 outside safeStage */
+  #grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+  #glow-a {
+    position: absolute; left: -140px; top: 40px; width: 680px; height: 680px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(245, 185, 66, 0.14) 0%, rgba(245, 185, 66, 0) 68%);
+    pointer-events: none;
+  }
+  #glow-b {
+    position: absolute; right: -160px; top: 680px; width: 720px; height: 720px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.11) 0%, rgba(56, 189, 248, 0) 68%);
+    pointer-events: none;
+  }
+  #glow-c {
+    position: absolute; left: 220px; bottom: 260px; width: 640px; height: 640px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.08) 0%, rgba(52, 211, 153, 0) 68%);
+    pointer-events: none;
+  }
+
+  /* Top progress bar (full-bleed edge) */
+  #progress-track {
+    position: absolute; left: 0; top: 0; width: 1080px; height: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    z-index: 40;
+  }
+  #progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #F5B942 0%, #38BDF8 55%, #34D399 100%);
+  }
+
+  /* Safe Zone Wrapper: centered symmetrically via SAFE_PRESETS */
+  #safeStage {
+    position: absolute; left: 0; top: 0;
+    width: 1080px; height: 1920px;
+    transform-origin: 0 0;
+  }
+
+  /* Tier 1: Header (y: 112..308 inside stage) */
+  #header {
+    position: absolute; left: 40px; top: 106px; width: 1000px;
+    text-align: center;
+  }
+  #eyebrow {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 8px 26px; border-radius: 999px;
+    background: rgba(245, 185, 66, 0.12);
+    border: 2px solid rgba(245, 185, 66, 0.36);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 38px; font-weight: 700; letter-spacing: 2px;
+    color: #F5B942;
+    margin-bottom: 10px;
+  }
+  #eyebrow-dot {
+    width: 14px; height: 14px; border-radius: 50%; background: #F5B942;
+  }
+  #title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 92px; font-weight: 700; line-height: 1.03;
+    letter-spacing: -1.5px; color: #F8FAFC;
+  }
+  #title .accent { color: #F5B942; }
+  #subtitle {
+    margin-top: 8px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 38px; font-weight: 600; letter-spacing: 2.2px;
+    color: #94A3B8;
+  }
+
+  /* Tier 2: Visual Stage Card (y: 330..988, height: 658) */
+  #stage-card {
+    position: absolute; left: 48px; top: 330px; width: 984px; height: 658px;
+    background: linear-gradient(180deg, #111728 0%, #0D1220 100%);
+    border: 2.5px solid rgba(148, 163, 184, 0.20);
+    border-radius: 32px;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+  #stage-topbar {
+    height: 82px; padding: 0 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 2px solid rgba(148, 163, 184, 0.12);
+    background: rgba(255, 255, 255, 0.02);
+  }
+  #stage-title {
+    display: flex; align-items: center; gap: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 38px; font-weight: 700; color: #CBD5E1;
+  }
+  #stage-live-dot {
+    width: 15px; height: 15px; border-radius: 50%; background: #34D399;
+  }
+  #stage-badge {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 38px; font-weight: 700; letter-spacing: 0.6px;
+    padding: 6px 22px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 2px solid rgba(56, 189, 248, 0.42);
+    color: #38BDF8;
+  }
+
+  #stage-body {
+    position: relative;
+    width: 984px; height: 576px;
+  }
+
+  #tracks-svg {
+    position: absolute; inset: 0; width: 984px; height: 576px;
+    pointer-events: none;
+  }
+
+  /* 3 Station Nodes (296px wide each: left 20, 344, 668) */
+  .node {
+    position: absolute; top: 130px; width: 296px; height: 318px;
+    border-radius: 26px;
+    background: #151C2F;
+    border: 2.5px solid rgba(148, 163, 184, 0.22);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 18px 10px 14px 10px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+  }
+  #node-app { left: 20px; }
+  #node-api { left: 344px; background: #182036; border-color: rgba(245, 185, 66, 0.38); }
+  #node-server { left: 668px; }
+
+  .node-icon-box {
+    width: 96px; height: 96px; border-radius: 22px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  #node-app .node-icon-box { background: rgba(56, 189, 248, 0.12); border: 2px solid rgba(56, 189, 248, 0.36); }
+  #node-api .node-icon-box { background: rgba(245, 185, 66, 0.14); border: 2px solid rgba(245, 185, 66, 0.46); }
+  #node-server .node-icon-box { background: rgba(167, 139, 250, 0.13); border: 2px solid rgba(167, 139, 250, 0.38); }
+
+  .node-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 44px; font-weight: 700; color: #F8FAFC;
+    letter-spacing: 0.4px; line-height: 1.05;
+  }
+  .node-role {
+    margin-top: 8px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 38px; font-weight: 700; letter-spacing: 0.4px;
+    padding: 3px 16px; border-radius: 999px; line-height: 1.12;
+  }
+  #node-app .node-role { background: rgba(56, 189, 248, 0.16); color: #38BDF8; }
+  #node-api .node-role { background: rgba(245, 185, 66, 0.18); color: #F5B942; }
+  #node-server .node-role { background: rgba(167, 139, 250, 0.18); color: #C4B5FD; }
+
+  .node-sub {
+    margin-top: 10px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 38px; font-weight: 600; color: #94A3B8;
+    text-align: center; line-height: 1.08;
+    white-space: nowrap;
+  }
+
+  #tap-ring {
+    position: absolute; left: 50%; top: 50%;
+    width: 74px; height: 74px; margin-left: -37px; margin-top: -37px;
+    border-radius: 50%;
+    border: 4.5px solid #38BDF8;
+    opacity: 0; pointer-events: none;
+  }
+
+  #brew-bar-wrap {
+    margin-top: 10px; width: 212px; height: 12px;
+    border-radius: 999px; background: rgba(255, 255, 255, 0.08);
+    overflow: hidden; opacity: 0;
+  }
+  #brew-bar-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #A78BFA 0%, #34D399 100%);
+    border-radius: 999px;
+  }
+
+  /* No-direct-access wall badge (Step 1) */
+  #no-direct-pill {
+    position: absolute; left: 340px; top: 28px; width: 416px; height: 64px;
+    border-radius: 999px;
+    background: #2A121C;
+    border: 2.5px solid rgba(244, 63, 94, 0.76);
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 38px; font-weight: 700; color: #FDA4AF;
+    letter-spacing: 0.3px;
+    opacity: 0;
+    z-index: 24;
+    white-space: nowrap;
+  }
+
+  /* Traveling Packet: Request Ticket (top lane) */
+  #pkt-req {
+    position: absolute; left: 0; top: 0;
+    width: 280px; height: 74px;
+    border-radius: 18px;
+    background: #10253B;
+    border: 3px solid #38BDF8;
+    box-shadow: 0 10px 28px rgba(56, 189, 248, 0.35);
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 0 14px;
+    opacity: 0;
+    z-index: 20;
+  }
+  #pkt-req-text {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 38px; font-weight: 700; color: #E0F2FE;
+    white-space: nowrap;
+  }
+
+  /* Traveling Packet: Response Latte (bottom lane) */
+  #pkt-res {
+    position: absolute; left: 0; top: 0;
+    width: 344px; height: 76px;
+    border-radius: 18px;
+    background: #0D2B24;
+    border: 3px solid #34D399;
+    box-shadow: 0 10px 30px rgba(52, 211, 153, 0.38);
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 0 14px;
+    opacity: 0;
+    z-index: 20;
+  }
+  #pkt-res-text {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 38px; font-weight: 700; color: #D1FAE5;
+    white-space: nowrap;
+  }
+
+  .lane-label {
+    position: absolute;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 38px; font-weight: 700; letter-spacing: 1.4px;
+    opacity: 0.55;
+  }
+  #lbl-req-lane { left: 404px; top: 36px; color: #38BDF8; }
+  #lbl-res-lane { left: 392px; top: 484px; color: #34D399; }
+
+  /* Finale Summary Strip inside Stage bottom (opaque dark amber) */
+  #finale-strip {
+    position: absolute; left: 20px; top: 472px; width: 944px; height: 80px;
+    border-radius: 20px;
+    background: #221B11;
+    border: 2.5px solid rgba(245, 185, 66, 0.78);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    display: flex; align-items: center; justify-content: space-around;
+    padding: 0 16px;
+    opacity: 0;
+    z-index: 25;
+  }
+  .fs-item {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 38px; font-weight: 700; color: #F8FAFC;
+    white-space: nowrap;
+  }
+  .fs-c1 { color: #38BDF8; }
+  .fs-c2 { color: #F5B942; }
+  .fs-c3 { color: #C4B5FD; }
+  .fs-sep {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 38px; font-weight: 700; color: #64748B;
+  }
+
+  .spark {
+    position: absolute; width: 12px; height: 12px; border-radius: 50%;
+    opacity: 0; pointer-events: none; z-index: 22;
+  }
+
+  /* Tier 3: Middle 1-Line Callout Narration (y: 1004..1128) */
+  #callout-wrap {
+    position: absolute; left: 24px; top: 1004px; width: 1032px; height: 124px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+  }
+  #callout-main {
+    display: inline-flex; align-items: center; justify-content: center; gap: 14px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 46px; font-weight: 700; line-height: 1.12;
+    color: #F8FAFC;
+    white-space: nowrap;
+  }
+  #callout-num {
+    width: 52px; height: 52px; border-radius: 50%;
+    display: none; align-items: center; justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 38px; font-weight: 700; color: #090C14;
+    flex: 0 0 52px;
+  }
+  #callout-sub {
+    margin-top: 8px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 38px; font-weight: 500; color: #94A3B8;
+    white-space: nowrap;
+  }
+
+  /* Tier 4: Bottom macOS Mini Trace Card (y: 1144..1574, height: 430) */
+  #trace-card {
+    position: absolute; left: 48px; top: 1144px; width: 984px; height: 430px;
+    background: #0D1220;
+    border: 2.5px solid rgba(148, 163, 184, 0.20);
+    border-radius: 28px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.50);
+    overflow: hidden;
+  }
+  #trace-bar {
+    height: 74px; padding: 0 26px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 2px solid rgba(148, 163, 184, 0.12);
+    background: rgba(255, 255, 255, 0.025);
+  }
+  #trace-dots { display: flex; align-items: center; gap: 10px; }
+  .mac-dot { width: 16px; height: 16px; border-radius: 50%; }
+  .mac-r { background: #FF5F56; }
+  .mac-y { background: #FFBD2E; }
+  .mac-g { background: #27C93F; }
+  #trace-file {
+    margin-left: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 38px; font-weight: 600; color: #CBD5E1;
+  }
+  #trace-mode {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 38px; font-weight: 700; letter-spacing: 1px; color: #64748B;
+  }
+
+  #trace-rows {
+    padding: 16px 20px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .trow {
+    height: 72px; border-radius: 16px;
+    padding: 0 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-left: 6px solid transparent;
+    background: rgba(255, 255, 255, 0.015);
+    opacity: 0.36;
+  }
+  .trow-left {
+    display: flex; align-items: center; gap: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 38px; font-weight: 600;
+    white-space: nowrap;
+  }
+  .tnum {
+    width: 48px; height: 48px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 38px; font-weight: 700; color: #090C14;
+    flex: 0 0 48px;
+  }
+  .tkw { font-weight: 700; width: 204px; display: inline-block; }
+  .tdesc { color: #E2E8F0; font-weight: 500; }
+  .tcheck {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(52, 211, 153, 0.18);
+    border: 2px solid #34D399;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    flex: 0 0 40px;
+  }
+
+  /* Bottom CTA Pill inside safeStage (y: 1598..1674 -> at universal 0.75x: 178 + 1674*0.75 = 1433px!) */
+  #cta-pill {
+    position: absolute; left: 540px; top: 1598px;
+    transform: translateX(-50%);
+    padding: 14px 36px; border-radius: 999px;
+    background: #231C11;
+    border: 2.5px solid rgba(245, 185, 66, 0.65);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 38px; font-weight: 700; letter-spacing: 1px;
+    color: #FDE68A;
+    white-space: nowrap;
+    opacity: 0;
+  }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="22" data-fps="30" data-width="1080" data-height="1920" data-safe-zone="universal">
+  <div id="grid-bg"></div>
+  <div id="glow-a"></div>
+  <div id="glow-b"></div>
+  <div id="glow-c"></div>
+
+  <!-- Full-bleed Progress Bar -->
+  <div id="progress-track"><div id="progress-fill"></div></div>
+
+  <!-- Centered Safe Zone Stage (auto-scaled per tiktok / reels / shorts / universal / full) -->
+  <div id="safeStage">
+    <!-- Tier 1: Header -->
+    <div id="header">
+      <div id="eyebrow"><span id="eyebrow-dot"></span><span>TECH MADE SIMPLE</span></div>
+      <div id="title"><span class="accent">API</span> Explained</div>
+      <div id="subtitle">COFFEE SHOP ANALOGY</div>
+    </div>
+
+    <!-- Tier 2: Visual Stage Card -->
+    <div id="stage-card">
+      <div id="stage-topbar">
+        <div id="stage-title">
+          <span id="stage-live-dot"></span>
+          <span>coffee_shop.flow</span>
+        </div>
+        <div id="stage-badge">COFFEE SHOP</div>
+      </div>
+
+      <div id="stage-body">
+        <svg id="tracks-svg" viewBox="0 0 984 576" fill="none">
+          <path id="path-req-bg" d="M 168 130 L 168 84 Q 168 64 188 64 L 796 64 Q 816 64 816 84 L 816 130"
+                stroke="rgba(56,189,248,0.20)" stroke-width="5" stroke-dasharray="10 10" stroke-linecap="round" />
+          <path id="path-req-glow" d="M 168 130 L 168 84 Q 168 64 188 64 L 796 64 Q 816 64 816 84 L 816 130"
+                stroke="#38BDF8" stroke-width="5" stroke-linecap="round" stroke-dasharray="820" stroke-dashoffset="820" />
+          <line x1="492" y1="64" x2="492" y2="130" stroke="rgba(245,185,66,0.35)" stroke-width="4" stroke-dasharray="7 7" />
+
+          <path id="path-res-bg" d="M 816 448 L 816 492 Q 816 512 796 512 L 188 512 Q 168 512 168 492 L 168 448"
+                stroke="rgba(52,211,153,0.20)" stroke-width="5" stroke-dasharray="10 10" stroke-linecap="round" />
+          <path id="path-res-glow" d="M 816 448 L 816 492 Q 816 512 796 512 L 188 512 Q 168 512 168 492 L 168 448"
+                stroke="#34D399" stroke-width="5" stroke-linecap="round" stroke-dasharray="820" stroke-dashoffset="820" />
+          <line x1="492" y1="448" x2="492" y2="512" stroke="rgba(52,211,153,0.35)" stroke-width="4" stroke-dasharray="7 7" />
+
+          <polygon points="322,54 340,64 322,74" fill="#38BDF8" opacity="0.65" />
+          <polygon points="650,54 668,64 650,74" fill="#F5B942" opacity="0.65" />
+          <polygon points="658,502 640,512 658,522" fill="#34D399" opacity="0.65" />
+          <polygon points="332,502 314,512 332,522" fill="#34D399" opacity="0.65" />
+        </svg>
+
+        <div class="lane-label" id="lbl-req-lane">REQUEST</div>
+        <div class="lane-label" id="lbl-res-lane">RESPONSE</div>
+
+        <div id="no-direct-pill">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9.5" stroke="#FDA4AF" stroke-width="2.4" />
+            <line x1="5.5" y1="5.5" x2="18.5" y2="18.5" stroke="#FDA4AF" stroke-width="2.4" stroke-linecap="round" />
+          </svg>
+          <span>NO DIRECT ACCESS</span>
+        </div>
+
+        <div class="node" id="node-app">
+          <div class="node-icon-box">
+            <div id="tap-ring"></div>
+            <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+              <rect x="16" y="6" width="32" height="52" rx="7" fill="#0F172A" stroke="#38BDF8" stroke-width="3.2" />
+              <line x1="27" y1="12" x2="37" y2="12" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round" />
+              <rect x="22" y="20" width="20" height="12" rx="3" fill="rgba(56,189,248,0.28)" stroke="#38BDF8" stroke-width="2" />
+              <rect x="22" y="37" width="20" height="8" rx="4" fill="#38BDF8" />
+              <circle cx="32" cy="52" r="2.2" fill="#94A3B8" />
+            </svg>
+          </div>
+          <div class="node-title">YOU</div>
+          <div class="node-role">THE APP</div>
+          <div class="node-sub" id="app-sub">Menu</div>
+        </div>
+
+        <div class="node" id="node-api">
+          <div class="node-icon-box">
+            <svg width="60" height="60" viewBox="0 0 64 64" fill="none">
+              <path d="M12 40 C12 24 21 18 32 18 C43 18 52 24 52 40 Z" fill="rgba(245,185,66,0.22)" stroke="#F5B942" stroke-width="3.2" stroke-linejoin="round" />
+              <circle cx="32" cy="14" r="3.5" fill="#F5B942" />
+              <line x1="7" y1="42" x2="57" y2="42" stroke="#F5B942" stroke-width="3.6" stroke-linecap="round" />
+              <path d="M22 52 H42 M37 47 L42 52 L37 57 M27 47 L22 52 L27 57" stroke="#FDE68A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="node-title">WAITER</div>
+          <div class="node-role">THE API</div>
+          <div class="node-sub" id="api-sub">Ready</div>
+        </div>
+
+        <div class="node" id="node-server">
+          <div class="node-icon-box">
+            <svg width="58" height="58" viewBox="0 0 64 64" fill="none">
+              <rect x="10" y="10" width="44" height="14" rx="4" fill="#1E1B4B" stroke="#A78BFA" stroke-width="3" />
+              <rect x="10" y="28" width="44" height="14" rx="4" fill="#1E1B4B" stroke="#A78BFA" stroke-width="3" />
+              <rect x="10" y="46" width="44" height="10" rx="3" fill="rgba(167,139,250,0.20)" stroke="#A78BFA" stroke-width="2.6" />
+              <circle id="srv-led-1" cx="19" cy="17" r="3" fill="#34D399" />
+              <circle id="srv-led-2" cx="19" cy="35" r="3" fill="#F5B942" />
+              <line x1="29" y1="17" x2="46" y2="17" stroke="#C4B5FD" stroke-width="2.8" stroke-linecap="round" />
+              <line x1="29" y1="35" x2="46" y2="35" stroke="#C4B5FD" stroke-width="2.8" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="node-title">KITCHEN</div>
+          <div class="node-role">SERVER</div>
+          <div class="node-sub" id="srv-sub">Idle</div>
+          <div id="brew-bar-wrap"><div id="brew-bar-fill"></div></div>
+        </div>
+
+        <div id="pkt-req">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="3" width="16" height="18" rx="3" stroke="#38BDF8" stroke-width="2.3" />
+            <line x1="8" y1="9" x2="16" y2="9" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="8" y1="14" x2="13" y2="14" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <span id="pkt-req-text">Iced Latte</span>
+        </div>
+
+        <div id="pkt-res">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+            <path d="M5 8 H16 V15 C16 18 14 20 10.5 20 C7 20 5 18 5 15 Z" fill="rgba(52,211,153,0.28)" stroke="#34D399" stroke-width="2.2" />
+            <path d="M16 10 H18.5 C20 10 21 11 21 12.5 C21 14 20 15 18.5 15 H16" stroke="#34D399" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="8" y1="4" x2="8" y2="6" stroke="#FDE68A" stroke-width="2" stroke-linecap="round" />
+            <line x1="12" y1="3.5" x2="12" y2="6" stroke="#FDE68A" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <span id="pkt-res-text">200 OK &middot; Latte</span>
+        </div>
+
+        <div id="finale-strip">
+          <span class="fs-item"><span class="fs-c1">APP</span>=You</span>
+          <span class="fs-sep">&middot;</span>
+          <span class="fs-item"><span class="fs-c2">API</span>=Waiter</span>
+          <span class="fs-sep">&middot;</span>
+          <span class="fs-item"><span class="fs-c3">SERVER</span>=Kitchen</span>
+        </div>
+
+        <div id="sparks"></div>
+      </div>
+    </div>
+
+    <!-- Tier 3: Middle 1-Line Callout -->
+    <div id="callout-wrap">
+      <div id="callout-main">
+        <span id="callout-num">1</span>
+        <span id="callout-text">You use <span style="color:#F5B942">APIs</span> 100 times a day.</span>
+      </div>
+      <div id="callout-sub">Think of ordering at a coffee shop.</div>
+    </div>
+
+    <!-- Tier 4: Bottom macOS Mini Trace Card -->
+    <div id="trace-card">
+      <div id="trace-bar">
+        <div id="trace-dots">
+          <span class="mac-dot mac-r"></span>
+          <span class="mac-dot mac-y"></span>
+          <span class="mac-dot mac-g"></span>
+          <span id="trace-file">order.api</span>
+        </div>
+        <div id="trace-mode">UNDER THE HOOD</div>
+      </div>
+      <div id="trace-rows">
+        <div class="trow" id="tr-1">
+          <div class="trow-left">
+            <span class="tnum" style="background:#38BDF8">1</span>
+            <span class="tkw" style="color:#38BDF8">REQUEST</span>
+            <span class="tdesc">GET /iced-latte</span>
+          </div>
+          <div class="tcheck" id="chk-1">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#34D399" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+
+        <div class="trow" id="tr-2">
+          <div class="trow-left">
+            <span class="tnum" style="background:#F5B942">2</span>
+            <span class="tkw" style="color:#F5B942">API</span>
+            <span class="tdesc">Route &rarr; Kitchen</span>
+          </div>
+          <div class="tcheck" id="chk-2">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#34D399" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+
+        <div class="trow" id="tr-3">
+          <div class="trow-left">
+            <span class="tnum" style="background:#A78BFA">3</span>
+            <span class="tkw" style="color:#C4B5FD">SERVER</span>
+            <span class="tdesc">Brew &amp; pack cup</span>
+          </div>
+          <div class="tcheck" id="chk-3">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#34D399" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+
+        <div class="trow" id="tr-4">
+          <div class="trow-left">
+            <span class="tnum" style="background:#34D399">4</span>
+            <span class="tkw" style="color:#34D399">RESPONSE</span>
+            <span class="tdesc">200 OK &middot; Ready!</span>
+          </div>
+          <div class="tcheck" id="chk-4">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#34D399" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom CTA Pill -->
+    <div id="cta-pill">SAVE THIS &middot; FOLLOW FOR MORE</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const prog = (t, s, d) => clamp((t - s) / d, 0, 1);
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const easeInOut = (p) => p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+  const easeOutBack = (p) => {
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);
+  };
+
+  const SAFE_PRESETS = {
+    tiktok:    { tx: 119, ty: 136, sc: 0.78 },
+    reels:     { tx: 130, ty: 176, sc: 0.76 },
+    shorts:    { tx: 140, ty: 196, sc: 0.74 },
+    universal: { tx: 135, ty: 178, sc: 0.75 },
+    full:      { tx: 0,   ty: 0,   sc: 1.00 },
+  };
+
+  let sparkItems = [];
+
+  function applySafeZone() {
+    const root = document.getElementById('root');
+    const stage = document.getElementById('safeStage');
+    const urlSafe = new URLSearchParams(window.location.search).get('safe');
+    const presetName = urlSafe || root.getAttribute('data-safe-zone') || 'universal';
+    const p = SAFE_PRESETS[presetName] || SAFE_PRESETS.universal;
+    stage.style.transform = `translate(${p.tx}px, ${p.ty}px) scale(${p.sc})`;
+  }
+
+  function setup() {
+    applySafeZone();
+    const wrap = document.getElementById('sparks');
+    wrap.innerHTML = '';
+    sparkItems = [];
+    const colors = ['#34D399', '#F5B942', '#38BDF8', '#FDE68A', '#A78BFA'];
+    for (let i = 0; i < 14; i++) {
+      const el = document.createElement('div');
+      el.className = 'spark';
+      el.style.background = colors[i % colors.length];
+      wrap.appendChild(el);
+      const angle = (i / 14) * Math.PI * 2;
+      sparkItems.push({
+        el,
+        vx: Math.cos(angle) * (68 + (i % 3) * 28),
+        vy: Math.sin(angle) * (68 + (i % 2) * 32),
+        size: 8 + (i % 3) * 3
+      });
+    }
+  }
+
+  function setNodeState(id, active, color, glowRgba, scaleBoost) {
+    const el = document.getElementById(id);
+    if (active) {
+      el.style.borderColor = color;
+      el.style.boxShadow = `0 16px 44px ${glowRgba}, 0 0 0 2px ${glowRgba}`;
+      el.style.transform = `translateY(${(-6 * scaleBoost).toFixed(1)}px) scale(${(1 + 0.03 * scaleBoost).toFixed(3)})`;
+    } else {
+      el.style.borderColor = id === 'node-api' ? 'rgba(245, 185, 66, 0.30)' : 'rgba(148, 163, 184, 0.20)';
+      el.style.boxShadow = '0 14px 36px rgba(0, 0, 0, 0.35)';
+      el.style.transform = 'translateY(0px) scale(1)';
+    }
+  }
+
+  function setTraceRow(idx, state, color, bgRgba) {
+    const row = document.getElementById(`tr-${idx}`);
+    const chk = document.getElementById(`chk-${idx}`);
+    if (state === 'active') {
+      row.style.opacity = '1';
+      row.style.background = bgRgba;
+      row.style.borderLeftColor = color;
+      chk.style.opacity = '0';
+    } else if (state === 'done') {
+      row.style.opacity = '0.92';
+      row.style.background = 'rgba(255, 255, 255, 0.03)';
+      row.style.borderLeftColor = 'rgba(52, 211, 153, 0.55)';
+      chk.style.opacity = '1';
+    } else {
+      row.style.opacity = '0.32';
+      row.style.background = 'rgba(255, 255, 255, 0.015)';
+      row.style.borderLeftColor = 'transparent';
+      chk.style.opacity = '0';
+    }
+  }
+
+  function render(t) {
+    const D = 22;
+
+    // 1. Top progress bar
+    document.getElementById('progress-fill').style.width = `${(clamp(t / D, 0, 1) * 100).toFixed(2)}%`;
+
+    // 2. Instant hook visibility at t=0s
+    const pHead = easeOutCubic(prog(t, 0.0, 0.40));
+    const pStage = easeOutCubic(prog(t, 0.0, 0.45));
+    const pTrace = easeOutCubic(prog(t, 0.0, 0.50));
+
+    const header = document.getElementById('header');
+    header.style.opacity = '1';
+    header.style.transform = `translateY(${lerp(-6, 0, pHead).toFixed(1)}px)`;
+
+    const stageCard = document.getElementById('stage-card');
+    stageCard.style.opacity = '1';
+    stageCard.style.transform = `translateY(${lerp(8, 0, pStage).toFixed(1)}px)`;
+
+    const traceCard = document.getElementById('trace-card');
+    traceCard.style.opacity = '1';
+    traceCard.style.transform = `translateY(${lerp(10, 0, pTrace).toFixed(1)}px)`;
+
+    const dotPulse = 0.55 + 0.45 * Math.sin(t * 5.2);
+    document.getElementById('stage-live-dot').style.opacity = dotPulse.toFixed(2);
+
+    const badge = document.getElementById('stage-badge');
+    const cNum = document.getElementById('callout-num');
+    const cText = document.getElementById('callout-text');
+    const cSub = document.getElementById('callout-sub');
+    const cWrap = document.getElementById('callout-wrap');
+
+    let phaseStart = 0;
+    if (t < 2.4) {
+      phaseStart = 0.0;
+      badge.textContent = 'COFFEE SHOP';
+      badge.style.color = '#F5B942';
+      badge.style.background = 'rgba(245,185,66,0.14)';
+      badge.style.borderColor = 'rgba(245,185,66,0.42)';
+
+      cNum.style.display = 'none';
+      cText.innerHTML = 'You use <span style="color:#F5B942">APIs</span> 100 times a day.';
+      cSub.textContent = 'Think of ordering at a coffee shop.';
+    } else if (t < 6.2) {
+      phaseStart = 2.4;
+      badge.textContent = 'STEP 1 / 4';
+      badge.style.color = '#38BDF8';
+      badge.style.background = 'rgba(56,189,248,0.14)';
+      badge.style.borderColor = 'rgba(56,189,248,0.45)';
+
+      cNum.style.display = 'inline-flex';
+      cNum.textContent = '1';
+      cNum.style.background = '#38BDF8';
+      cText.innerHTML = '<span style="color:#38BDF8">You (App)</span> tap to order an Iced Latte.';
+      cSub.textContent = 'You never walk into the kitchen.';
+    } else if (t < 10.2) {
+      phaseStart = 6.2;
+      badge.textContent = 'STEP 2 / 4';
+      badge.style.color = '#F5B942';
+      badge.style.background = 'rgba(245,185,66,0.16)';
+      badge.style.borderColor = 'rgba(245,185,66,0.48)';
+
+      cNum.style.display = 'inline-flex';
+      cNum.textContent = '2';
+      cNum.style.background = '#F5B942';
+      cText.innerHTML = '<span style="color:#F5B942">Waiter (API)</span> carries order to server.';
+      cSub.textContent = 'Clean rules so nothing gets lost.';
+    } else if (t < 13.8) {
+      phaseStart = 10.2;
+      badge.textContent = 'STEP 3 / 4';
+      badge.style.color = '#C4B5FD';
+      badge.style.background = 'rgba(167,139,250,0.16)';
+      badge.style.borderColor = 'rgba(167,139,250,0.48)';
+
+      cNum.style.display = 'inline-flex';
+      cNum.textContent = '3';
+      cNum.style.background = '#A78BFA';
+      cText.innerHTML = '<span style="color:#C4B5FD">Kitchen (Server)</span> makes your drink.';
+      cSub.textContent = 'Heavy work happens behind the scenes.';
+    } else if (t < 17.6) {
+      phaseStart = 13.8;
+      badge.textContent = 'STEP 4 / 4';
+      badge.style.color = '#34D399';
+      badge.style.background = 'rgba(52,211,153,0.16)';
+      badge.style.borderColor = 'rgba(52,211,153,0.48)';
+
+      cNum.style.display = 'inline-flex';
+      cNum.textContent = '4';
+      cNum.style.background = '#34D399';
+      cText.innerHTML = '<span style="color:#34D399">API</span> brings your drink right back.';
+      cSub.textContent = '200 OK means everything succeeded!';
+    } else {
+      phaseStart = 17.6;
+      badge.textContent = 'COMPLETE';
+      badge.style.color = '#34D399';
+      badge.style.background = 'rgba(52,211,153,0.18)';
+      badge.style.borderColor = 'rgba(52,211,153,0.55)';
+
+      cNum.style.display = 'none';
+      cText.innerHTML = '<span style="color:#F5B942">API = The Waiter</span> for apps &amp; servers.';
+      cSub.textContent = 'Powers Uber, Instagram & Weather.';
+    }
+
+    const pCall = t < 2.4 ? 1 : easeOutCubic(prog(t, phaseStart, 0.30));
+    cWrap.style.opacity = pCall.toFixed(3);
+    cWrap.style.transform = `translateY(${lerp(10, 0, pCall).toFixed(1)}px)`;
+
+    // 3. Node highlights & subtitles
+    const appActive = (t >= 2.4 && t < 6.2) || (t >= 16.0 && t < 17.6);
+    const apiActive = (t >= 6.2 && t < 10.2) || (t >= 13.8 && t < 16.1) || (t >= 17.6);
+    const srvActive = (t >= 10.2 && t < 13.8);
+
+    setNodeState('node-app', appActive, '#38BDF8', 'rgba(56,189,248,0.28)', appActive ? 1 : 0);
+    setNodeState('node-api', apiActive, '#F5B942', 'rgba(245,185,66,0.32)', apiActive ? 1 : 0);
+    setNodeState('node-server', srvActive, '#A78BFA', 'rgba(167,139,250,0.30)', srvActive ? 1 : 0);
+
+    document.getElementById('app-sub').textContent =
+      t < 2.4 ? 'Menu' :
+      t < 6.2 ? 'Sent!' :
+      t < 16.1 ? 'Waiting...' : 'Enjoy!';
+    document.getElementById('app-sub').style.color = t >= 16.1 ? '#34D399' : (t >= 2.4 && t < 6.2 ? '#38BDF8' : '#94A3B8');
+
+    document.getElementById('api-sub').textContent =
+      t < 6.2 ? 'Ready' :
+      t < 10.2 ? 'Relaying' :
+      t < 13.8 ? 'Waiting...' :
+      t < 17.6 ? 'Serving!' : 'Messenger';
+    document.getElementById('api-sub').style.color = apiActive ? '#FDE68A' : '#94A3B8';
+
+    document.getElementById('srv-sub').textContent =
+      t < 10.2 ? 'Idle' :
+      t < 13.0 ? 'Brewing' : 'Done!';
+    document.getElementById('srv-sub').style.color = t >= 13.0 ? '#34D399' : (srvActive ? '#C4B5FD' : '#94A3B8');
+
+    // Tap ring at 2.45..3.25s
+    const tapRing = document.getElementById('tap-ring');
+    if (t >= 2.45 && t < 3.25) {
+      const tp = prog(t, 2.45, 0.75);
+      tapRing.style.opacity = ((1 - tp) * 0.9).toFixed(3);
+      tapRing.style.transform = `scale(${lerp(0.45, 1.55, easeOutCubic(tp)).toFixed(3)})`;
+    } else {
+      tapRing.style.opacity = '0';
+    }
+
+    // No-direct-access pill (3.9..6.1s)
+    const ndPill = document.getElementById('no-direct-pill');
+    if (t >= 3.9 && t < 6.1) {
+      const inP = easeOutBack(prog(t, 3.9, 0.35));
+      const outP = 1 - prog(t, 5.75, 0.35);
+      ndPill.style.opacity = (clamp(inP, 0, 1) * outP).toFixed(3);
+      ndPill.style.transform = `scale(${lerp(0.86, 1, clamp(inP, 0, 1)).toFixed(3)})`;
+    } else {
+      ndPill.style.opacity = '0';
+    }
+
+    // Request path glow & packet travel (3.0..10.4s)
+    const reqGlow = document.getElementById('path-req-glow');
+    const pktReq = document.getElementById('pkt-req');
+    if (t >= 3.0 && t < 10.4) {
+      let px = 28, py = 24, sc = 1, op = 1;
+      if (t < 6.2) {
+        const sp = easeOutBack(prog(t, 3.0, 0.45));
+        px = 28; py = 24;
+        sc = sp; op = clamp(sp, 0, 1);
+        reqGlow.style.strokeDashoffset = (820 - 115 * clamp(sp, 0, 1)).toFixed(1);
+      } else if (t < 7.6) {
+        const gp = easeInOut(prog(t, 6.2, 1.35));
+        px = lerp(28, 352, gp); py = 24;
+        reqGlow.style.strokeDashoffset = lerp(705, 410, gp).toFixed(1);
+      } else if (t < 8.3) {
+        const pulse = Math.sin(prog(t, 7.6, 0.7) * Math.PI);
+        px = 352; py = 24;
+        sc = 1 + 0.08 * pulse;
+        pktReq.style.borderColor = '#F5B942';
+        reqGlow.style.strokeDashoffset = '410';
+      } else if (t < 10.0) {
+        const gp = easeInOut(prog(t, 8.3, 1.45));
+        px = lerp(352, 676, gp); py = 24;
+        pktReq.style.borderColor = '#F5B942';
+        reqGlow.style.strokeDashoffset = lerp(410, 0, gp).toFixed(1);
+      } else {
+        const fp = prog(t, 10.0, 0.35);
+        px = 676; py = lerp(24, 82, fp);
+        sc = lerp(1, 0.55, fp); op = 1 - fp;
+        reqGlow.style.strokeDashoffset = '0';
+      }
+      if (t < 7.6) pktReq.style.borderColor = '#38BDF8';
+      pktReq.style.opacity = clamp(op, 0, 1).toFixed(3);
+      pktReq.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px) scale(${sc.toFixed(3)})`;
+    } else {
+      pktReq.style.opacity = '0';
+      reqGlow.style.strokeDashoffset = t >= 10.4 ? '0' : '820';
+      reqGlow.style.opacity = t >= 10.4 ? '0.35' : '1';
+    }
+
+    // Server brewing progress bar & blinking LEDs (10.3..13.8s)
+    const brewWrap = document.getElementById('brew-bar-wrap');
+    const brewFill = document.getElementById('brew-bar-fill');
+    const led1 = document.getElementById('srv-led-1');
+    const led2 = document.getElementById('srv-led-2');
+    if (t >= 10.3 && t < 13.8) {
+      brewWrap.style.opacity = '1';
+      const bp = easeInOut(prog(t, 10.4, 2.5));
+      brewFill.style.width = `${(bp * 100).toFixed(1)}%`;
+      led1.setAttribute('fill', Math.floor(t * 7) % 2 === 0 ? '#34D399' : '#065F46');
+      led2.setAttribute('fill', Math.floor(t * 9) % 2 === 0 ? '#F5B942' : '#78350F');
+    } else {
+      brewWrap.style.opacity = t >= 13.8 ? '0.25' : '0';
+      brewFill.style.width = t >= 13.8 ? '100%' : '0%';
+      led1.setAttribute('fill', '#34D399');
+      led2.setAttribute('fill', '#F5B942');
+    }
+
+    // Response path glow & coffee packet travel (13.6..17.55s)
+    const resGlow = document.getElementById('path-res-glow');
+    const pktRes = document.getElementById('pkt-res');
+    if (t >= 13.6 && t < 17.55) {
+      let px = 620, py = 474, sc = 1, op = 1;
+      if (t < 14.0) {
+        const sp = easeOutBack(prog(t, 13.6, 0.38));
+        px = 620; py = 474;
+        sc = sp; op = clamp(sp, 0, 1);
+        resGlow.style.strokeDashoffset = (820 - 115 * clamp(sp, 0, 1)).toFixed(1);
+      } else if (t < 15.1) {
+        const gp = easeInOut(prog(t, 14.0, 1.05));
+        px = lerp(620, 320, gp); py = 474;
+        resGlow.style.strokeDashoffset = lerp(705, 410, gp).toFixed(1);
+      } else if (t < 16.25) {
+        const gp = easeInOut(prog(t, 15.1, 1.10));
+        px = lerp(320, 20, gp); py = 474;
+        resGlow.style.strokeDashoffset = lerp(410, 0, gp).toFixed(1);
+      } else {
+        const holdPulse = Math.sin(prog(t, 16.25, 0.55) * Math.PI);
+        px = 20; py = 474;
+        sc = 1 + 0.08 * holdPulse;
+        op = 1 - prog(t, 17.25, 0.30);
+        resGlow.style.strokeDashoffset = '0';
+      }
+      pktRes.style.opacity = clamp(op, 0, 1).toFixed(3);
+      pktRes.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px) scale(${sc.toFixed(3)})`;
+    } else {
+      pktRes.style.opacity = '0';
+      resGlow.style.strokeDashoffset = t >= 17.55 ? '0' : '820';
+      resGlow.style.opacity = t >= 17.55 ? '0.35' : '1';
+    }
+
+    // Delivery sparkles burst around App node (16.2..17.5s)
+    for (const s of sparkItems) {
+      if (t >= 16.2 && t < 17.5) {
+        const sp = prog(t, 16.2, 1.15);
+        const ep = easeOutCubic(sp);
+        const cx = 168 + s.vx * ep;
+        const cy = 285 + s.vy * ep;
+        s.el.style.width = `${s.size}px`;
+        s.el.style.height = `${s.size}px`;
+        s.el.style.left = `${cx.toFixed(1)}px`;
+        s.el.style.top = `${cy.toFixed(1)}px`;
+        s.el.style.opacity = (1 - sp).toFixed(3);
+      } else {
+        s.el.style.opacity = '0';
+      }
+    }
+
+    document.getElementById('lbl-req-lane').style.opacity = (t >= 3.0 && t < 10.4) ? '0' : '0.45';
+    document.getElementById('lbl-res-lane').style.opacity = (t >= 13.5) ? '0' : '0.45';
+
+    // Finale Summary Strip (17.6..22s)
+    const fStrip = document.getElementById('finale-strip');
+    if (t >= 17.6) {
+      const fp = easeOutBack(prog(t, 17.6, 0.45));
+      fStrip.style.opacity = clamp(fp, 0, 1).toFixed(3);
+      fStrip.style.transform = `translateY(${lerp(18, 0, clamp(fp, 0, 1)).toFixed(1)}px)`;
+    } else {
+      fStrip.style.opacity = '0';
+    }
+
+    // 4. Trace Card rows state
+    setTraceRow(1, t < 2.4 ? 'idle' : (t < 6.2 ? 'active' : 'done'), '#38BDF8', 'rgba(56, 189, 248, 0.12)');
+    setTraceRow(2, t < 6.2 ? 'idle' : (t < 10.2 ? 'active' : 'done'), '#F5B942', 'rgba(245, 185, 66, 0.13)');
+    setTraceRow(3, t < 10.2 ? 'idle' : (t < 13.8 ? 'active' : 'done'), '#A78BFA', 'rgba(167, 139, 250, 0.13)');
+    setTraceRow(4, t < 13.8 ? 'idle' : (t < 17.6 ? 'active' : 'done'), '#34D399', 'rgba(52, 211, 153, 0.13)');
+
+    // 5. Bottom CTA pill (18.4..22s)
+    const cta = document.getElementById('cta-pill');
+    if (t >= 18.4) {
+      const cp = easeOutBack(prog(t, 18.4, 0.45));
+      cta.style.opacity = clamp(cp, 0, 1).toFixed(3);
+      cta.style.transform = `translate(-50%, ${lerp(16, 0, clamp(cp, 0, 1)).toFixed(1)}px)`;
+    } else {
+      cta.style.opacity = '0';
+    }
+  }
+
+  VideoScene.define({ duration: 22, fps: 30, width: 1080, height: 1920, setup, render });
+})();
+</script>
+</body>
+</html>

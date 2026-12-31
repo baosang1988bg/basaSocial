@@ -30,5 +30,9 @@
     "assumptions": "Bambu Wiki Replace hotend: đầu in gồm tản nhiệt, cổ họng, khối nhiệt, đầu phun; quạt hotend, sứ nung, cảm biến nhiệt; đầu phun 0,2/0,4/0,6/0,8 mm. PLA Basic 190–230°C (TDS). Wiki Heat creep: PLA dễ tắc nhất; Chamber temperature: PLA mềm ~45°C, máy kín nên mở cửa/nắp khi nhiệt cao.",
     "checks": "tieu_de_nho 9, tieu_de_lon 14, chữ tay ≤30"
   },
-  "notes": "Làm lại clip đầu in theo phong cách giấy cắt dán (clip 03 đã duyệt); nhân vật thu nhỏ góc dưới để nhường chỗ cho hình cắt đầu in."
+  "notes": "Làm lại clip đầu in theo phong cách giấy cắt dán (clip 03 đã duyệt); nhân vật thu nhỏ góc dưới để nhường chỗ cho hình cắt đầu in.",
+  "sources": [
+    "https://wiki.bambulab.com/en/filament-acc/filament/heat-creep",
+    "https://wiki.bambulab.com/en/software/bambu-studio/chamber-temperature"
+  ]
 }

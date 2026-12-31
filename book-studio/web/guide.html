@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BaSaSocial — Hướng Dẫn Khởi Động &amp; Sử Dụng Từ A–Z</title>
+  <style>
+    :root {
+      --bg: #f8f5ef;
+      --surface: #ffffff;
+      --surface-2: #f2ece1;
+      --border: #e5dccb;
+      --text: #221d16;
+      --muted: #675d4f;
+      --accent: #b8531b;
+      --accent-soft: #fdf0e6;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --green: #15803d;
+      --green-soft: #ecfdf3;
+      --code-bg: #1e1b18;
+      --code-text: #f5efe6;
+      --shadow: 0 4px 18px rgba(34, 29, 22, 0.06);
+      --radius: 14px;
+    }
+    [data-theme="dark"] {
+      --bg: #141210;
+      --surface: #1e1b18;
+      --surface-2: #28241f;
+      --border: #363029;
+      --text: #f5efe6;
+      --muted: #b0a594;
+      --accent: #f08446;
+      --accent-soft: #312116;
+      --blue: #60a5fa;
+      --blue-soft: #17253d;
+      --green: #4ade80;
+      --green-soft: #132c1d;
+      --code-bg: #0f0d0b;
+      --code-text: #f5efe6;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 24px;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: grid; place-items: center; font-size: 20px;
+      background: var(--accent-soft); border: 1px solid var(--border);
+    }
+    .brand h1 { margin: 0; font-size: 16px; line-height: 1.2; }
+    .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      text-decoration: none; cursor: pointer; transition: 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { opacity: 0.92; color: #fff; }
+
+    /* OS Switcher */
+    .os-switch {
+      display: inline-flex; padding: 3px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .os-btn {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 5px 11px; border-radius: 7px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .os-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+    /* Layout */
+    .layout {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 28px;
+      padding: 24px 24px 80px;
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; padding: 16px 14px 60px; }
+      .sidebar { position: static !important; max-height: none !important; }
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      align-self: start;
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .toc-title {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); font-weight: 700; margin: 0 0 10px;
+    }
+    .toc a {
+      display: block; padding: 6px 10px; margin: 2px 0; border-radius: 8px;
+      font-size: 13px; color: var(--muted); text-decoration: none;
+      border-left: 2px solid transparent; transition: 0.12s;
+    }
+    .toc a.sub { padding-left: 20px; font-size: 12.5px; }
+    .toc a:hover { background: var(--surface-2); color: var(--text); }
+    .toc a.active {
+      background: var(--accent-soft); color: var(--accent);
+      border-left-color: var(--accent); font-weight: 600;
+    }
+
+    /* Main Content */
+    .content { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+    .hero {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+    }
+    .hero-tag {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12px; font-weight: 600; color: var(--accent); margin-bottom: 10px;
+    }
+    .hero h2 { margin: 0 0 8px; font-size: 26px; line-height: 1.25; }
+    .hero p { margin: 0 0 16px; color: var(--muted); max-width: 780px; }
+    .quick-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 80px;
+    }
+    .card h2 {
+      margin: 0 0 14px; font-size: 20px; display: flex; align-items: center; gap: 8px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .card h3 { margin: 22px 0 10px; font-size: 16px; color: var(--accent); }
+    .card h4 { margin: 16px 0 8px; font-size: 14.5px; }
+    .card p { margin: 8px 0; }
+    .card ul, .card ol { margin: 8px 0 12px; padding-left: 22px; }
+    .card li { margin: 5px 0; }
+
+    /* Notice boxes */
+    .callout {
+      padding: 12px 16px; border-radius: 10px; margin: 14px 0; font-size: 13.5px;
+      border-left: 4px solid var(--accent); background: var(--accent-soft);
+    }
+    .callout.info { border-left-color: var(--blue); background: var(--blue-soft); }
+    .callout.ok { border-left-color: var(--green); background: var(--green-soft); }
+
+    /* Grids */
+    .module-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px; margin: 14px 0;
+    }
+    .mod-box {
+      padding: 14px 16px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .mod-box .mod-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .mod-box strong { font-size: 14.5px; }
+    .mod-port {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px; padding: 2px 7px; border-radius: 6px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--accent);
+    }
+    .mod-box p { margin: 0; font-size: 13px; color: var(--muted); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 12px 0; border-radius: 10px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 700; font-size: 12.5px; }
+    tr:last-child td { border-bottom: 0; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em; padding: 2px 6px; border-radius: 5px;
+      background: var(--surface-2); color: var(--accent);
+    }
+
+    /* Code blocks with copy */
+    .code-block {
+      position: relative; margin: 10px 0 14px; border-radius: 11px;
+      background: var(--code-bg); color: var(--code-text); overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .code-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 12px; background: rgba(255,255,255,0.06);
+      font-size: 11.5px; color: #b7ada0; border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .copy-btn {
+      border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08);
+      color: #f5efe6; font-size: 11.5px; padding: 3px 9px; border-radius: 6px; cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.18); }
+    .code-block pre {
+      margin: 0; padding: 13px 15px; overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.8px; line-height: 1.55;
+    }
+    .code-block pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+    /* OS visibility */
+    body[data-os="mac"] .only-win { display: none !important; }
+    body[data-os="win"] .only-mac { display: none !important; }
+
+    /* Step badges */
+    .step-row { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0 8px; }
+    .step-num {
+      flex: 0 0 30px; height: 30px; border-radius: 50%;
+      background: var(--accent); color: #fff; font-weight: 700; font-size: 13.5px;
+      display: grid; place-items: center; margin-top: 2px;
+    }
+    .step-body { flex: 1; min-width: 0; }
+    .step-body h3 { margin: 2px 0 8px; }
+
+    /* Visual Figures / Screenshots */
+    figure.shot {
+      margin: 16px 0; padding: 10px; border-radius: 13px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    figure.shot img {
+      display: block; width: 100%; height: auto; border-radius: 8px;
+      cursor: zoom-in; border: 1px solid var(--border); transition: transform 0.15s;
+    }
+    figure.shot img:hover { opacity: 0.96; }
+    figure.shot figcaption {
+      margin-top: 8px; font-size: 12.5px; color: var(--muted);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    /* Flow diagrams (inline SVG) */
+    .diagram-box {
+      margin: 14px 0; padding: 16px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border); overflow-x: auto;
+    }
+    .diagram-box svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 200; display: none;
+      align-items: center; justify-content: center; flex-direction: column; gap: 10px;
+      background: rgba(12, 10, 8, 0.88); padding: 24px; cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 95vw; max-height: 86vh; border-radius: 10px; box-shadow: 0 12px 48px rgba(0,0,0,0.5); }
+    .lightbox p { color: #eee; margin: 0; font-size: 13.5px; text-align: center; }
+  </style>
+</head>
+<body data-os="mac">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">📖</div>
+      <div>
+        <h1>BaSaSocial — Hướng Dẫn Từ A–Z</h1>
+        <p>Tự cài đặt &amp; vận hành toàn bộ hệ thống không cần hỏi thêm</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <div class="os-switch" role="group" aria-label="Chọn hệ điều hành">
+        <button class="os-btn active" data-set-os="mac" type="button">🍎 macOS</button>
+        <button class="os-btn" data-set-os="win" type="button">🪟 Windows</button>
+      </div>
+      <a class="btn btn-primary" href="/">🎬 Mở Book Studio (:7799)</a>
+      <a class="btn" href="http://127.0.0.1:7800" target="_blank">📡 Trend Radar (:7800)</a>
+      <button class="btn" id="themeBtn" type="button" title="Đổi giao diện Sáng / Tối">🌓</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="toc-title">Mục lục nhanh</div>
+      <nav class="toc" id="tocNav">
+        <a href="#tong-quan">1. Tổng quan &amp; Sơ đồ</a>
+        <a href="#phan-mem-nen">2. Phần mềm nền cần có</a>
+        <a href="#cai-dat">3. Cài đặt dự án từ đầu</a>
+        <a href="#book-studio" class="sub">4.1. Book Studio (150 Sách)</a>
+        <a href="#trend-radar" class="sub">4.2. BASA3D Trend Radar</a>
+        <a href="#kenh-faceless" class="sub">4.3. BASA3D &amp; 6 kênh Faceless</a>
+        <a href="#papercraft" class="sub">4.4. Papercraft 3D Pop-up</a>
+        <a href="#marketing-mcp" class="sub">4.5. Marketing &amp; Postiz MCP</a>
+        <a href="#dong-bo-git">5. Đồng bộ 2 máy (Mac ↔ Win)</a>
+        <a href="#tra-cuu">6. Bảng lệnh &amp; AI Skills</a>
+        <a href="#xu-ly-loi">7. Xử lý 8 lỗi thường gặp</a>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <section class="hero">
+        <span class="hero-tag">Nhánh chính: dev · 0 API key trả phí · Chạy 100% cục bộ</span>
+        <h2>Bắt đầu với BaSaSocial trong 15 phút</h2>
+        <p>Hệ sinh thái nội bộ sản xuất video ngắn dọc <strong>9:16</strong> (TikTok, Facebook Reels, YouTube Shorts, Instagram Reels) cho shop đồ in 3D <strong>BASA3D</strong>, series <strong>150 Sách Hay</strong> và hệ <strong>6 kênh Faceless</strong>. Bấm nút <strong>🍎 macOS / 🪟 Windows</strong> ở góc trên phải để đổi toàn bộ lệnh sang đúng máy bạn đang dùng.</p>
+        <div class="quick-pills">
+          <span class="pill">🎬 Book Studio: <code>:7799</code></span>
+          <span class="pill">📡 Trend Radar: <code>:7800</code></span>
+          <span class="pill">🎙️ VieNeu-TTS: 13 giọng Việt offline</span>
+          <span class="pill">✂️ Xuất thẳng CapCut Desktop</span>
+          <span class="pill">🤖 19 AI Skills tích hợp</span>
+        </div>
+      </section>
+
+      <!-- 1. TỔNG QUAN -->
+      <section class="card" id="tong-quan">
+        <h2>1. Tổng quan &amp; Sơ đồ hệ sinh thái</h2>
+
+        <div class="diagram-box" aria-label="Sơ đồ kiến trúc tổng thể BaSaSocial">
+          <svg viewBox="0 0 980 230" width="980" height="230" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,sans-serif">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#b8531b"/>
+              </marker>
+            </defs>
+            <!-- Column 1 -->
+            <rect x="12" y="20" width="195" height="74" rx="12" fill="#fff7ed" stroke="#f08446" stroke-width="1.6"/>
+            <text x="110" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#7c2d12">📡 Trend Radar (:7800)</text>
+            <text x="110" y="65" text-anchor="middle" font-size="11" fill="#675d4f">Printables · Bilibili TQ</text>
+            <text x="110" y="81" text-anchor="middle" font-size="11" fill="#675d4f">MakerWorld CN → Ý tưởng</text>
+
+            <rect x="12" y="130" width="195" height="74" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.6"/>
+            <text x="110" y="156" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">🤖 19 AI Skills</text>
+            <text x="110" y="175" text-anchor="middle" font-size="11" fill="#475569">basa3d · book-hybrid</text>
+            <text x="110" y="191" text-anchor="middle" font-size="11" fill="#475569">faceless · papercraft 3D</text>
+
+            <!-- Column 2 -->
+            <rect x="260" y="65" width="210" height="96" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="365" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#78350f">🎬 Book Studio (:7799)</text>
+            <text x="365" y="116" text-anchor="middle" font-size="11.5" fill="#574a38">150 Sách Hay + 7 Kênh</text>
+            <text x="365" y="133" text-anchor="middle" font-size="11" fill="#574a38">Storyboard · Live Preview 9:16</text>
+            <text x="365" y="149" text-anchor="middle" font-size="11" fill="#574a38">Timeline 2 Track · Sửa trực tiếp</text>
+
+            <!-- Column 3 -->
+            <rect x="525" y="20" width="200" height="74" rx="12" fill="#ecfdf3" stroke="#16a34a" stroke-width="1.6"/>
+            <text x="625" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">🎙️ VieNeu-TTS (.venv-tts)</text>
+            <text x="625" y="65" text-anchor="middle" font-size="11" fill="#475569">13 giọng Việt offline (0đ)</text>
+            <text x="625" y="81" text-anchor="middle" font-size="11" fill="#475569">+ edge-tts / Kokoro EN</text>
+
+            <rect x="525" y="130" width="200" height="74" rx="12" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.6"/>
+            <text x="625" y="156" text-anchor="middle" font-size="13" font-weight="700" fill="#581c87">⚙️ LumReels (lumreels/)</text>
+            <text x="625" y="175" text-anchor="middle" font-size="11" fill="#475569">Render HTML/SVG → MP4</text>
+            <text x="625" y="191" text-anchor="middle" font-size="11" fill="#475569">1080×1920 · Sync qua clips/</text>
+
+            <!-- Column 4 -->
+            <rect x="775" y="20" width="192" height="74" rx="12" fill="#ffffff" stroke="#b8531b" stroke-width="1.6"/>
+            <text x="871" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#221d16">🎞️ MP4 &amp; CapCut</text>
+            <text x="871" y="65" text-anchor="middle" font-size="11" fill="#675d4f">videos/ · books/renders/</text>
+            <text x="871" y="81" text-anchor="middle" font-size="11" fill="#675d4f">Xuất Draft CapCut đa lớp</text>
+
+            <rect x="775" y="130" width="192" height="74" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+            <text x="871" y="156" text-anchor="middle" font-size="13" font-weight="700" fill="#0c4a6e">📣 Postiz MCP</text>
+            <text x="871" y="175" text-anchor="middle" font-size="11" fill="#475569">Caption đa nền tảng</text>
+            <text x="871" y="191" text-anchor="middle" font-size="11" fill="#475569">Mặc định tạo Draft duyệt tay</text>
+
+            <!-- Arrows -->
+            <path d="M 207 57 L 254 96" stroke="#b8531b" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+            <path d="M 207 167 L 254 130" stroke="#b8531b" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+            <path d="M 470 96 L 519 60" stroke="#b8531b" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+            <path d="M 470 130 L 519 162" stroke="#b8531b" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+            <path d="M 625 94 L 625 124" stroke="#b8531b" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+            <path d="M 725 150 L 770 72" stroke="#b8531b" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+            <path d="M 871 94 L 871 124" stroke="#b8531b" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+          </svg>
+        </div>
+
+        <div class="module-grid">
+          <div class="mod-box">
+            <div class="mod-head"><strong>1. Book Studio</strong><span class="mod-port">:7799</span></div>
+            <p>Web UI biên tập 150 Sách Hay + quản lý Kênh &amp; BASA3D, nghe thử giọng Việt offline, sửa trực tiếp trên khung 9:16, xuất MP4 &amp; CapCut.</p>
+          </div>
+          <div class="mod-box">
+            <div class="mod-head"><strong>2. Trend Radar</strong><span class="mod-port">:7800</span></div>
+            <p>Quét trend in 3D đa nguồn (Printables 8 bảng, Bilibili TQ, MakerWorld CN), chấm điểm 0–100đ, kiểm tra bản quyền bán hàng &amp; Hàng đợi In/Quay.</p>
+          </div>
+          <div class="mod-box">
+            <div class="mod-head"><strong>3. LumReels Engine</strong><span class="mod-port">lumreels/</span></div>
+            <p>Lõi render HTML/SVG/WebGL → MP4 dọc 1080×1920 kèm nhạc &amp; SFX. Repo ngoài (gitignore), đồng bộ nguồn nhẹ giữa các máy qua <code>clips/</code>.</p>
+          </div>
+          <div class="mod-box">
+            <div class="mod-head"><strong>4. Hệ 7 Kênh</strong><span class="mod-port">channels/</span></div>
+            <p>BASA3D + 6 kênh Faceless Việt/Anh (Sử Việt 30s, What If? Lab, Con Số Biết Nói, Tin Nhắn Đêm, Inside The Machine, Mildly Unfortunate).</p>
+          </div>
+          <div class="mod-box">
+            <div class="mod-head"><strong>5. Papercraft 3D</strong><span class="mod-port">papercraft-demo/</span></div>
+            <p>Dựng đoạn Hook 3D giấy cắt dán bật mở (Three.js + WebCodecs) ghép vào đầu video sách để kéo retention 3 giây đầu.</p>
+          </div>
+          <div class="mod-box">
+            <div class="mod-head"><strong>6. Marketing &amp; MCP</strong><span class="mod-port">.mcp.json</span></div>
+            <p>19 AI Skills (caption, ads, SEO) kết nối CapCut MCP, Postiz MCP (tạo nháp đa nền tảng), Markifact (đọc báo cáo quảng cáo).</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Lưu ý quan trọng về Git:</strong> Nhánh làm việc chính là <code>dev</code> (không dùng nhánh <code>main</code> cũ). Các thư mục nặng <code>lumreels/</code>, <code>.venv-tts/</code>, <code>videos/</code>, <code>books/renders/</code> nằm trong <code>.gitignore</code> nên máy mới cần cài theo <strong>Mục 3</strong> bên dưới.
+        </div>
+      </section>
+
+      <!-- 2. PHẦN MỀM NỀN -->
+      <section class="card" id="phan-mem-nen">
+        <h2>2. Phần mềm nền cần có (Cài 1 lần)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Công cụ</th><th>Phiên bản</th><th>Dùng cho việc gì</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Git</strong></td><td>Bản mới</td><td>Clone repo và đồng bộ nhánh <code>dev</code></td></tr>
+              <tr><td><strong>Node.js</strong></td><td><strong>≥ 22 LTS</strong></td><td>Chạy Book Studio, Trend Radar, scripts và LumReels</td></tr>
+              <tr><td><strong>Google Chrome</strong></td><td>Bản ổn định</td><td>Render khung hình LumReels / Papercraft &amp; chạy test E2E</td></tr>
+              <tr><td><strong>ffmpeg &amp; ffprobe</strong></td><td>Có trong <code>PATH</code></td><td>Đóng gói MP4, trộn giọng đọc / nhạc / SFX, CapCut MCP</td></tr>
+              <tr><td><strong>Python</strong></td><td><strong>3.10 – 3.12</strong> (khuyên 3.11)</td><td>Chạy giọng Việt <strong>VieNeu-TTS v3 Turbo</strong> offline &amp; <code>edge-tts</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="only-mac">
+          <div class="code-block">
+            <div class="code-head"><span>macOS — Kiểm tra &amp; cài thiếu bằng Homebrew</span><button class="copy-btn" type="button">📋 Copy</button></div>
+            <pre><code># Kiểm tra máy đã có sẵn chưa:
+git --version &amp;&amp; node -v &amp;&amp; ffmpeg -version | head -n 1 &amp;&amp; python3 --version
+
+# Nếu thiếu công cụ nào, cài nhanh qua Homebrew:
+brew install git node@22 ffmpeg python@3.11
+brew install --cask google-chrome</code></pre>
+          </div>
+        </div>
+
+        <div class="only-win">
+          <div class="code-block">
+            <div class="code-head"><span>Windows (PowerShell) — Kiểm tra &amp; cài thiếu bằng winget</span><button class="copy-btn" type="button">📋 Copy</button></div>
+            <pre><code># Kiểm tra máy đã có sẵn chưa:
+git --version; node -v; ffmpeg -version | Select-Object -First 1; py --version
+
+# Nếu thiếu, cài nhanh qua winget (xong nhớ mở lại PowerShell):
+winget install Git.Git OpenJS.NodeJS.LTS Gyan.FFmpeg Python.Python.3.11 Google.Chrome</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. CÀI ĐẶT TỪ ĐẦU -->
+      <section class="card" id="cai-dat">
+        <h2>3. Cài đặt dự án từ đầu (Từng bước 3.1 → 3.5)</h2>
+
+        <div class="step-row">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h3>Clone repo và chuyển sang nhánh <code>dev</code></h3>
+            <p>Thư mục gốc <code>BaSaSocial</code> <strong>không cần <code>npm install</code></strong> (Web UI &amp; API dùng 100% Node built-in).</p>
+            <div class="code-block">
+              <div class="code-head"><span>Clone &amp; checkout dev</span><button class="copy-btn" type="button">📋 Copy</button></div>
+              <pre><code>git clone git@github.com:baosang1988bg/basaSocial.git BaSaSocial
+# (Hoặc HTTPS nếu chưa cài SSH: git clone https://github.com/baosang1988bg/basaSocial.git BaSaSocial)
+cd BaSaSocial
+git checkout dev &amp;&amp; git pull origin dev</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-row">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h3>Cài lõi render video <code>lumreels/</code></h3>
+            <p>Lệnh <code>npm install</code> sẽ tự động tải đủ 25 họ font Việt và kiểm tra Chrome/ffmpeg.</p>
+            <div class="code-block">
+              <div class="code-head"><span>Cài đặt lumreels/ bên trong BaSaSocial</span><button class="copy-btn" type="button">📋 Copy</button></div>
+              <pre><code>git clone https://github.com/lumtekvn/lumreels.git lumreels
+cd lumreels &amp;&amp; npm install &amp;&amp; cd ..</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-row">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h3>Cài giọng đọc tiếng Việt offline (<code>.venv-tts</code>) &amp; tạo <code>lumreels/.env</code></h3>
+            <div class="only-mac">
+              <div class="code-block">
+                <div class="code-head"><span>macOS — Tạo .venv-tts và cài VieNeu-TTS + edge-tts</span><button class="copy-btn" type="button">📋 Copy</button></div>
+                <pre><code>python3.11 -m venv .venv-tts
+.venv-tts/bin/pip install --upgrade pip
+.venv-tts/bin/pip install vieneu edge-tts
+
+# (Tuỳ chọn nếu làm kênh tiếng Anh what-if-30s / inside-the-machine:)
+# .venv-tts/bin/pip install kokoro soundfile
+
+# Tự tạo file lumreels/.env với đúng đường dẫn tuyệt đối của máy bạn:
+cat &lt;&lt;EOF &gt; lumreels/.env
+OUTPUT_DIR=../videos
+LUMREELS_PYTHON=$(pwd)/.venv-tts/bin/python
+HF_HUB_DISABLE_XET=1
+EOF</code></pre>
+              </div>
+            </div>
+            <div class="only-win">
+              <div class="code-block">
+                <div class="code-head"><span>Windows (PowerShell) — Tạo .venv-tts và cài VieNeu-TTS + edge-tts</span><button class="copy-btn" type="button">📋 Copy</button></div>
+                <pre><code>py -3.11 -m venv .venv-tts
+.\.venv-tts\Scripts\pip.exe install --upgrade pip
+.\.venv-tts\Scripts\pip.exe install vieneu edge-tts
+
+# (Tuỳ chọn nếu làm kênh tiếng Anh what-if-30s / inside-the-machine:)
+# .\.venv-tts\Scripts\pip.exe install kokoro soundfile
+
+# Tự tạo file lumreels/.env với đúng đường dẫn tuyệt đối của máy bạn:
+@"
+OUTPUT_DIR=../videos
+LUMREELS_PYTHON=$PWD\.venv-tts\Scripts\python.exe
+HF_HUB_DISABLE_XET=1
+"@ | Set-Content -Encoding UTF8 lumreels\.env</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-row">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h3>Nạp nguồn clip sẵn có vào LumReels</h3>
+            <div class="code-block">
+              <div class="code-head"><span>Đồng bộ clips/ → lumreels/jobs/</span><button class="copy-btn" type="button">📋 Copy</button></div>
+              <pre><code>node scripts/sync-clips.mjs import
+node scripts/sync-clips.mjs status</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-row">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <h3>Chạy test xác nhận &amp; khởi động Web UI</h3>
+            <div class="code-block">
+              <div class="code-head"><span>Smoke test &amp; chạy 2 ứng dụng chính</span><button class="copy-btn" type="button">📋 Copy</button></div>
+              <pre><code># 1. Kiểm tra nhanh (tất cả PASS là sẵn sàng):
+npm run test:books
+
+# 2. Mở Book Studio (http://127.0.0.1:7799):
+npm run books:studio
+
+# 3. (Mở thêm Terminal khác) Mở BASA3D Trend Radar (http://127.0.0.1:7800):
+npm run trend:radar</code></pre>
+            </div>
+            <div class="callout info">
+              <strong>Cài bổ sung (chỉ khi cần):</strong>
+              CapCut MCP → <code>cd tools/capcut-mcp &amp;&amp; npm install</code> (tạo 1 draft mẫu có lớp text tên khớp <code>CAPCUT_TEMPLATE_DRAFT</code> trong <code>.mcp.json</code>).
+              Papercraft render video → <code>pip install numpy pillow playwright &amp;&amp; playwright install chromium</code>.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4.1 BOOK STUDIO -->
+      <section class="card" id="book-studio">
+        <h2>4.1. Book Studio — Làm video 150 Sách Hay (<code>:7799</code>)</h2>
+        <p>Mở <strong><a href="/" style="color:var(--accent)">http://127.0.0.1:7799</a></strong> sau khi chạy <code>npm run books:studio</code>.</p>
+
+        <figure class="shot">
+          <img src="/guide-assets/01-book-studio-books.jpg" alt="Giao diện 3 cột Book Studio — Chế độ 150 Sách Hay" />
+          <figcaption><span>Giao diện 3 cột Book Studio: Chọn sách/tập (trái) · Kịch bản &amp; Storyboard (giữa) · Live Preview 9:16 (phải)</span><span>🔍 Bấm ảnh để phóng to</span></figcaption>
+        </figure>
+
+        <h3>Quy trình 4 bước ra 1 video hoàn chỉnh (0 API key)</h3>
+        <div class="diagram-box">
+          <svg viewBox="0 0 960 92" width="960" height="92" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,sans-serif">
+            <defs>
+              <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#b8531b"/>
+              </marker>
+            </defs>
+            <rect x="8" y="14" width="212" height="64" rx="11" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="114" y="40" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a">1. Kịch bản &amp; Giọng đọc</text>
+            <text x="114" y="59" text-anchor="middle" font-size="11" fill="#475569">Lưu + Xem trước VieNeu-TTS</text>
+
+            <rect x="252" y="14" width="212" height="64" rx="11" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6"/>
+            <text x="358" y="40" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7c2d12">2. Dựng hình Hybrid</text>
+            <text x="358" y="59" text-anchor="middle" font-size="11" fill="#675d4f">5s trên Web hoặc Skill vẽ tranh</text>
+
+            <rect x="496" y="14" width="212" height="64" rx="11" fill="#fefce8" stroke="#ca8a04" stroke-width="1.6"/>
+            <text x="602" y="40" text-anchor="middle" font-size="12.5" font-weight="700" fill="#713f12">3. Tinh chỉnh &amp; QA</text>
+            <text x="602" y="59" text-anchor="middle" font-size="11" fill="#57534e">Sửa trực tiếp 9:16 + 16 Khung</text>
+
+            <rect x="740" y="14" width="212" height="64" rx="11" fill="#ecfdf3" stroke="#16a34a" stroke-width="1.6"/>
+            <text x="846" y="40" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14532d">4. Xuất MP4 / CapCut</text>
+            <text x="846" y="59" text-anchor="middle" font-size="11" fill="#475569">Bản đăng delivery hoặc Draft</text>
+
+            <path d="M 220 46 L 246 46" stroke="#b8531b" stroke-width="2" marker-end="url(#arr2)"/>
+            <path d="M 464 46 L 490 46" stroke="#b8531b" stroke-width="2" marker-end="url(#arr2)"/>
+            <path d="M 708 46 L 734 46" stroke="#b8531b" stroke-width="2" marker-end="url(#arr2)"/>
+          </svg>
+        </div>
+
+        <ol>
+          <li><strong>Duyệt kịch bản &amp; giọng đọc:</strong> Chọn sách &amp; tập (hoặc bấm <code>+ Tập mới</code>) → sửa Hook, Lời đọc chính, Quote Card, CTA, chọn giọng VieNeu (<em>Trúc Ly, Hải Đăng, Thiện Minh…</em>) → bấm <strong>💾 Lưu kịch bản</strong> → bấm <strong>⚡ Xem trước (có tiếng)</strong>. Nếu thanh Timeline phía dưới báo đỏ chồng câu, bấm <strong>⚡ Tự giãn chống chồng câu</strong>.</li>
+          <li><strong>Dựng hình Hybrid (2 cách, đều 0 API key):</strong>
+            <ul>
+              <li><strong>Cách A (nhanh &lt; 5s trên Web):</strong> Bấm <strong>🧩 Tự dựng Hybrid</strong> để tự chia câu vào 5 khuôn Infographic giấy cắt dán.</li>
+              <li><strong>Cách B (đẹp chuẩn bộ tranh vẽ đồng nhất):</strong> Bấm <strong>📋 Lệnh vẽ tranh</strong> rồi dán vào chat Antigravity / Claude → AI tự chạy skill <code>book-hybrid-visuals</code>.</li>
+            </ul>
+          </li>
+          <li><strong>Tinh chỉnh trực tiếp (WYSIWYG):</strong> Bấm <strong>🎨 Đổi hình</strong> trên từng thẻ Storyboard hoặc bật <strong>✏️ Sửa trực tiếp</strong> ngay trên khung 9:16 để kéo zoom ảnh / sửa phụ đề, rồi mở tab <strong>🖼️ 16 Khung</strong> duyệt nhanh toàn tập.</li>
+          <li><strong>Xuất thành phẩm:</strong> Chọn chất lượng <strong>Bản đăng (delivery)</strong> → bấm <strong>🎬 Gen Video MP4</strong> (file lưu tại <code>books/renders/&lt;bookId&gt;/&lt;epId&gt;/out.mp4</code>) hoặc bấm <strong>✂️ CapCut</strong> để đẩy sang CapCut Desktop.</li>
+        </ol>
+
+        <figure class="shot">
+          <img src="/guide-assets/05-hybrid-16frames-preview.jpg" alt="Lưới 16 khung QA — Việt Nam Phong Tục tập 1" />
+          <figcaption><span>Thành phẩm lưới 16 khung QA thực tế của tập Việt Nam Phong Tục (tranh minh họa + Polaroid + So sánh 2 vế + Cầu nối thời gian + Trích dẫn + Bìa 3D)</span><span>🔍 Bấm để xem chi tiết</span></figcaption>
+        </figure>
+      </section>
+
+      <!-- 4.2 TREND RADAR -->
+      <section class="card" id="trend-radar">
+        <h2>4.2. BASA3D Trend Radar — Săn trend in 3D (<code>:7800</code>)</h2>
+        <p>Chạy <code>npm run trend:radar</code> rồi mở <strong><a href="http://127.0.0.1:7800" target="_blank" style="color:var(--accent)">http://127.0.0.1:7800</a></strong>.</p>
+
+        <figure class="shot">
+          <img src="/guide-assets/03-trend-radar-dashboard.jpg" alt="Giao diện BASA3D Trend Radar — Thống kê Cụm Chủ Đề và Top 5 Cơ Hội" />
+          <figcaption><span>Tab Thống Kê &amp; List Sẵn: 5 chỉ số KPI, biểu đồ Cụm Chủ Đề (cam = Printables, đỏ = Sóng Trung Quốc) và Top 5 Cơ Hội</span><span>🔍 Bấm ảnh để phóng to</span></figcaption>
+        </figure>
+
+        <h3>Quy trình săn trend chuẩn 10 phút / tuần</h3>
+        <ol>
+          <li>Bấm <strong>⚡ Quét toàn bộ Radar</strong> (~5 giây) để gom đồng thời 8 bảng Printables + 4 nhóm từ khoá Bilibili TQ + list MakerWorld China đã nạp.</li>
+          <li>Nhìn biểu đồ <strong>Cụm Chủ Đề Đang Nóng</strong> (nhãn <code>🇨🇳 Sóng TQ</code> thường đi trước VN 2–4 tuần) — bấm thẳng vào 1 cụm để lọc.</li>
+          <li>Bật bộ lọc ưu tiên: <strong>🔥 Chỉ ≥ 75đ</strong> + <strong>✅ Thương mại OK</strong> <em>(bắt buộc bật nếu in bán/chạy ads)</em> + <strong>🧩 Dễ in / Clip ngắn</strong> + <strong>⭐ Đa bảng</strong>.</li>
+          <li>Muốn săn thêm mẫu ít đụng hàng từ Trung Quốc → chuyển sang tab <strong>🔍 Tìm Sâu &amp; Nguồn Mở Rộng</strong> bên dưới rồi dùng 10 lối tắt MakerWorld China + nút <strong>📥 Nạp list MW China</strong>.</li>
+          <li>Bấm <strong>+ Lưu</strong> → sang tab <strong>🎬 Hàng đợi In &amp; Quay</strong> ghi chú màu nhựa, Hook 2s đầu và bấm <strong>📥 Xuất kế hoạch (.md)</strong>.</li>
+        </ol>
+
+        <figure class="shot">
+          <img src="/guide-assets/04-trend-radar-explore.jpg" alt="Tab Tìm Sâu &amp; 10 lối tắt MakerWorld China" />
+          <figcaption><span>Tab Tìm Sâu &amp; Nguồn Mở Rộng: Tự dịch từ khoá Việt/Anh sang tiếng Trung khi bấm Tìm MW China</span><span>🔍 Bấm ảnh để phóng to</span></figcaption>
+        </figure>
+
+        <div class="callout ok">
+          <strong>Nguyên tắc tránh bóp view:</strong> Học nhịp cắt &amp; ý tưởng từ Trend Radar, nhưng <strong>tự in và tự quay 100% nguyên bản</strong> bằng máy in &amp; bàn tay của shop — không tải clip người khác cắt lại/lật gương.
+        </div>
+      </section>
+
+      <!-- 4.3 KÊNH & FACELESS -->
+      <section class="card" id="kenh-faceless">
+        <h2>4.3. Làm &amp; render video cho BASA3D và 6 kênh Faceless</h2>
+        <p>Danh sách 7 kênh nằm trong <code>channels/registry.json</code>: <strong>BASA3D</strong> (mẫu <code>011</code>, 25s), <strong>Sử Việt 30s</strong>, <strong>What If? Lab</strong> (EN), <strong>Con Số Biết Nói</strong>, <strong>Tin Nhắn Đêm</strong>, <strong>Inside The Machine</strong> (EN), <strong>Mildly Unfortunate</strong> (EN).</p>
+
+        <h3>Cách 1 — Quản lý &amp; sửa trực tiếp trên Book Studio (dễ nhất)</h3>
+        <p>Ở cột trái Book Studio (<code>:7799</code>), bấm chuyển từ <code>📚 150 Sách</code> sang <strong>🎬 Kênh &amp; BASA3D</strong> để xem cả 25+ clip, sửa lời đọc/phát âm <code>say</code>, bấm <code>Sync clips/</code> và render MP4 1 chạm.</p>
+
+        <figure class="shot">
+          <img src="/guide-assets/02-book-studio-channels.jpg" alt="Book Studio — Chế độ quản lý Kênh &amp; BASA3D" />
+          <figcaption><span>Chế độ Kênh &amp; BASA3D: sửa mốc thời gian đọc t, phiên âm phát âm tiếng Việt (vd "ba đê", "phai ét tê lờ") và Live Preview 25s</span><span>🔍 Bấm ảnh để phóng to</span></figcaption>
+        </figure>
+
+        <h3>Cách 2 — Giao cho AI Agent làm trọn gói</h3>
+        <ul>
+          <li>Nhắn trong Antigravity / Claude Code: <em>"Làm cho mình 1 video mẹo in 3D cho kênh BASA3D về [chủ đề]"</em> → tự kích hoạt skill <code>basa3d-video</code>.</li>
+          <li>Hoặc: <em>"Làm 1 tập mới cho kênh Sử Việt 30s về [chủ đề]"</em> → tự kích hoạt skill <code>faceless-channel</code>.</li>
+        </ul>
+
+        <h3>Cách 3 — Render thủ công bằng CLI LumReels</h3>
+        <div class="code-block">
+          <div class="code-head"><span>LumReels CLI — Tạo, duyệt 16 khung, render &amp; đồng bộ</span><button class="copy-btn" type="button">📋 Copy</button></div>
+          <pre><code>cd lumreels
+# 1. Tạo job (luôn để --voice none trước khi sửa audio.json)
+node cli.mjs make --template 011 --content ../content/file.txt --duration 25 --mode manual --music auto --voice none --json
+
+# 2. Xuất lưới 16 khung để duyệt trước khi render nặng
+node engine/preview.mjs jobs/&lt;JOB_ID&gt;/scene -o jobs/&lt;JOB_ID&gt;/preview.jpg
+
+# 3. Sau khi đổi job.json audio.voice = "auto", render bản phát hành:
+node cli.mjs render &lt;JOB_ID&gt; --quality delivery
+
+# 4. Nếu log.txt có dòng "lấn sang", dời mốc t trong audio.json rồi trộn lại tiếng (không cần render lại hình):
+node cli.mjs audio &lt;JOB_ID&gt; --export
+
+# 5. Đẩy nguồn nhẹ về clips/ trước khi commit Git:
+cd .. &amp;&amp; node scripts/sync-clips.mjs export &lt;JOB_ID&gt;</code></pre>
+        </div>
+      </section>
+
+      <!-- 4.4 PAPERCRAFT -->
+      <section class="card" id="papercraft">
+        <h2>4.4. Papercraft 3D Pop-up — Đoạn Hook 3D giấy cắt dán</h2>
+        <p>Dùng cho 4–7 giây Hook mở đầu hoặc beat mô tả không gian (làng quê, phố cổ, chiến trường) — dựng bằng Three.js chạy ngay trên trình duyệt, <strong>0 API vẽ ảnh</strong>. Hai bản demo sẵn có nằm ở <code>papercraft-demo/vn-phong-tuc-hook/</code> và <code>papercraft-demo/hoi-an-dusk/</code>.</p>
+
+        <figure class="shot">
+          <img src="/guide-assets/06-papercraft-3d-showcase.jpg" alt="Thành phẩm Papercraft 3D Pop-up — Việt Nam Phong Tục và Hội An" />
+          <figcaption><span>Trái: Hook 3D Pop-up đã ghép hoàn chỉnh vào khung Book Studio (Việt Nam Phong Tục) · Phải: Demo Hội An hoàng hôn</span><span>🔍 Bấm ảnh để phóng to</span></figcaption>
+        </figure>
+        <p>Để tạo cảnh mới, chỉ cần nhắn AI: <em>"Tạo cảnh 3D pop-up papercraft cho hook tập [tên tập]"</em> (kích hoạt skill <code>papercraft</code>). Xem chi tiết kiến trúc ghép vào Book Studio trong file <code>book-studio/PAPERCRAFT_PLAN.md</code>.</p>
+      </section>
+
+      <!-- 4.5 MARKETING & POSTIZ -->
+      <section class="card" id="marketing-mcp">
+        <h2>4.5. Marketing, viết Caption &amp; đẩy nháp lên Postiz MCP</h2>
+        <p>File <code>.mcp.json</code> đã cấu hình sẵn 4 MCP server: <code>lumreels</code>, <code>capcut</code>, <code>postiz</code> và <code>markifact</code>. Ngữ cảnh thương hiệu chuẩn nằm tại <code>.agents/product-marketing.md</code>.</p>
+        <ul>
+          <li><strong>Chuẩn bị bài đăng đa nền tảng:</strong> Nhắn AI <em>"Viết caption đa nền tảng và tạo bài nháp trên Postiz cho video [tên video] của kênh [BASA3D / Sử Việt 30s]"</em> (kích hoạt <code>social-publish-workflow</code>).</li>
+          <li><strong>Quy tắc an toàn bắt buộc (<code>.agents/rules/marketing-safety.md</code>):</strong>
+            <ul>
+              <li>Postiz MCP mặc định <strong>chỉ tạo Draft (bản nháp)</strong>, không tự publish / chốt lịch khi bạn chưa duyệt.</li>
+              <li>Quảng cáo (Markifact / Meta / Google Ads): mặc định <strong>chỉ đọc báo cáo</strong>, không tự đổi ngân sách hay bật/tắt chiến dịch.</li>
+            </ul>
+          </li>
+          <li><strong>CapCut Desktop:</strong> Luôn <strong>đóng app CapCut</strong> trước khi bấm nút <code>✂️ CapCut</code> hoặc gọi <code>capcut_save</code> để tránh CapCut tự ghi đè file đang sửa.</li>
+        </ul>
+      </section>
+
+      <!-- 5. ĐỒNG BỘ 2 MÁY -->
+      <section class="card" id="dong-bo-git">
+        <h2>5. Quy trình Git &amp; Đồng bộ 2 máy (Mac ↔ Windows)</h2>
+        <div class="diagram-box">
+          <svg viewBox="0 0 960 112" width="960" height="112" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,sans-serif">
+            <defs>
+              <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#b8531b"/>
+              </marker>
+            </defs>
+            <rect x="8" y="18" width="210" height="74" rx="11" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
+            <text x="113" y="44" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">🍎 Máy A (vd Mac)</text>
+            <text x="113" y="63" text-anchor="middle" font-size="11" fill="#475569">Sửa clip trong lumreels/jobs/</text>
+            <text x="113" y="79" text-anchor="middle" font-size="11" font-weight="600" fill="#b8531b">sync-clips.mjs export</text>
+
+            <rect x="260" y="18" width="180" height="74" rx="11" fill="#fff7ed" stroke="#b8531b" stroke-width="1.8"/>
+            <text x="350" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#7c2d12">☁️ GitHub (dev)</text>
+            <text x="350" y="65" text-anchor="middle" font-size="11" fill="#675d4f">Chỉ chứa clips/ nhẹ</text>
+            <text x="350" y="80" text-anchor="middle" font-size="11" fill="#675d4f">(HTML, audio.json, brief)</text>
+
+            <rect x="482" y="18" width="210" height="74" rx="11" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="587" y="44" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a">🪟 Máy B (vd Windows)</text>
+            <text x="587" y="63" text-anchor="middle" font-size="11" fill="#475569">git pull origin dev</text>
+            <text x="587" y="79" text-anchor="middle" font-size="11" font-weight="600" fill="#2563eb">sync-clips.mjs import</text>
+
+            <rect x="734" y="18" width="218" height="74" rx="11" fill="#ecfdf3" stroke="#16a34a" stroke-width="1.6"/>
+            <text x="843" y="44" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14532d">🎬 Render hàng loạt</text>
+            <text x="843" y="63" text-anchor="middle" font-size="11" fill="#475569">Book Studio hoặc</text>
+            <text x="843" y="79" text-anchor="middle" font-size="11" font-weight="600" fill="#15803d">scripts\auto\*.cmd</text>
+
+            <path d="M 218 55 L 254 55" stroke="#b8531b" stroke-width="2" marker-end="url(#arr3)"/>
+            <path d="M 440 55 L 476 55" stroke="#b8531b" stroke-width="2" marker-end="url(#arr3)"/>
+            <path d="M 692 55 L 728 55" stroke="#b8531b" stroke-width="2" marker-end="url(#arr3)"/>
+          </svg>
+        </div>
+
+        <div class="code-block">
+          <div class="code-head"><span>Đầu phiên &amp; Cuối phiên làm việc</span><button class="copy-btn" type="button">📋 Copy</button></div>
+          <pre><code># ĐẦU PHIÊN (kéo mới nhất về máy):
+git checkout dev &amp;&amp; git pull --no-rebase origin dev
+node scripts/sync-clips.mjs import
+
+# CUỐI PHIÊN (đẩy thay đổi lên GitHub):
+node scripts/sync-clips.mjs export
+git status
+git add &lt;file-hoac-thu-muc&gt; &amp;&amp; git commit -m "mo ta ngan gon" &amp;&amp; git push origin dev</code></pre>
+        </div>
+
+        <div class="only-win">
+          <div class="code-block">
+            <div class="code-head"><span>Windows — Render hàng loạt 1 lệnh</span><button class="copy-btn" type="button">📋 Copy</button></div>
+            <pre><code>scripts\auto\render-clip-04-12.cmd
+scripts\auto\render-channel.cmd su-viet-30s
+scripts\auto\render-channel.cmd what-if-30s</code></pre>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Tuyệt đối KHÔNG commit:</strong> <code>.env</code>, <code>lumreels/.env</code>, <code>books/voice-settings.local.json</code>, bất kỳ API Key/Token nào, và các thư mục <code>lumreels/</code>, <code>.venv-tts/</code>, <code>videos/</code>, <code>books/renders/</code>.
+        </div>
+      </section>
+
+      <!-- 6. TRA CỨU NHANH -->
+      <section class="card" id="tra-cuu">
+        <h2>6. Bảng tra cứu nhanh: Lệnh npm &amp; AI Skills</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Lệnh npm</th><th>Tác dụng</th></tr></thead>
+            <tbody>
+              <tr><td><code>npm run books:studio</code></td><td>Mở Web UI <strong>Book Studio</strong> tại <code>http://127.0.0.1:7799</code> (trang guide này ở <code>/guide</code>)</td></tr>
+              <tr><td><code>npm run trend:radar</code></td><td>Mở Web UI <strong>BASA3D Trend Radar</strong> tại <code>http://127.0.0.1:7800</code></td></tr>
+              <tr><td><code>npm run books:sync</code></td><td>Đồng bộ danh mục 150 sách (giữ nguyên toàn bộ kịch bản &amp; tiến độ)</td></tr>
+              <tr><td><code>npm run test:books</code></td><td>Chạy bộ Unit + API test cho Book Studio</td></tr>
+              <tr><td><code>npm run test:books:web</code></td><td>Chạy E2E test giao diện Book Studio trên Chrome thật</td></tr>
+              <tr><td><code>npm run start</code></td><td>Chạy Claude × agy Orchestrator tại <code>http://127.0.0.1:7788</code> (tuỳ chọn)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>19 AI Skills có sẵn trong <code>.agents/skills/</code></h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nhu cầu của bạn</th><th>Skill tự kích hoạt khi nhắn AI</th></tr></thead>
+            <tbody>
+              <tr><td>Làm 1 video mẹo in 3D cho kênh BASA3D</td><td><code>basa3d-video</code></td></tr>
+              <tr><td>Vẽ bộ tranh đồng nhất &amp; dựng hình Hybrid cho 150 Sách Hay</td><td><code>book-hybrid-visuals</code></td></tr>
+              <tr><td>Làm trọn 1 video cho kênh Faceless (Sử Việt 30s, What If? Lab…)</td><td><code>faceless-channel</code></td></tr>
+              <tr><td>Tạo hoạt cảnh 3D giấy cắt dán Pop-up</td><td><code>papercraft</code></td></tr>
+              <tr><td>Sinh ảnh minh họa không cần API key</td><td><code>gpt-image-bridge</code></td></tr>
+              <tr><td>Viết caption đa nền tảng &amp; đẩy nháp lên Postiz</td><td><code>social-publish-workflow</code>, <code>social</code>, <code>copy-editing</code></td></tr>
+              <tr><td>Lập kế hoạch marketing, quảng cáo, SEO, tracking</td><td><code>marketing-plan</code>, <code>content-strategy</code>, <code>ads</code>, <code>ad-creative</code>, <code>seo-audit</code>, <code>ai-seo</code>, <code>analytics</code>, <code>conversion-tracking</code>, <code>copywriting</code>, <code>product-marketing</code>, <code>marketing-loops</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. XỬ LÝ LỖI -->
+      <section class="card" id="xu-ly-loi">
+        <h2>7. Xử lý 8 lỗi người mới hay gặp nhất</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Triệu chứng / Lỗi</th><th>Cách khắc phục ngay</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Book Studio báo không thấy LumReels / không render được MP4</strong></td><td>Chưa clone <code>lumreels/</code> hoặc chưa chạy <code>npm install</code> trong <code>lumreels/</code> (xem Bước 3.2).</td></tr>
+              <tr><td><strong>Giọng Việt VieNeu không chạy hoặc treo tải model</strong></td><td>Kiểm tra <code>.venv-tts</code> đã cài <code>vieneu</code> chưa, và <code>lumreels/.env</code> có đủ <code>LUMREELS_PYTHON</code> + <code>HF_HUB_DISABLE_XET=1</code>.</td></tr>
+              <tr><td><strong>Lỗi <code>EADDRINUSE</code> (trùng cổng 7799 / 7800)</strong></td><td>Chạy sang cổng khác: <code>BOOK_STUDIO_PORT=7790 npm run books:studio</code> hoặc <code>TREND_RADAR_PORT=7810 npm run trend:radar</code>.</td></tr>
+              <tr><td><strong>Cảnh báo <code>fontcheck</code> / lỗi dấu tiếng Việt</strong></td><td>Đổi chữ số từ font <code>Patrick Hand</code> sang <code>Be Vietnam Pro</code> và giữ cỡ chữ <strong>≥ 28px</strong>.</td></tr>
+              <tr><td><strong>Lời đọc đè lên nhau trong video</strong></td><td>Bấm <strong>⚡ Tự giãn chống chồng câu</strong> trên Timeline Book Studio (hoặc dời mốc <code>t</code> trong <code>audio.json</code> rồi chạy <code>node cli.mjs audio &lt;id&gt; --export</code>).</td></tr>
+              <tr><td><strong>Xuất CapCut bị từ chối lưu / khóa draft</strong></td><td>Đóng hẳn phần mềm <strong>CapCut Desktop</strong> rồi thử lại; kiểm tra <code>CAPCUT_TEMPLATE_DRAFT</code> trong <code>.mcp.json</code>.</td></tr>
+              <tr><td><strong>Trend Radar không hiện kết quả Bilibili TQ</strong></td><td>Máy chưa cài <code>bili</code> CLI — nguồn Printables &amp; MakerWorld CN vẫn chạy bình thường.</td></tr>
+              <tr><td><strong>Ở nhánh <code>main</code> và thấy file khác hẳn hướng dẫn</strong></td><td>Nhánh <code>main</code> là bản nháp cũ 09/2026. Chạy <code>git checkout dev</code> để về đúng nhánh chính.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <img id="lbImg" src="" alt="" />
+    <p id="lbCap"></p>
+  </div>
+
+  <script>
+    // OS auto-detect & toggle
+    const isWin = /Windows/i.test(navigator.userAgent);
+    function setOs(os) {
+      document.body.dataset.os = os;
+      document.querySelectorAll('[data-set-os]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.setOs === os);
+      });
+      try { localStorage.setItem('basa_guide_os', os); } catch {}
+    }
+    const savedOs = (() => { try { return localStorage.getItem('basa_guide_os'); } catch { return null; } })();
+    setOs(savedOs || (isWin ? 'win' : 'mac'));
+    document.querySelectorAll('[data-set-os]').forEach((b) => {
+      b.addEventListener('click', () => setOs(b.dataset.setOs));
+    });
+
+    // Theme toggle
+    const themeBtn = document.getElementById('themeBtn');
+    function applyTheme(t) {
+      document.documentElement.dataset.theme = t;
+      try { localStorage.setItem('basa_guide_theme', t); } catch {}
+    }
+    const savedTheme = (() => { try { return localStorage.getItem('basa_guide_theme'); } catch { return null; } })();
+    if (savedTheme) applyTheme(savedTheme);
+    themeBtn.addEventListener('click', () => {
+      applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+    });
+
+    // Copy buttons
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const code = btn.closest('.code-block')?.querySelector('pre code')?.textContent || '';
+        try {
+          await navigator.clipboard.writeText(code);
+          const orig = btn.textContent;
+          btn.textContent = '✓ Đã copy';
+          setTimeout(() => { btn.textContent = orig; }, 1600);
+        } catch {
+          btn.textContent = 'Không copy được';
+        }
+      });
+    });
+
+    // Lightbox zoom
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lbImg');
+    const lbCap = document.getElementById('lbCap');
+    document.querySelectorAll('figure.shot img').forEach((img) => {
+      img.addEventListener('click', () => {
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+        lbCap.textContent = img.alt + ' (bấm ra ngoài hoặc nhấn Esc để đóng)';
+        lb.classList.add('open');
+      });
+    });
+    lb.addEventListener('click', () => lb.classList.remove('open'));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('open'); });
+
+    // Active TOC highlight on scroll
+    const tocLinks = [...document.querySelectorAll('#tocNav a')];
+    const sections = tocLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          tocLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id));
+        }
+      });
+    }, { rootMargin: '-18% 0px -70% 0px' });
+    sections.forEach((s) => obs.observe(s));
+  </script>
+</body>
+</html>

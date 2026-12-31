@@ -1,0 +1,41 @@
+{
+  "music": { "style": "epic", "gain": -9, "seed": 38 },
+  "sfx": [
+    { "t": 0.05, "name": "stamp", "gain": -4 },
+    { "t": 0.8, "name": "paper", "gain": -9 },
+    { "t": 2.2, "name": "whoosh", "gain": -10 },
+    { "t": 4.6, "name": "swoosh", "gain": -10 },
+    { "t": 9.5, "name": "thud", "gain": -8 },
+    { "t": 14.2, "name": "pop", "gain": -7 },
+    { "t": 15.5, "name": "impact", "gain": -5 },
+    { "t": 19.8, "name": "riser", "gain": -10 },
+    { "t": 20.1, "name": "success", "gain": -9 }
+  ],
+  "voice": {
+    "speaker": "Thiện Minh",
+    "lines": [
+      {
+        "t": 0.4,
+        "text": "Năm 938, trận Bạch Đằng đổi vận cả nước!",
+        "say": "Năm chín trăm ba tám, trận Bạch Đằng đổi vận cả nước!"
+      },
+      {
+        "t": 4.6,
+        "text": "Quân Nam Hán đưa chiến thuyền lớn vượt biển tiến vào cửa sông."
+      },
+      {
+        "t": 9.6,
+        "text": "Ngô Quyền cắm bãi cọc bịt sắt ngầm, rồi giả thua nhử địch."
+      },
+      {
+        "t": 14.6,
+        "text": "Triều rút, cọc đâm thủng chiến thuyền, Nam Hán tan tác hoàn toàn!"
+      },
+      {
+        "t": 19.9,
+        "text": "Bạn có biết cách người xưa đóng cọc dưới sông sâu? Xem Phần 2!",
+        "say": "Bạn có biết cách người xưa đóng cọc dưới sông sâu? Xem phần hai!"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "title": "Đồ in 3D dễ gãy: Tăng Infill hay Tăng Vỏ? (BASA3D v2 – Storytelling 48s)",
+  "topic": "Giải ảo ngộ nhận in đặc 100% infill: cơ chế chịu uốn của lớp vỏ (Wall loops), ngoại lệ chịu nén/bắt vít (Infill + Gyroid) và bảng tổng kết lưu lại dùng",
+  "version": "v2-storytelling-experiment",
+  "durationS": 48,
+  "ratio": "9:16",
+  "template": "011",
+  "voiceSpeaker": "Hải Đăng",
+  "tips": [
+    "Chịu uốn / móc treo / giá đỡ: tăng Wall loops từ 2 lên 3–4 lớp thay vì nhồi infill 100%",
+    "Chịu kẹp nén / bắt vít ren trực tiếp: tăng % infill và chọn kiểu điền Gyroid (không giao cắt, bền đều mọi hướng)",
+    "In đặc 100% tốn gần gấp 3 lần nhựa và rất hiếm khi cần thiết"
+  ],
+  "sources": [
+    "https://wiki.bambulab.com/en/software/bambu-studio/parameter/strength-settings",
+    "https://wiki.bambulab.com/en/software/bambu-studio/fill-patterns"
+  ],
+  "referenceComparison": {
+    "currentClip": "clips/261204072131-011-a798 (Clip 07 – 25s)",
+    "inspiredBy": "references/creative3dp_2567437873739313.mp4 (Creative3DP – 58s)"
+  }
+}

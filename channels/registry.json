@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "channels": [
+    {
+      "id": "basa3d",
+      "name": "BASA3D",
+      "lang": "vi",
+      "templates": ["011", "real-video"],
+      "durationS": 25,
+      "realVideo": {
+        "enabled": true,
+        "label": "Video Thật Tự Quay (Real-Hands + Split-Screen Bambu Studio)",
+        "durationS": 18,
+        "builder": "scripts/build-real-reel.mjs",
+        "templateDir": "templates/basa3d-real-reel",
+        "projectsDir": "projects/basa3d-real",
+        "outputDir": "videos/real",
+        "playbook": "content/basa3d-real-video-playbook.md",
+        "skill": "basa3d-real-video"
+      },
+      "voices": ["Hải Đăng", "Trúc Ly"],
+      "music": "none",
+      "primaryPlatform": "tiktok",
+      "platforms": ["TikTok VN", "Facebook Reels", "YouTube Shorts", "Instagram Reels"],
+      "safeZone": {
+        "defaultPreset": "tiktok",
+        "width": 1080,
+        "height": 1920,
+        "presets": {
+          "tiktok": { "label": "TikTok VN (Ưu tiên)", "top": 220, "bottom": 450, "left": 119, "right": 167, "tx": 119, "ty": 136, "sc": 0.78 },
+          "reels": { "label": "Facebook / IG Reels", "top": 261, "bottom": 455, "left": 130, "right": 176, "tx": 130, "ty": 176, "sc": 0.76 },
+          "shorts": { "label": "YouTube Shorts", "top": 279, "bottom": 470, "left": 140, "right": 186, "tx": 140, "ty": 196, "sc": 0.74 },
+          "universal": { "label": "Universal (Cả 4 kênh)", "top": 262, "bottom": 470, "left": 135, "right": 181, "tx": 135, "ty": 178, "sc": 0.75 }
+        }
+      },
+      "contentDir": "content",
+      "status": "active"
+    },
+    {
+      "id": "su-viet-30s",
+      "name": "Sử Việt 30s",
+      "lang": "vi",
+      "templates": ["006", "004", "110"],
+      "durationS": 25,
+      "voices": ["Thiện Minh", "Thanh Bình"],
+      "music": "epic",
+      "platforms": ["TikTok VN", "YouTube Shorts", "Facebook Reels"],
+      "contentDir": "channels/su-viet-30s",
+      "status": "phase-1"
+    },
+    {
+      "id": "what-if-30s",
+      "name": "What If? Lab",
+      "lang": "en",
+      "templates": ["001", "002", "004", "005"],
+      "durationS": 22,
+      "voices": ["am_michael", "bm_george", "af_heart"],
+      "music": "tense",
+      "platforms": ["YouTube Shorts", "Instagram Reels", "TikTok"],
+      "contentDir": "channels/what-if-30s",
+      "status": "phase-1"
+    },
+    {
+      "id": "con-so-biet-noi",
+      "name": "Con Số Biết Nói",
+      "lang": "vi",
+      "templates": ["009", "042", "127", "120"],
+      "durationS": 22,
+      "voices": ["Minh Đức", "Hải Đăng"],
+      "music": "upbeat",
+      "platforms": ["TikTok VN", "Facebook Reels", "YouTube Shorts"],
+      "contentDir": "channels/con-so-biet-noi",
+      "status": "phase-2"
+    },
+    {
+      "id": "tin-nhan-dem",
+      "name": "Tin Nhắn Đêm",
+      "lang": "vi",
+      "templates": ["007", "035"],
+      "durationS": 20,
+      "voices": ["none"],
+      "music": "chill",
+      "platforms": ["TikTok VN", "Facebook Reels", "YouTube Shorts"],
+      "contentDir": "channels/tin-nhan-dem",
+      "status": "phase-2"
+    },
+    {
+      "id": "inside-the-machine",
+      "name": "Inside The Machine",
+      "lang": "en",
+      "templates": ["027", "099", "141", "043", "100", "133"],
+      "durationS": 20,
+      "voices": ["bm_george", "am_michael"],
+      "music": "tech",
+      "platforms": ["YouTube Shorts", "TikTok", "Instagram Reels"],
+      "contentDir": "channels/inside-the-machine",
+      "status": "phase-2"
+    },
+    {
+      "id": "mildly-unfortunate",
+      "name": "Mildly Unfortunate",
+      "lang": "en",
+      "templates": ["143", "029", "052", "028", "063", "077"],
+      "durationS": 18,
+      "voices": ["bm_george", "bf_emma"],
+      "music": "playful",
+      "platforms": ["YouTube Shorts", "TikTok", "Instagram Reels"],
+      "contentDir": "channels/mildly-unfortunate",
+      "status": "phase-2"
+    },
+    {
+      "id": "tech-de-hieu",
+      "name": "Tech Dễ Hiểu",
+      "displayName": "Tech Made Simple",
+      "lang": "en",
+      "templates": ["009"],
+      "durationS": 22,
+      "voices": ["none"],
+      "music": "chill",
+      "primaryPlatform": "shorts",
+      "platforms": ["YouTube Shorts", "TikTok", "Instagram Reels", "Facebook Reels"],
+      "safeZone": {
+        "defaultPreset": "universal",
+        "width": 1080,
+        "height": 1920,
+        "presets": {
+          "tiktok": { "label": "TikTok", "top": 220, "bottom": 450, "left": 119, "right": 167, "tx": 119, "ty": 136, "sc": 0.78 },
+          "reels": { "label": "Facebook / IG Reels", "top": 261, "bottom": 455, "left": 130, "right": 176, "tx": 130, "ty": 176, "sc": 0.76 },
+          "shorts": { "label": "YouTube Shorts", "top": 279, "bottom": 470, "left": 140, "right": 186, "tx": 140, "ty": 196, "sc": 0.74 },
+          "universal": { "label": "Universal (Cả 4 kênh)", "top": 262, "bottom": 470, "left": 135, "right": 181, "tx": 135, "ty": 178, "sc": 0.75 }
+        }
+      },
+      "contentDir": "channels/tech-de-hieu",
+      "status": "active"
+    }
+  ]
+}

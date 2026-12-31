@@ -1,0 +1,76 @@
+{
+  "templateId": "011",
+  "channel": "basa3d",
+  "durationS": 25,
+  "topic": "In nhiều màu AMS tốn nhựa thừa? 3 mẹo giảm rác nhựa (Poop)",
+  "tip": "Hạ hệ số Flushing Volumes Multiplier từ 1,0 xuống 0,8–0,9 (nhớ in thử), bật Flush into infill/object (tránh vỏ mỏng màu sáng kẻo lộ màu, giữ Prime Tower), xoay vùng đổi màu xuống thấp (giảm ~40% nhựa tháp mồi) hoặc in gộp nhiều bản trên 1 bàn.",
+  "sources": [
+    "https://wiki.bambulab.com/en/software/bambu-studio/reduce-wasting-during-filament-change"
+  ],
+  "slots": {
+    "tieu_de_nho": "IN NHIỀU MÀU AMS",
+    "tieu_de_lon": "TỐN NHỰA THỪA?",
+    "nhan_vat": "BASA Mascot (cá Basa xanh–trắng) ngồi cạnh hộp AMS 4 cuộn nhựa màu và đống nhựa xả (poop) chất cao; sau khi tối ưu, tháp mồi hạ thấp và nhựa xả gọn hẳn",
+    "dao_cu_trai": "đầu phun cắt & xả nhựa cũ → bảng Multiplier 1,00 hạ xuống 0,8–0,9 → mặt cắt mẫu xả vào lõi infill → bàn in gộp 4 bản",
+    "dao_cu_phai": "bong bóng nghĩ: chuyển màu đậm → sáng tốn xả nhất → cảnh báo tránh vỏ mỏng kẻo lộ màu → xoay thấp giảm -40% tháp mồi",
+    "con_dau": [
+      "XẢ NHỰA CŨ"
+    ],
+    "chu_viet_tay": [
+      "mỗi lần đổi màu **xả sạch đầu phun**",
+      "xoay thấp giảm **40% tháp mồi**"
+    ],
+    "meo": [
+      [
+        "MẸO 1",
+        "Hạ hệ số Flushing Volumes",
+        "từ 1,0 xuống 0,8–0,9"
+      ],
+      [
+        "MẸO 2",
+        "Xả nhựa thừa vào lõi",
+        "Flush into infill / object"
+      ],
+      [
+        "MẸO 3",
+        "Xoay vùng đổi màu thấp",
+        "hoặc in gộp nhiều bản"
+      ]
+    ],
+    "cta": "Lưu lại để thử",
+    "the_ket": "Chúc bạn in thành công! · BASA3D"
+  },
+  "scenes": [
+    {
+      "from": 0,
+      "to": 6.8,
+      "y": "hook + nguyên nhân: mỗi lần đổi màu AMS cắt sợi và xả sạch nhựa cũ trong đầu phun"
+    },
+    {
+      "from": 6.8,
+      "to": 10.6,
+      "y": "mẹo 1: hạ Flushing Volumes Multiplier từ 1,0 xuống 0,8–0,9 (giảm 10–20% nhựa xả)"
+    },
+    {
+      "from": 10.6,
+      "to": 14.2,
+      "y": "mẹo 2: bật Flush into infill hoặc Flush into object (tránh vỏ mỏng/màu sáng)"
+    },
+    {
+      "from": 14.2,
+      "to": 18,
+      "y": "mẹo 3: xoay vùng đổi màu xuống thấp (giảm tới ~40% tháp mồi) hoặc in gộp nhiều bản"
+    },
+    {
+      "from": 18,
+      "to": 20,
+      "y": "CTA Lưu lại để thử · theo dõi BASA3D nhé!"
+    },
+    {
+      "from": 20,
+      "to": 25,
+      "y": "đoạn kết Chúc bạn in thành công!"
+    }
+  ],
+  "notes": "Clip 14 mở rộng series kỹ thuật BASA3D từ Bambu Lab Wiki (Reduce Waste during Filament Change). Mọi chữ số (1,00, 0,8–0,9, -40%, 1, 2, 3) dùng Be Vietnam Pro."
+}

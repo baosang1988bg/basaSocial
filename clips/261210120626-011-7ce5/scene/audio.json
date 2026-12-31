@@ -1,0 +1,201 @@
+{
+  "sfx": [
+    {
+      "t": 0.08,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 0.9,
+      "name": "punch",
+      "gain": -5
+    },
+    {
+      "t": 1.15,
+      "name": "error",
+      "gain": -8
+    },
+    {
+      "t": 3.45,
+      "name": "swipe",
+      "gain": -10
+    },
+    {
+      "t": 4.5,
+      "name": "zap",
+      "gain": -11
+    },
+    {
+      "t": 6.2,
+      "name": "thud",
+      "gain": -7
+    },
+    {
+      "t": 9.4,
+      "name": "whoosh",
+      "gain": -7
+    },
+    {
+      "t": 11.4,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 13.8,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 17.5,
+      "name": "paper",
+      "gain": -8
+    },
+    {
+      "t": 18.4,
+      "name": "ding",
+      "gain": -12
+    },
+    {
+      "t": 21.9,
+      "name": "swipe",
+      "gain": -9
+    },
+    {
+      "t": 23.2,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 26.2,
+      "name": "success",
+      "gain": -11
+    },
+    {
+      "t": 30,
+      "name": "pop",
+      "gain": -7
+    },
+    {
+      "t": 31.4,
+      "name": "tick",
+      "gain": -9
+    },
+    {
+      "t": 34,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 35.2,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 35.6,
+      "name": "sparkle",
+      "gain": -10
+    },
+    {
+      "t": 38.2,
+      "name": "swoosh",
+      "gain": -8
+    },
+    {
+      "t": 38.45,
+      "name": "pop",
+      "gain": -8
+    },
+    {
+      "t": 40.5,
+      "name": "pop",
+      "gain": -8
+    },
+    {
+      "t": 42.6,
+      "name": "stamp",
+      "gain": -5
+    },
+    {
+      "t": 44.7,
+      "name": "swoosh",
+      "gain": -8
+    },
+    {
+      "t": 45.2,
+      "name": "success",
+      "gain": -9
+    }
+  ],
+  "voice": {
+    "speaker": "Hải Đăng",
+    "lines": [
+      {
+        "t": 0.25,
+        "text": "In mẫu cao mảnh tới 80 phần trăm thì bị đầu phun quẹt đổ?",
+        "say": "In mẫu cao mảnh tới tám mươi phần trăm thì bị đầu phun quẹt đổ?"
+      },
+      {
+        "t": 3.6,
+        "text": "Bôi cả đống keo dán bàn vẫn đổ rạp nếu đầu phun cứ cạ đỉnh!",
+        "say": "Bôi cả đống keo dán bàn vẫn đổ rạp nếu đầu phun cứ cạ đỉnh!"
+      },
+      {
+        "t": 7,
+        "text": "Nhất là khi dùng kiểu lưới Grid hay cộm gờ.",
+        "say": "Nhất là khi dùng kiểu lưới gờ rít hay cộm gờ."
+      },
+      {
+        "t": 9.6,
+        "text": "Nguyên lý đòn bẩy nè: mẫu càng cao chân càng nhỏ lực bẩy càng lớn.",
+        "say": "Nguyên lý đòn bẩy nè: mẫu càng cao chân càng nhỏ lực bẩy càng lớn."
+      },
+      {
+        "t": 13.7,
+        "text": "Đầu phun chỉ cần gạt nhẹ vào đỉnh là đủ bật bung cả chân đế.",
+        "say": "Đầu phun chỉ cần gạt nhẹ vào đỉnh là đủ bật bung cả chân đế."
+      },
+      {
+        "t": 17.8,
+        "text": "Giống tháp gỗ Jenga vậy, gạt nhẹ ở tầng trên là đổ sập cả cột.",
+        "say": "Giống tháp gỗ giên ga vậy, gạt nhẹ ở tầng trên là đổ sập cả cột."
+      },
+      {
+        "t": 21.95,
+        "text": "Hãy đổi infill sang Gyroid và bật Z-hop 0,4 mm để nhấc mũi né đỉnh.",
+        "say": "Hãy đổi in phiu sang giai roi và bật dét hốp không phẩy bốn mi li mét để nhấc mũi né đỉnh."
+      },
+      {
+        "t": 26.5,
+        "text": "Thêm viền Outer Brim 5 đến 8 mm bám chắc lên tấm PEI sạch nhé.",
+        "say": "Thêm viền bờ rim năm đến tám mi li mét bám chắc lên tấm bey sạch nhé."
+      },
+      {
+        "t": 30.2,
+        "text": "Nhưng khoan! Nếu bạn dùng máy bàn trượt như Bambu A1 thì sao?",
+        "say": "Nhưng khoan! Nếu bạn dùng máy bàn trượt như Bam bu A một thì sao?"
+      },
+      {
+        "t": 34.2,
+        "text": "Nhớ xoay chiều dài đế song song trục Y để chống lật khi bàn phanh!",
+        "say": "Nhớ xoay chiều dài đế song song trục y để chống lật khi bàn phanh!"
+      },
+      {
+        "t": 38.3,
+        "text": "Chốt lại: dùng Gyroid, bật Z-hop và thêm Brim ôm chắc bàn PEI.",
+        "say": "Chốt lại: dùng giai roi, bật dét hốp và thêm bờ rim ôm chắc bàn bey."
+      },
+      {
+        "t": 42.6,
+        "text": "Máy bàn trượt nhớ xoay dọc trục Y nhé!",
+        "say": "Máy bàn trượt nhớ xoay dọc trục y nhé!"
+      },
+      {
+        "t": 44.95,
+        "text": "Lưu lại cho mẻ in tới và theo dõi BASA3D nhé!",
+        "say": "Lưu lại cho mẻ in tới và theo dõi Ba Sa Ba Đê nhé!"
+      }
+    ],
+    "engine": "vieneu"
+  },
+  "music": null
+}

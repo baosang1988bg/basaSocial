@@ -1,0 +1,32 @@
+{
+  "id": "261204235805-004-5e66",
+  "templateId": "004",
+  "templateTitle": "Hồ sơ bí ẩn đêm bão",
+  "templateSource": "builtin",
+  "restricted": true,
+  "content": "1872. THE MARY CELESTE — ATLANTIC OCEAN 38°20'N 17°15'W\nFound drifting with torn sails, not a single soul aboard.\nClue 1: Dinner table still warm, cabin lamps burning.\nClue 2: Six months of food and cargo completely untouched.\nClue 3: Only the lifeboat was cut loose in calm seas.\nALL 10 VANISHED. What do you think happened?",
+  "durationS": 22,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "mode": "manual",
+  "hasRef": false,
+  "audio": {
+    "music": "tense",
+    "voice": "auto",
+    "sfx": true
+  },
+  "model": {
+    "choice": "auto",
+    "alias": "opus",
+    "id": "claude-opus-5-5",
+    "why": "mẫu 3D/shader"
+  },
+  "guidanceLang": "auto",
+  "status": "waiting_agent",
+  "runAt": null,
+  "source": "cli",
+  "createdAt": "2026-12-04T23:58:05.829Z",
+  "updatedAt": "2026-12-04T23:58:05.834Z",
+  "engine": "manual"
+}

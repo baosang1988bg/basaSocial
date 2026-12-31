@@ -1,0 +1,199 @@
+{
+  "sfx": [
+    {
+      "t": 0.08,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 0.9,
+      "name": "punch",
+      "gain": -5
+    },
+    {
+      "t": 1.15,
+      "name": "error",
+      "gain": -8
+    },
+    {
+      "t": 3.45,
+      "name": "swipe",
+      "gain": -10
+    },
+    {
+      "t": 4.5,
+      "name": "click",
+      "gain": -9
+    },
+    {
+      "t": 6.2,
+      "name": "thud",
+      "gain": -7
+    },
+    {
+      "t": 9.4,
+      "name": "whoosh",
+      "gain": -7
+    },
+    {
+      "t": 11.4,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 13.8,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 17.5,
+      "name": "paper",
+      "gain": -8
+    },
+    {
+      "t": 18.4,
+      "name": "ding",
+      "gain": -12
+    },
+    {
+      "t": 21.9,
+      "name": "swipe",
+      "gain": -9
+    },
+    {
+      "t": 23.2,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 26.2,
+      "name": "success",
+      "gain": -11
+    },
+    {
+      "t": 30,
+      "name": "pop",
+      "gain": -7
+    },
+    {
+      "t": 31.4,
+      "name": "tick",
+      "gain": -9
+    },
+    {
+      "t": 34,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 35.2,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 35.6,
+      "name": "sparkle",
+      "gain": -10
+    },
+    {
+      "t": 38.2,
+      "name": "swoosh",
+      "gain": -8
+    },
+    {
+      "t": 38.45,
+      "name": "pop",
+      "gain": -8
+    },
+    {
+      "t": 40.5,
+      "name": "pop",
+      "gain": -8
+    },
+    {
+      "t": 42.6,
+      "name": "stamp",
+      "gain": -5
+    },
+    {
+      "t": 44.7,
+      "name": "swoosh",
+      "gain": -8
+    },
+    {
+      "t": 45.2,
+      "name": "success",
+      "gain": -9
+    }
+  ],
+  "voice": {
+    "speaker": "Hải Đăng",
+    "lines": [
+      {
+        "t": 0.25,
+        "text": "Chốt gài in 3D vừa bấm nhẹ đã gãy tách đôi?",
+        "say": "Chốt gài in ba đê vừa bấm nhẹ đã gãy tách đôi?"
+      },
+      {
+        "t": 3.5,
+        "text": "Dù kéo infill đặc hay tăng vỏ dày vẫn gãy đúng đường ngang.",
+        "say": "Dù kéo in phiu đặc hay tăng vỏ dày vẫn gãy đúng đường ngang."
+      },
+      {
+        "t": 6.9,
+        "text": "Vì bạn đang đặt sai hướng lớp in rồi!",
+        "say": "Vì bạn đang đặt sai hướng lớp in rồi!"
+      },
+      {
+        "t": 9.6,
+        "text": "Bí mật cơ học nè: đồ in 3D xếp từng lớp mỏng chồng lên nhau.",
+        "say": "Bí mật cơ học nè: đồ in ba đê xếp từng lớp mỏng chồng lên nhau."
+      },
+      {
+        "t": 13.7,
+        "text": "Sợi nhựa chạy dọc thì cực khỏe, nhưng mối nối giữa hai lớp là yếu nhất.",
+        "say": "Sợi nhựa chạy dọc thì cực khỏe, nhưng mối nối giữa hai lớp là yếu nhất."
+      },
+      {
+        "t": 17.8,
+        "text": "Giống thớ gỗ vậy, bổ dọc thớ tách cái rụp, chặt ngang thớ lại siêu cứng.",
+        "say": "Giống thớ gỗ vậy, bổ dọc thớ tách cái rụp, chặt ngang thớ lại siêu cứng."
+      },
+      {
+        "t": 22.1,
+        "text": "Vào Bambu Studio, bấm phím F đặt mẫu nằm ngang xuống bàn in.",
+        "say": "Vào Bam bu Xì tu đi ô, bấm phím ép đặt mẫu nằm ngang xuống bàn in."
+      },
+      {
+        "t": 26,
+        "text": "Sợi nhựa chạy liền mạch theo chiều bẻ, bền hơn hẳn mà 0 tốn thêm nhựa!",
+        "say": "Sợi nhựa chạy liền mạch theo chiều bẻ, bền hơn hẳn mà không tốn thêm nhựa!"
+      },
+      {
+        "t": 30.2,
+        "text": "Nhưng khoan! Đặt nằm ngang mà cần quá nhiều support làm xấu mặt?",
+        "say": "Nhưng khoan! Đặt nằm ngang mà cần quá nhiều súp pót làm xấu mặt?"
+      },
+      {
+        "t": 34.2,
+        "text": "Hãy xoay nghiêng 45 độ để cân bằng cả độ bền lẫn thẩm mỹ nhé.",
+        "say": "Hãy xoay nghiêng bốn lăm độ để cân bằng cả độ bền lẫn thẩm mỹ nhé."
+      },
+      {
+        "t": 38.3,
+        "text": "Chốt lại: chịu uốn đặt nằm ngang, muốn cân bằng xoay 45 độ.",
+        "say": "Chốt lại: chịu uốn đặt nằm ngang, muốn cân bằng xoay bốn lăm độ."
+      },
+      {
+        "t": 42.6,
+        "text": "Tránh in đứng chốt mảnh nhé!",
+        "say": "Tránh in đứng chốt mảnh nhé!"
+      },
+      {
+        "t": 44.95,
+        "text": "Lưu lại cho mẻ in tới và theo dõi BASA3D nhé!",
+        "say": "Lưu lại cho mẻ in tới và theo dõi Ba Sa Ba Đê nhé!"
+      }
+    ]
+  }
+}
