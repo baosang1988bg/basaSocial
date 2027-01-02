@@ -1,0 +1,9 @@
+{
+  "title": "In 2 đầu phun Snapmaker lệch lớp & lem màu — XY Offset, Standby Temp & Prime Tower (Format 011-story-v2)",
+  "format": "011-story-v2",
+  "durationS": 48,
+  "sources": [
+    "https://wiki.snapmaker.com/en/snapmaker_j1/manual/xy_offset_calibration",
+    "https://wiki.snapmaker.com/en/snapmaker_luban/manual/dual_extrusion_printing"
+  ]
+}

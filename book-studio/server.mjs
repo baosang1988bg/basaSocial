@@ -1,6 +1,7 @@
 // HTTP API + SSE + phục vụ Web UI & Video Preview/Render cho Book Studio.
 // Zero-dependency (Node >= 20), chỉ lắng nghe 127.0.0.1.
 import http from 'node:http';
+import net from 'node:net';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -1159,6 +1160,197 @@ export function createBookStudioServer({
     })();
 
     send(res, 202, initial);
+  });
+
+  route('GET', '/api/hub/services', async (req, res) => {
+    const checkPort = (port) =>
+      new Promise((resolve) => {
+        const sock = net.createConnection({ port, host: '127.0.0.1' });
+        const done = (ok) => {
+          sock.destroy();
+          resolve(ok);
+        };
+        sock.setTimeout(300);
+        sock.once('connect', () => done(true));
+        sock.once('timeout', () => done(false));
+        sock.once('error', () => done(false));
+      });
+    const trendPort = Number(process.env.TREND_RADAR_PORT) || 7800;
+    const remotionPort = Number(process.env.REMOTION_STUDIO_PORT) || 3100;
+    const [trendOnline, remotionOnline] = await Promise.all([
+      checkPort(trendPort),
+      checkPort(remotionPort),
+    ]);
+    send(res, 200, {
+      trendRadar: { online: trendOnline, url: `http://127.0.0.1:${trendPort}` },
+      remotionStudio: { online: remotionOnline, url: `http://localhost:${remotionPort}` },
+    });
+  });
+
+  // Video Gallery API (scans videos/ dynamically + persists review state)
+  const VIDEOS_ROOT = path.join(REPO_ROOT, 'videos');
+  const GALLERY_STATE_PATH = path.join(VIDEOS_ROOT, '.basa3d-preview-state.json');
+
+  function parseMarkdownCaptions() {
+    const map = {};
+    const files = [
+      'content/basa3d-series-v2-story.md',
+      'content/basa3d-series-meo-in-3d.md',
+      'content/basa3d-series-clip-04-12.md',
+      'content/basa3d-series-clip-13-16.md',
+    ];
+    for (const rel of files) {
+      const full = path.join(REPO_ROOT, rel);
+      if (!fs.existsSync(full)) continue;
+      const txt = fs.readFileSync(full, 'utf8');
+      const sections = txt.split(/\n##\s+/);
+      for (const sec of sections.slice(1)) {
+        const heading = sec.split('\n')[0] || '';
+        const capMatch = sec.match(/\*\*Caption:\*\*\s*\n([\s\S]*?)(?=\n---|\n##|\n\*\*|$)/);
+        if (!capMatch) continue;
+        const caption = capMatch[1]
+          .split('\n')
+          .map((l) => l.replace(/^\s*>\s?/, ''))
+          .join('\n')
+          .trim();
+        const fileMatch = sec.match(/videos\/(BASA3D-[^\s`)]+\.mp4)/);
+        if (fileMatch) map[fileMatch[1]] = caption;
+        const v2Match = heading.match(/Clip\s+(\d+)-v2/i);
+        if (v2Match) map[`v2-${v2Match[1].padStart(2, '0')}`] = caption;
+        const oldMatch = heading.match(/Clip\s+(\d+)\b(?!-v2)/i);
+        if (oldMatch) map[`tk-${oldMatch[1].padStart(2, '0')}`] = caption;
+      }
+    }
+    return map;
+  }
+
+  function scanGalleryVideos() {
+    const captions = parseMarkdownCaptions();
+    const results = [];
+    if (!fs.existsSync(VIDEOS_ROOT)) return results;
+
+    const v2Nums = new Set();
+    const rootFiles = fs.readdirSync(VIDEOS_ROOT).filter((f) => f.endsWith('.mp4'));
+    for (const f of rootFiles) {
+      if (f.startsWith('2026-') || f.includes('demo-') || f.startsWith('DEMO-')) continue;
+      const mV2 = f.match(/^BASA3D-(\d+)-v2-(.+?)(?:-\d+s)?\.mp4$/i);
+      const mHero = f.match(/^BASA3D-(\d+)-hero-(.+?)\.mp4$/i);
+      if (!mV2 && !mHero) continue;
+      const stat = fs.statSync(path.join(VIDEOS_ROOT, f));
+      const num = (mHero ? mHero[1] : mV2[1]).padStart(2, '0');
+      const slug = (mHero ? mHero[2] : mV2[2]).replace(/-/g, ' ');
+      if (mV2) v2Nums.add(num);
+      results.push({
+        id: mHero ? `${num}-hero` : `${num}-v2`,
+        ep: mHero ? `${num}-HERO` : `${num}-v2`,
+        channel: 'basa3d',
+        group: mHero ? 'hero' : 'v2',
+        title: mHero ? `${slug} (Mẫu Hero-First 3D)` : slug,
+        file: f,
+        relPath: `videos/${f}`,
+        videoUrl: `/api/gallery/media/${encodeURIComponent(f)}`,
+        sizeMB: Number((stat.size / (1024 * 1024)).toFixed(1)),
+        mtimeMs: stat.mtimeMs,
+        superseded: false,
+        defaultApproved: num === '07' && Boolean(mV2),
+        caption: captions[f] || captions[mHero ? `tk-${num}` : `v2-${num}`] || '',
+      });
+    }
+
+    const tkDir = path.join(VIDEOS_ROOT, 'tiktok');
+    if (fs.existsSync(tkDir)) {
+      for (const f of fs.readdirSync(tkDir).filter((x) => x.endsWith('.mp4'))) {
+        if (f.includes('demo-')) continue;
+        const m = f.match(/^BASA3D-(\d+)-(.+?)-tiktok\.mp4$/i);
+        if (!m) continue;
+        const stat = fs.statSync(path.join(tkDir, f));
+        const num = m[1].padStart(2, '0');
+        const slug = m[2].replace(/-/g, ' ');
+        results.push({
+          id: `${num}-tk`,
+          ep: num,
+          channel: 'basa3d',
+          group: 'tiktok',
+          title: slug,
+          file: `tiktok/${f}`,
+          relPath: `videos/tiktok/${f}`,
+          videoUrl: `/api/gallery/media/tiktok/${encodeURIComponent(f)}`,
+          sizeMB: Number((stat.size / (1024 * 1024)).toFixed(1)),
+          mtimeMs: stat.mtimeMs,
+          superseded: v2Nums.has(num),
+          defaultApproved: ['01', '02', '03'].includes(num),
+          caption: captions[`tk-${num}`] || '',
+        });
+      }
+    }
+
+    const otherDirs = ['tech-de-hieu', 'su-viet-30s', 'what-if-30s', 'con-so-biet-noi', 'tin-nhan-dem'];
+    for (const dir of otherDirs) {
+      const fullDir = path.join(VIDEOS_ROOT, dir);
+      if (!fs.existsSync(fullDir)) continue;
+      for (const f of fs.readdirSync(fullDir).filter((x) => x.endsWith('.mp4'))) {
+        const stat = fs.statSync(path.join(fullDir, f));
+        results.push({
+          id: `${dir}/${f}`,
+          ep: dir,
+          channel: dir,
+          group: 'other',
+          title: f.replace(/\.mp4$/i, '').replace(/-/g, ' '),
+          file: `${dir}/${f}`,
+          relPath: `videos/${dir}/${f}`,
+          videoUrl: `/api/gallery/media/${encodeURIComponent(dir)}/${encodeURIComponent(f)}`,
+          sizeMB: Number((stat.size / (1024 * 1024)).toFixed(1)),
+          mtimeMs: stat.mtimeMs,
+          superseded: false,
+          defaultApproved: false,
+          caption: '',
+        });
+      }
+    }
+
+    const groupRank = { hero: 0, v2: 1, tiktok: 2, other: 3 };
+    results.sort((a, b) => (groupRank[a.group] - groupRank[b.group]) || b.mtimeMs - a.mtimeMs);
+    return results;
+  }
+
+  route('GET', '/api/gallery/videos', (req, res) => {
+    let state = {};
+    try {
+      if (fs.existsSync(GALLERY_STATE_PATH)) {
+        state = JSON.parse(fs.readFileSync(GALLERY_STATE_PATH, 'utf8'));
+      }
+    } catch {
+      state = {};
+    }
+    send(res, 200, { videos: scanGalleryVideos(), state });
+  });
+
+  route('POST', '/api/gallery/state', async (req, res) => {
+    const body = await readBody(req);
+    if (!body?.id) return send(res, 400, { error: 'Missing id' });
+    let state = {};
+    try {
+      if (fs.existsSync(GALLERY_STATE_PATH)) {
+        state = JSON.parse(fs.readFileSync(GALLERY_STATE_PATH, 'utf8'));
+      }
+    } catch {
+      state = {};
+    }
+    state[body.id] = { ...(state[body.id] || {}), ...(body.patch || {}), updatedAt: new Date().toISOString() };
+    fs.writeFileSync(GALLERY_STATE_PATH, JSON.stringify(state, null, 2), 'utf8');
+    send(res, 200, { ok: true, state });
+  });
+
+  route('GET', '/api/gallery/media/:file', (req, res, p) => {
+    const safe = path.resolve(VIDEOS_ROOT, p.file);
+    if (!safe.startsWith(VIDEOS_ROOT + path.sep) || !fs.existsSync(safe)) return send(res, 404, { error: 'Not found' });
+    sendMediaWithRange(req, res, safe, { contentType: 'video/mp4' });
+  });
+
+  route('GET', '/api/gallery/media/:dir/:file', (req, res, p) => {
+    const safe = path.resolve(VIDEOS_ROOT, p.dir, p.file);
+    if (!safe.startsWith(VIDEOS_ROOT + path.sep) || !fs.existsSync(safe)) return send(res, 404, { error: 'Not found' });
+    sendMediaWithRange(req, res, safe, { contentType: 'video/mp4' });
   });
 
   route('GET', '/api/real-videos/:id/media/mp4', (req, res, p, q) => {

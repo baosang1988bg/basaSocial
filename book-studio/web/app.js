@@ -1035,11 +1035,36 @@ function closeDossierDrawer() {
   $('#bookDrawer').classList.add('hidden');
 }
 
+async function refreshHubEmbed(tab) {
+  try {
+    const res = await fetch('/api/hub/services');
+    const data = await res.json();
+    const isRem = tab === 'remotion';
+    const svc = isRem ? data.remotionStudio : data.trendRadar;
+    const statusEl = $(isRem ? '#remotionStatus' : '#trendsStatus');
+    const frameEl = $(isRem ? '#remotionFrame' : '#trendsFrame');
+    const linkEl = $(isRem ? '#linkOpenRemotion' : '#linkOpenTrends');
+    if (linkEl && svc?.url) linkEl.href = svc.url;
+    if (statusEl) {
+      statusEl.textContent = svc?.online ? '● Online' : '○ Chưa bật (chạy npm run hub)';
+      statusEl.className = `hub-pill ${svc?.online ? 'online' : 'offline'}`;
+    }
+    if (frameEl && svc?.online && !frameEl.dataset.loaded) {
+      frameEl.src = svc.url;
+      frameEl.dataset.loaded = '1';
+    }
+  } catch {
+    // ignore
+  }
+}
+
 function switchTab(tab) {
   state.tab = tab;
   $$('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   $$('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${tab}`));
   if (tab !== 'studio') stopLivePlayback();
+  if (tab === 'remotion' || tab === 'trends') refreshHubEmbed(tab);
+  if (tab === 'gallery' && typeof window.openVideoGalleryTab === 'function') window.openVideoGalleryTab();
 }
 
 // ---------- EVENTS ----------
@@ -1048,6 +1073,16 @@ function bindEvents() {
   $('#mainNav').addEventListener('click', (e) => {
     const btn = e.target.closest('.nav-tab');
     if (btn) switchTab(btn.dataset.tab);
+  });
+  $('#btnReloadRemotion')?.addEventListener('click', () => {
+    const f = $('#remotionFrame');
+    if (f) { delete f.dataset.loaded; f.src = 'about:blank'; }
+    refreshHubEmbed('remotion');
+  });
+  $('#btnReloadTrends')?.addEventListener('click', () => {
+    const f = $('#trendsFrame');
+    if (f) { delete f.dataset.loaded; f.src = 'about:blank'; }
+    refreshHubEmbed('trends');
   });
 
   // Studio left sidebar

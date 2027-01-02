@@ -1,0 +1,200 @@
+{
+  "sfx": [
+    {
+      "t": 0.08,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 0.9,
+      "name": "punch",
+      "gain": -5
+    },
+    {
+      "t": 1.15,
+      "name": "error",
+      "gain": -8
+    },
+    {
+      "t": 3.45,
+      "name": "swipe",
+      "gain": -10
+    },
+    {
+      "t": 4.5,
+      "name": "click",
+      "gain": -9
+    },
+    {
+      "t": 6.2,
+      "name": "thud",
+      "gain": -7
+    },
+    {
+      "t": 9.4,
+      "name": "whoosh",
+      "gain": -7
+    },
+    {
+      "t": 11.4,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 13.8,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 17.5,
+      "name": "paper",
+      "gain": -8
+    },
+    {
+      "t": 18.4,
+      "name": "ding",
+      "gain": -12
+    },
+    {
+      "t": 21.9,
+      "name": "swipe",
+      "gain": -9
+    },
+    {
+      "t": 23.2,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 26.2,
+      "name": "success",
+      "gain": -11
+    },
+    {
+      "t": 30,
+      "name": "pop",
+      "gain": -7
+    },
+    {
+      "t": 31.4,
+      "name": "tick",
+      "gain": -9
+    },
+    {
+      "t": 34,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 35.2,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 35.6,
+      "name": "sparkle",
+      "gain": -10
+    },
+    {
+      "t": 38.2,
+      "name": "swoosh",
+      "gain": -8
+    },
+    {
+      "t": 38.45,
+      "name": "pop",
+      "gain": -8
+    },
+    {
+      "t": 40.5,
+      "name": "pop",
+      "gain": -8
+    },
+    {
+      "t": 42.6,
+      "name": "stamp",
+      "gain": -5
+    },
+    {
+      "t": 44.7,
+      "name": "swoosh",
+      "gain": -8
+    },
+    {
+      "t": 45.2,
+      "name": "success",
+      "gain": -9
+    }
+  ],
+  "voice": {
+    "speaker": "Trúc Ly",
+    "lines": [
+      {
+        "t": 0.25,
+        "text": "In 2 đầu phun Snapmaker bị lệch lớp, dính cục lem màu?",
+        "say": "In hai đầu phun Xờ náp mây cơ bị lệch lớp, dính cục lem màu?"
+      },
+      {
+        "t": 3.5,
+        "text": "Nhiều bạn tắt hạ nhiệt đầu chờ cho nhanh, kết quả càng rỉ lem hơn.",
+        "say": "Nhiều bạn tắt hạ nhiệt đầu chờ cho nhanh, kết quả càng rỉ lem hơn."
+      },
+      {
+        "t": 6.9,
+        "text": "Phải chỉnh đúng bộ 3 chuẩn Snapmaker này nhé!",
+        "say": "Phải chỉnh đúng bộ ba chuẩn Xờ náp mây cơ này nhé!"
+      },
+      {
+        "t": 9.6,
+        "text": "Máy 2 đầu phun J1s hay Artisan có hai vòi nằm cách nhau cố định.",
+        "say": "Máy hai đầu phun Gi một ét hay A ti dần có hai vòi nằm cách nhau cố định."
+      },
+      {
+        "t": 13.7,
+        "text": "Đầu nghỉ giữ nóng 210 độ sẽ tự rỉ nhựa và dễ gây tắc heat creep.",
+        "say": "Đầu nghỉ giữ nóng hai trăm mười độ sẽ tự rỉ nhựa và dễ gây tắc hít cờ ríp."
+      },
+      {
+        "t": 17.8,
+        "text": "Như vẽ 2 bút mực cùng lúc, không đậy nắp cây nghỉ là mực rớt lem.",
+        "say": "Như vẽ hai bút mực cùng lúc, không đậy nắp cây nghỉ là mực rớt lem."
+      },
+      {
+        "t": 22.1,
+        "text": "Trên màn hình máy, chạy Calibration, XY Offset mỗi khi thay hotend.",
+        "say": "Trên màn hình máy, chạy Ca li bờ rây sần, ích y óp sét mỗi khi thay hót en."
+      },
+      {
+        "t": 26,
+        "text": "Trong Snapmaker Luban, luôn giữ Standby Temp hạ nhiệt đầu chờ!",
+        "say": "Trong Xờ náp mây cơ Lu ban, luôn giữ Xờ ten bai tem hạ nhiệt đầu chờ!"
+      },
+      {
+        "t": 30.2,
+        "text": "Nhưng khoan! Khi đổi lượt đầu phun, nét đầu in ra hay bị hở nhẹ?",
+        "say": "Nhưng khoan! Khi đổi lượt đầu phun, nét đầu in ra hay bị hở nhẹ?"
+      },
+      {
+        "t": 34.2,
+        "text": "Bật thêm Prime Tower trong Luban để xả nhựa cũ và ổn định áp suất.",
+        "say": "Bật thêm tháp mồi trong Lu ban để xả nhựa cũ và ổn định áp suất."
+      },
+      {
+        "t": 38.3,
+        "text": "Chốt lại: cân XY Offset khi thay vòi, giữ Standby Temp chống rỉ.",
+        "say": "Chốt lại: cân ích y óp sét khi thay vòi, giữ Xờ ten bai tem chống rỉ."
+      },
+      {
+        "t": 42.6,
+        "text": "Bật Prime Tower trong Luban nhé!",
+        "say": "Bật tháp mồi trong Lu ban nhé!"
+      },
+      {
+        "t": 44.95,
+        "text": "Lưu lại cho mẻ in tới và theo dõi BASA3D nhé!",
+        "say": "Lưu lại cho mẻ in tới và theo dõi Ba Sa Ba Đê nhé!"
+      }
+    ]
+  },
+  "music": null
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "clip-12-qua-tang",
+  "speaker": "Hải Đăng",
+  "lines": [
+    {
+      "id": "hook",
+      "scene": "hook",
+      "emotion": "surprised",
+      "text": "Muốn đặt in 3D làm quà tặng độc bản mà chưa biết bắt đầu từ đâu?",
+      "say": "Muốn đặt in ba đê làm quà tặng độc bản mà chưa biết bắt đầu từ đâu?",
+      "subtitle": "ĐẶT IN 3D LÀM QUÀ TẶNG CẦN CHUẨN BỊ GÌ?"
+    },
+    {
+      "id": "intro",
+      "scene": "hook",
+      "emotion": "happy",
+      "text": "Chưa có máy in vẫn có quà riêng cực chất, bạn chỉ cần gửi shop 3 thứ sau!",
+      "say": "Chưa có máy in vẫn có quà riêng cực chất, bạn chỉ cần gửi shop ba thứ sau!",
+      "subtitle": "CHỈ CẦN GỬI SHOP BASA IN3D ĐÚNG 3 THỨ NÀY!"
+    },
+    {
+      "id": "step1a",
+      "scene": "step1-stl",
+      "emotion": "genius",
+      "text": "Thứ nhất: file 3D định dạng STL hoặc 3MF nếu bạn đã có sẵn.",
+      "say": "Thứ nhất: phai ba đê định dạng ét tê lờ hoặc ba mờ ép nếu bạn đã có sẵn.",
+      "subtitle": "1. FILE 3D (.STL / .3MF) NẾU BẠN ĐÃ CÓ SẴN"
+    },
+    {
+      "id": "step1b",
+      "scene": "step1-stl",
+      "emotion": "working",
+      "text": "Chưa có file cũng không sao, cứ gửi link MakerWorld hoặc ảnh mẫu bạn thích!",
+      "say": "Chưa có phai cũng không sao, cứ gửi linh Mây cơ Guốc hoặc ảnh mẫu bạn thích!",
+      "subtitle": "CHƯA CÓ FILE? GỬI LINK MAKERWORLD HOẶC ẢNH MẪU!"
+    },
+    {
+      "id": "step2a",
+      "scene": "step2-size",
+      "emotion": "thinking",
+      "text": "Thứ hai: kích thước mong muốn và món đồ đó sẽ dùng ở đâu.",
+      "say": "Thứ hai: kích thước mong muốn và món đồ đó sẽ dùng ở đâu.",
+      "subtitle": "2. KÍCH THƯỚC & CÔNG NĂNG SỬ DỤNG"
+    },
+    {
+      "id": "step2b",
+      "scene": "step2-size",
+      "emotion": "genius",
+      "text": "Trưng bày trong nhà chọn PLA, để ngoài nắng hay chịu lực chọn PETG hoặc TPU!",
+      "say": "Trưng bày trong nhà chọn pê lờ a, để ngoài nắng hay chịu lực chọn pét gi hoặc tê pê u!",
+      "subtitle": "TRƯNG BÀY: PLA · CHỊU NẮNG / LỰC: PETG · DẺO: TPU"
+    },
+    {
+      "id": "step3",
+      "scene": "step3-color",
+      "emotion": "happy",
+      "text": "Thứ ba: chọn màu sắc yêu thích và ngày cần nhận để shop kịp in, sơn hoàn thiện!",
+      "say": "Thứ ba: chọn màu sắc yêu thích và ngày cần nhận để shop kịp in, sơn hoàn thiện!",
+      "subtitle": "3. MÀU SẮC YÊU THÍCH & NGÀY CẦN NHẬN QUÀ"
+    },
+    {
+      "id": "summary",
+      "scene": "summary",
+      "emotion": "excited",
+      "text": "Chốt lại 3 bước: File hoặc ảnh mẫu, kích thước công năng, màu sắc và ngày nhận!",
+      "say": "Chốt lại ba bước: Phai hoặc ảnh mẫu, kích thước công năng, màu sắc và ngày nhận!",
+      "subtitle": "LƯU NGAY 3 BƯỚC ĐẶT IN 3D QUÀ TẶNG!"
+    },
+    {
+      "id": "outro",
+      "scene": "outro",
+      "emotion": "wink",
+      "text": "Nhắn ngay cho BASA IN3D để được tư vấn miễn phí nhé!",
+      "say": "Nhắn ngay cho Ba Sa in ba đê để được tư vấn miễn phí nhé!",
+      "subtitle": "NHẮN BASA IN3D TƯ VẤN MIỄN PHÍ NHÉ!"
+    }
+  ]
+}

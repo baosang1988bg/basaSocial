@@ -1,0 +1,200 @@
+{
+  "sfx": [
+    {
+      "t": 0.08,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 0.9,
+      "name": "punch",
+      "gain": -5
+    },
+    {
+      "t": 1.15,
+      "name": "error",
+      "gain": -8
+    },
+    {
+      "t": 3.45,
+      "name": "swipe",
+      "gain": -10
+    },
+    {
+      "t": 4.5,
+      "name": "click",
+      "gain": -9
+    },
+    {
+      "t": 6.2,
+      "name": "thud",
+      "gain": -7
+    },
+    {
+      "t": 9.4,
+      "name": "whoosh",
+      "gain": -7
+    },
+    {
+      "t": 11.4,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 13.8,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 17.5,
+      "name": "paper",
+      "gain": -8
+    },
+    {
+      "t": 18.4,
+      "name": "ding",
+      "gain": -12
+    },
+    {
+      "t": 21.9,
+      "name": "swipe",
+      "gain": -9
+    },
+    {
+      "t": 23.2,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 26.2,
+      "name": "success",
+      "gain": -11
+    },
+    {
+      "t": 30,
+      "name": "pop",
+      "gain": -7
+    },
+    {
+      "t": 31.4,
+      "name": "tick",
+      "gain": -9
+    },
+    {
+      "t": 34,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 35.2,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 35.6,
+      "name": "sparkle",
+      "gain": -10
+    },
+    {
+      "t": 38.2,
+      "name": "swoosh",
+      "gain": -8
+    },
+    {
+      "t": 38.45,
+      "name": "pop",
+      "gain": -8
+    },
+    {
+      "t": 40.5,
+      "name": "pop",
+      "gain": -8
+    },
+    {
+      "t": 42.6,
+      "name": "stamp",
+      "gain": -5
+    },
+    {
+      "t": 44.7,
+      "name": "swoosh",
+      "gain": -8
+    },
+    {
+      "t": 45.2,
+      "name": "success",
+      "gain": -9
+    }
+  ],
+  "voice": {
+    "speaker": "Hải Đăng",
+    "lines": [
+      {
+        "t": 0.25,
+        "text": "Góc vuông bản in bị phình cục, đầu nét lại hở lỗ?",
+        "say": "Góc vuông bản in bị phình cục, đầu nét lại hở lỗ?"
+      },
+      {
+        "t": 3.5,
+        "text": "Hạ tốc độ in lâu gấp đôi mà góc vuông vẫn cứ tròn phình.",
+        "say": "Hạ tốc độ in lâu gấp đôi mà góc vuông vẫn cứ tròn phình."
+      },
+      {
+        "t": 6.9,
+        "text": "Vì bạn chưa cân Flow Dynamics hệ số K rồi!",
+        "say": "Vì bạn chưa cân phờ lâu đai na mích hệ số ca rồi!"
+      },
+      {
+        "t": 9.6,
+        "text": "Khi đầu in phanh lại ôm góc, áp suất dư đẩy nhựa tràn ra ngoài.",
+        "say": "Khi đầu in phanh lại ôm góc, áp suất dư đẩy nhựa tràn ra ngoài."
+      },
+      {
+        "t": 13.7,
+        "text": "Còn lúc tăng tốc đầu nét, áp suất chưa kịp đẩy nên bị hở lỗ.",
+        "say": "Còn lúc tăng tốc đầu nét, áp suất chưa kịp đẩy nên bị hở lỗ."
+      },
+      {
+        "t": 17.8,
+        "text": "Giống bóp tuýp kem đánh răng, nhả tay rồi kem vẫn trào thêm chút.",
+        "say": "Giống bóp tuýp kem đánh răng, nhả tay rồi kem vẫn trào thêm chút."
+      },
+      {
+        "t": 21.95,
+        "text": "Mở Bambu Studio, vào tab Calibration, chọn Flow Dynamics.",
+        "say": "Mở Bam bu Xì tu đi ô, vào táp Ca li bờ rây sần, chọn phờ lâu đai na mích."
+      },
+      {
+        "t": 26.2,
+        "text": "Máy tự bù áp suất theo hệ số K, góc sắc nét mà vẫn in nhanh!",
+        "say": "Máy tự bù áp suất theo hệ số ca, góc sắc nét mà vẫn in nhanh!"
+      },
+      {
+        "t": 30.05,
+        "text": "Nhưng khoan! X1 và A1 tự đo, còn P1S hay đầu 0,2 mm thì sao?",
+        "say": "Nhưng khoan! Ích một và A một tự đo, còn Pê một ét hay đầu không phẩy hai thì sao?"
+      },
+      {
+        "t": 34.3,
+        "text": "Chạy Manual, chọn vạch nét nhất rồi lưu Preset.",
+        "say": "Chạy Ma nu ồ, chọn vạch nét nhất rồi lưu pờ ri sét."
+      },
+      {
+        "t": 38.3,
+        "text": "Chốt lại: góc phình chạy Flow Dynamics, P1S chạy Manual.",
+        "say": "Chốt lại: góc phình chạy phờ lâu đai na mích, Pê một ét chạy Ma nu ồ."
+      },
+      {
+        "t": 42.75,
+        "text": "Lưu K vào Preset dùng lại nhé!",
+        "say": "Lưu ca vào pờ ri sét dùng lại nhé!"
+      },
+      {
+        "t": 44.95,
+        "text": "Lưu lại cho mẻ in tới và theo dõi BASA3D nhé!",
+        "say": "Lưu lại cho mẻ in tới và theo dõi Ba Sa Ba Đê nhé!"
+      }
+    ]
+  },
+  "music": null
+}
