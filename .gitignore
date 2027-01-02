@@ -24,3 +24,7 @@ trend-radar/data/*.json
 **/.build/
 templates/basa3d-real-reel/demo/
 projects/basa3d-real/*/raw/
+
+# Remotion 3D Code Studio
+remotion-studio/node_modules/
+remotion-studio/out/

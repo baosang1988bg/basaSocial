@@ -1,0 +1,200 @@
+{
+  "sfx": [
+    {
+      "t": 0.08,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 0.9,
+      "name": "punch",
+      "gain": -5
+    },
+    {
+      "t": 1.15,
+      "name": "error",
+      "gain": -8
+    },
+    {
+      "t": 3.45,
+      "name": "swipe",
+      "gain": -10
+    },
+    {
+      "t": 4.5,
+      "name": "click",
+      "gain": -9
+    },
+    {
+      "t": 6.2,
+      "name": "thud",
+      "gain": -7
+    },
+    {
+      "t": 9.4,
+      "name": "whoosh",
+      "gain": -7
+    },
+    {
+      "t": 11.4,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 13.8,
+      "name": "pop",
+      "gain": -10
+    },
+    {
+      "t": 17.5,
+      "name": "paper",
+      "gain": -8
+    },
+    {
+      "t": 18.4,
+      "name": "ding",
+      "gain": -12
+    },
+    {
+      "t": 21.9,
+      "name": "swipe",
+      "gain": -9
+    },
+    {
+      "t": 23.2,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 26.2,
+      "name": "success",
+      "gain": -11
+    },
+    {
+      "t": 30,
+      "name": "pop",
+      "gain": -7
+    },
+    {
+      "t": 31.4,
+      "name": "tick",
+      "gain": -9
+    },
+    {
+      "t": 34,
+      "name": "paper",
+      "gain": -9
+    },
+    {
+      "t": 35.2,
+      "name": "click",
+      "gain": -6
+    },
+    {
+      "t": 35.6,
+      "name": "sparkle",
+      "gain": -10
+    },
+    {
+      "t": 38.2,
+      "name": "swoosh",
+      "gain": -8
+    },
+    {
+      "t": 38.45,
+      "name": "pop",
+      "gain": -8
+    },
+    {
+      "t": 40.5,
+      "name": "pop",
+      "gain": -8
+    },
+    {
+      "t": 42.6,
+      "name": "stamp",
+      "gain": -5
+    },
+    {
+      "t": 44.7,
+      "name": "swoosh",
+      "gain": -8
+    },
+    {
+      "t": 45.2,
+      "name": "success",
+      "gain": -9
+    }
+  ],
+  "voice": {
+    "speaker": "Trúc Ly",
+    "lines": [
+      {
+        "t": 0.25,
+        "text": "Lắp nắp hộp in 3D bị cấn phình mỗi mép đáy?",
+        "say": "Lắp nắp hộp in ba đê bị cấn phình mỗi mép đáy?"
+      },
+      {
+        "t": 3.5,
+        "text": "Đừng ngồi gọt dao từng món vừa xấu mép vừa dễ đứt tay.",
+        "say": "Đừng ngồi gọt dao từng món vừa xấu mép vừa dễ đứt tay."
+      },
+      {
+        "t": 6.9,
+        "text": "Đó là lỗi chân voi, sửa gọn ngay trong slicer!",
+        "say": "Đó là lỗi chân voi, sửa gọn ngay trong xờ lai xơ!"
+      },
+      {
+        "t": 9.6,
+        "text": "Lớp đầu bị ép sát lên bàn in nóng nên đáy nhựa còn mềm.",
+        "say": "Lớp đầu bị ép sát lên bàn in nóng nên đáy nhựa còn mềm."
+      },
+      {
+        "t": 13.7,
+        "text": "Sức nặng các lớp trên đè xuống khiến mép đáy phình bè ra ngoài.",
+        "say": "Sức nặng các lớp trên đè xuống khiến mép đáy phình bè ra ngoài."
+      },
+      {
+        "t": 17.8,
+        "text": "Y hệt bánh mì kẹp ấm, đè mạnh xuống là nhân trào ra hai mép.",
+        "say": "Y hệt bánh mì kẹp ấm, đè mạnh xuống là nhân trào ra hai mép."
+      },
+      {
+        "t": 22.1,
+        "text": "Vào Bambu Studio, mục Quality, Precision, tìm Elephant foot.",
+        "say": "Vào Bam bu Xì tu đi ô, mục Qua li ti, Pờ ri si dừn, tìm E le phừn phút."
+      },
+      {
+        "t": 26,
+        "text": "Mặc định là 0,15 mm, tăng nhẹ tới 0,25 mm là mép thẳng tắp!",
+        "say": "Mặc định là không phẩy mười lăm mi li mét, tăng nhẹ tới không phẩy hai lăm là mép thẳng tắp!"
+      },
+      {
+        "t": 30.2,
+        "text": "Nhưng khoan! Đừng bù quá tay kẻo chân bám quá nhỏ làm bong mẫu.",
+        "say": "Nhưng khoan! Đừng bù quá tay kẻo chân bám quá nhỏ làm bong mẫu."
+      },
+      {
+        "t": 34.2,
+        "text": "Nhớ giữ nhiệt bàn PLA chuẩn 55 đến 65 độ trên tấm PEI nhé.",
+        "say": "Nhớ giữ nhiệt bàn pê lờ a chuẩn năm lăm đến sáu lăm độ trên tấm bey nhé."
+      },
+      {
+        "t": 38.3,
+        "text": "Chốt lại: chỉnh Elephant foot 0,15 đến 0,25, bàn 55 đến 65 độ.",
+        "say": "Chốt lại: chỉnh E le phừn phút không phẩy mười lăm đến hai lăm, bàn năm lăm đến sáu lăm độ."
+      },
+      {
+        "t": 42.6,
+        "text": "Tăng dần từng 0,05 mm nhé!",
+        "say": "Tăng dần từng không phẩy không năm mi li mét nhé!"
+      },
+      {
+        "t": 44.95,
+        "text": "Lưu lại cho mẻ in tới và theo dõi BASA3D nhé!",
+        "say": "Lưu lại cho mẻ in tới và theo dõi Ba Sa Ba Đê nhé!"
+      }
+    ]
+  },
+  "music": null
+}

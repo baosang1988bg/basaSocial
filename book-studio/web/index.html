@@ -18,6 +18,9 @@
 
     <nav class="nav-tabs" id="mainNav" aria-label="Điều hướng chính">
       <button class="nav-tab active" data-tab="studio">🎬 Tạo &amp; Xem Video</button>
+      <button class="nav-tab" data-tab="gallery">🎞️ Kho Video</button>
+      <button class="nav-tab" data-tab="remotion">🎨 3D Code Studio</button>
+      <button class="nav-tab" data-tab="trends">📡 Trend Radar</button>
       <button class="nav-tab" data-tab="progress">📊 Kế hoạch &amp; Tiến độ</button>
       <button class="nav-tab" data-tab="catalog">📚 Kho 150 Sách <span class="pill-count" id="navBookCount">150</span></button>
     </nav>
@@ -713,6 +716,91 @@
         </table>
       </div>
     </section>
+
+    <!-- ==================== TAB 2: KHO VIDEO PREVIEW GALLERY ==================== -->
+    <section id="view-gallery" class="view">
+      <div class="hub-embed-bar card">
+        <div class="hub-embed-info">
+          <strong>🎞️ Kho Video Sẵn Sàng Đăng</strong>
+          <div id="galStats" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+        </div>
+        <div class="hub-embed-actions">
+          <label class="muted" style="font-size:12px;display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+            <input type="checkbox" id="galShowSuperseded" /> Hiện 6 bản 25s trùng v2
+          </label>
+          <input id="galSearch" type="search" placeholder="Tìm chủ đề, số tập..." style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;width:200px" />
+          <button type="button" class="btn btn-ghost btn-sm" id="btnRefreshGallery">↻ Làm mới</button>
+        </div>
+      </div>
+      <div id="galFilters" class="gal-filters">
+        <button type="button" class="btn btn-ghost btn-sm active" data-gfilter="basa3d-ready">🦈 BASA3D sẵn đăng</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-gfilter="hero">★ Hero 3D (Remotion)</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-gfilter="v2">v2 · 48s</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-gfilter="tiktok">TikTok · 25s</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-gfilter="other">📺 Kênh khác</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-gfilter="approved">✓ Đã duyệt</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-gfilter="posted">🚀 Đã đăng</button>
+      </div>
+      <div id="galGrid" class="gal-grid"></div>
+      <div id="galEmpty" class="muted" style="display:none;text-align:center;padding:48px">Không có video nào khớp bộ lọc.</div>
+
+      <div id="galModalBackdrop" class="gal-modal-backdrop">
+        <div class="gal-modal card">
+          <div class="gal-modal-video"><video id="galModalVideo" controls playsinline></video></div>
+          <div class="gal-modal-side">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+              <div>
+                <h3 id="galModalTitle" style="margin:0"></h3>
+                <div id="galModalMeta" class="muted" style="font-size:12px;margin-top:4px"></div>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="galModalClose">✕</button>
+            </div>
+            <div id="galModalCaption" class="gal-caption" style="max-height:none;flex:1"></div>
+            <div id="galModalActions" class="gal-actions"></div>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="btn btn-ghost btn-sm" id="galPrev" style="flex:1">← Clip trước</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="galNext" style="flex:1">Clip sau →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: REMOTION 3D CODE STUDIO (NHÚNG TRỰC TIẾP) ==================== -->
+    <section id="view-remotion" class="view">
+      <div class="hub-embed-bar card">
+        <div class="hub-embed-info">
+          <strong>🎨 Remotion 3D Code Studio</strong>
+          <span id="remotionStatus" class="hub-pill">Đang kiểm tra...</span>
+          <span class="muted">Video-as-Code Hero-First (React + Three.js 3D + VieNeu tự đồng bộ)</span>
+        </div>
+        <div class="hub-embed-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnReloadRemotion">↻ Tải lại</button>
+          <a id="linkOpenRemotion" class="btn btn-primary btn-sm" href="http://localhost:3100" target="_blank" rel="noopener">↗ Mở tab riêng</a>
+        </div>
+      </div>
+      <div class="hub-embed-frame-wrap card">
+        <iframe id="remotionFrame" class="hub-embed-frame" title="Remotion 3D Code Studio"></iframe>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: TREND RADAR (NHÚNG TRỰC TIẾP) ==================== -->
+    <section id="view-trends" class="view">
+      <div class="hub-embed-bar card">
+        <div class="hub-embed-info">
+          <strong>📡 Trend Radar</strong>
+          <span id="trendsStatus" class="hub-pill">Đang kiểm tra...</span>
+          <span class="muted">Quét xu hướng in 3D &amp; chủ đề video mới tự động</span>
+        </div>
+        <div class="hub-embed-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnReloadTrends">↻ Tải lại</button>
+          <a id="linkOpenTrends" class="btn btn-primary btn-sm" href="http://127.0.0.1:7800" target="_blank" rel="noopener">↗ Mở tab riêng</a>
+        </div>
+      </div>
+      <div class="hub-embed-frame-wrap card">
+        <iframe id="trendsFrame" class="hub-embed-frame" title="Trend Radar"></iframe>
+      </div>
+    </section>
   </main>
 
   <!-- DRAWER HỒ SƠ TRÍCH LỤC SÁCH (GỌN NHẸ) -->
@@ -967,5 +1055,6 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script type="module" src="/app.js"></script>
+  <script src="/gallery.js"></script>
 </body>
 </html>

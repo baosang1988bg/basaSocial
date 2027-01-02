@@ -133,3 +133,39 @@ Cả 6 tập đều đã dựng hoàn chỉnh (`1080×1920`, `48 giây`, `Safe Z
   > 2️⃣ Thêm **Outer Brim 5–8 mm** bám chắc lên tấm PEI sạch
   > 3️⃣ Dùng máy bàn trượt (**Bambu A1 / A1 mini**) nhớ xoay chiều dài đế **song song trục Y** để chống rung lật!
   > `#in3d #basa3d #zhop #bambulab #meoin3d`
+
+---
+
+## 12. Clip 22-v2 (MỚI · Bambu Lab) – Đáy bản in phình bè chân voi / Elephant's Foot (`261231130235-011-9712`)
+- **File:** `videos/BASA3D-22-v2-chan-voi-elephant-foot-48s.mp4` · **Giọng:** Trúc Ly
+- **Caption:**
+  > Lắp nắp hộp in 3D vừa khít phần trên mà mép đáy cứ cấn phình không lọt? Đừng ngồi lấy dao rọc giấy gọt từng món vừa xấu mép vừa dễ đứt tay 👇
+  > 📌 Sửa gọn lỗi Chân voi (Elephant's Foot) chuẩn Bambu Lab Wiki:
+  > 1️⃣ Vào **Quality → Precision → Elephant foot compensation** (mặc định Bambu Studio là `0,15 mm`, có thể đo thước kẹp rồi chỉnh `0,15–0,25 mm`)
+  > 2️⃣ Giữ nhiệt bàn PLA chuẩn **55–65°C** trên tấm Textured PEI — đừng kéo quá nóng làm mềm đáy
+  > 3️⃣ Mẫu chân mảnh chỉ nên tăng nhẹ từng `0,05 mm` để không giảm diện tích bám bàn!
+  > `#in3d #basa3d #elephantfoot #bambustudio #meoin3d`
+
+---
+
+## 13. Clip 23-v2 (MỚI · Bambu Lab) – Góc bản in phình cục & hở nét / Flow Dynamics K-Factor (`261231130236-011-0d35`)
+- **File:** `videos/BASA3D-23-v2-goc-phinh-flow-dynamics-k-factor-48s.mp4` · **Giọng:** Hải Đăng
+- **Caption:**
+  > Góc vuông bản in 3D bị phình cục tròn vo còn đầu nét lại hở lỗ? Hạ tốc độ in chậm gấp đôi vẫn bị nếu chưa cân **Flow Dynamics (Pressure Advance)** 👇
+  > 📌 Cách cân hệ số K chuẩn Bambu Lab Wiki:
+  > 1️⃣ Mở tab **Calibration → Flow Dynamics** trong Bambu Studio để máy tự bù độ trễ áp suất trong vòi phun
+  > 2️⃣ Dòng **X1 / A1** có cảm biến tự đo · còn **P1P / P1S**, nhựa trong suốt hoặc đầu phun `0,2 mm` hãy chạy **Manual Calibration** chọn vạch nét nhất
+  > 3️⃣ Lưu **K-Factor vào Filament Preset** để dùng mãi cho các mẻ in sau!
+  > `#in3d #basa3d #pressureadvance #bambulab #meoin3d`
+
+---
+
+## 14. Clip 24-v2 (MỚI · Snapmaker) – In 2 đầu phun Snapmaker lệch lớp & lem màu (`261231130236-011-d65b`)
+- **File:** `videos/BASA3D-24-v2-snapmaker-2-dau-phun-xy-standby-48s.mp4` · **Giọng:** Trúc Ly
+- **Caption:**
+  > In 2 màu hay support hòa tan trên máy 2 đầu phun **Snapmaker (J1s / Artisan / 2.0 Dual)** mà bị lệch khớp lớp, dính cục lem màu? Đừng tắt chế độ hạ nhiệt đầu chờ kẻo càng rỉ nhựa & tắc heat creep 👇
+  > 📌 Combo 3 bước chuẩn Snapmaker Wiki & Luban:
+  > 1️⃣ Chạy **Calibration → XY Offset Calibration** trên màn hình cảm ứng (bắt buộc mỗi khi mới lắp hoặc thay hotend)
+  > 2️⃣ Luôn giữ **Standby Temperature** trong Snapmaker Luban để hạ nhiệt đầu đang nghỉ
+  > 3️⃣ Bật **Prime Tower** trong `Dual Extrusion Helper` để xả sạch nhựa cũ & ổn định áp suất mỗi lần chuyển lượt!
+  > `#in3d #basa3d #snapmaker #dualextrusion #meoin3d`
